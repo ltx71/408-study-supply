@@ -6,11 +6,11 @@
 import api from "./api.js";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
-} from "./ui.js?v=20261202q";
+} from "./ui.js?v=20261202r";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
-const V = "?v=20261202q";
+const V = "?v=20261202r";
 const ROUTES = {
   signin: { title: "今日签到", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点宇宙", load: () => import("./pages/study.js" + V) },
@@ -441,12 +441,12 @@ function openAbout() {
       h("div", { class: "copyright-box" },
         "本产品（含代码、文案、题目、视觉设计与交互）全部版权归 罗天祥 所有。",
         h("br"),
-        "© 2026 罗天祥 · All Rights Reserved."
+        "© 2026 罗天祥 · MIT License."
       )
     ),
     actions: [
       { label: "复制版权声明", class: "btn--ghost", icon: "share", onClick: async () => {
-        const ok = await copyText("「408 补给站」全部版权归 罗天祥所有。© 2026 罗天祥 · All Rights Reserved.");
+        const ok = await copyText("「408 补给站」© 2026 罗天祥 · MIT License · https://github.com/ltx71/408-study-supply");
         toast(ok ? "版权声明已复制" : "复制失败，请手动选择文本", ok ? "success" : "error");
       } },
       { label: "知道啦", class: "btn--primary", icon: "check" },

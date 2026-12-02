@@ -4,7 +4,9 @@
 > **本产品全部代码、文案、题目与视觉设计版权归 罗天祥 所有。**
 >
 > GitHub：<https://github.com/ltx71/408-study-supply>  
-> 版权与使用许可：[COPYRIGHT.md](COPYRIGHT.md) · [LICENSE](LICENSE) · [第三方组件](THIRD-PARTY-NOTICES.md)
+> 项目说明：[说明.md](说明.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
+>
+> [![CI](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml/badge.svg)](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml)
 
 ![今日签到](docs/screenshots/01-今日签到.png)
 
@@ -352,28 +354,29 @@ java作业408答题/
 - 接口健康检查、96 签、40 考点、160 题、四科数据完整性；
 - 页面 JavaScript 异常 0 条。
 
+另外，GitHub Actions 每次 push / PR 会自动运行
+[`scripts/ci-smoke.sh`](scripts/ci-smoke.sh)：编译 Java、启动临时服务、检查健康接口、
+静态登录表单、原生表单 303 登录和 CSS gzip。工作流见
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml)。
+
 报告：[`docs/test-report.md`](docs/test-report.md)  
 截图：[`docs/screenshots/`](docs/screenshots/)
 
 ---
 
-## 十、版权声明
+## 十、开源许可与版权
 
-**本产品（包括但不限于源代码、网页设计、视觉插画、签到画面、题目、解析、文案、
-交互逻辑、数据文件与打包产物）的全部版权归 罗天祥 所有。**
+本项目以 **MIT License** 公开开源：
 
-- © 2026 罗天祥 · All Rights Reserved.
-- 未经著作权人书面许可，不得复制、修改、分发、售卖、二次发布或用于商业用途。
-- 引用、展示或课程交流请保留完整版权声明，并注明作者与作品名称。
+- **Copyright © 2026 罗天祥 (Luo Tianxiang).**
+- 你可以自由使用、复制、修改、合并、发布、分发、商用本作品；
+- 唯一要求：在所有副本或实质性部分中保留版权声明与 MIT 许可证文本；
 - 题库中的题目为 2020-2025 考研 408 真题考点改编与原创延伸变式，仅供学习交流；
-  真题考点与考试大纲的最终解释权归教育部教育考试院及相关命题机构。
+  真题考点与考试大纲的最终解释权归教育部教育考试院及相关命题机构；
+- 第三方组件 ECJ 遵循 EPL-2.0，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
-完整声明见 [`COPYRIGHT.md`](COPYRIGHT.md)、[`版权声明.txt`](版权声明.txt) 与
-[`LICENSE`](LICENSE)。第三方组件（ECJ）见
-[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
-
-> 本仓库托管在 GitHub 上不代表开源：Fork/查看受 GitHub 服务条款约束，
-> 但未授予复制、再发布、商用或去掉版权声明的许可。
+完整许可见 [`LICENSE`](LICENSE)（MIT），版权说明见
+[`COPYRIGHT.md`](COPYRIGHT.md) 与 [`版权声明.txt`](版权声明.txt)。
 
 ---
 
@@ -411,4 +414,4 @@ A：不会。服务首次启动会生成一个 6 位访问码（启动窗口和 
 ---
 
 **408 补给站 · 把枯燥的知识点做成想打开的网页。**  
-**© 2026 罗天祥 版权所有 · 本产品全部版权归罗天祥所有。**
+**© 2026 罗天祥 · MIT License · 本作品版权归罗天祥所有。**

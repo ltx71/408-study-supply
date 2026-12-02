@@ -8,7 +8,7 @@
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
-import { h, icon, seededRandom } from "./ui.js?v=20261202q";
+import { h, icon, seededRandom } from "./ui.js?v=20261202r";
 
 const NS = "http://www.w3.org/2000/svg";
 const PERIOD_CLASS = ["night", "morning", "noon", "dusk"];

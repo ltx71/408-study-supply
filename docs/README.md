@@ -16,6 +16,12 @@
 | [08-手机端签到](screenshots/08-手机端签到.png) | 390px 移动端签到页 |
 | [09-手机端答题](screenshots/09-手机端答题.png) | 390px 移动端答题页 |
 
+## 项目说明与开源许可
+
+- [项目说明](../说明.md)：功能、运行、测试、部署与版权声明。
+- [COPYRIGHT.md](../COPYRIGHT.md)：MIT 开源许可与版权声明。
+- [LICENSE](../LICENSE)：MIT License 全文。
+
 ## 自动化验收
 
 - [test-report.md](test-report.md)：82 项界面 E2E 测试报告（真实无头 Edge 点击与输入）。

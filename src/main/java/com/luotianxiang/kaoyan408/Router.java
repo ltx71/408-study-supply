@@ -64,7 +64,7 @@ public final class Router implements HttpHandler {
     private final Bank bank;
     private final SceneCatalog scenes;
     private final Path home;
-    private final String version = "1.2.0";
+    private final String version = "1.3.0";
 
     public Router(StoreManager stores, AccessService access, Bank bank, SceneCatalog scenes, Path home) {
         this.stores = stores;

@@ -3,7 +3,7 @@
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
-import { h, mount, icon, toast, formatPercent, debounce } from "../ui.js?v=20261202q";
+import { h, mount, icon, toast, formatPercent, debounce } from "../ui.js?v=20261202r";
 
 export async function render(view, ctx) {
   // 进入空间时不再预取 meta；从别的页面回来时也尽量复用缓存，
