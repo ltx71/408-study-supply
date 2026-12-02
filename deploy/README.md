@@ -42,8 +42,8 @@ sudo mkdir -p /opt/408
 sudo chown -R $USER:$USER /opt/408   # 先给自己上传权限，上传完再交给 408 用户
 
 # 3. 上传项目（在你自己的电脑上执行）
-#    scp -r "D:\java\java作业408答题\408补给站.jar" 用户@服务器IP:/opt/408/
-#    scp -r "D:\java\java作业408答题\data" 用户@服务器IP:/opt/408/
+#    scp -r "408补给站.jar" 用户@服务器IP:/opt/408/
+#    scp -r "data" 用户@服务器IP:/opt/408/
 #    注意 data/bank 必须有；data/users 是学习档案，第一次可以为空
 
 # 3.5 上传完把目录交给专用用户

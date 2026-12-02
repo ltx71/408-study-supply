@@ -1,6 +1,6 @@
 # 数据结构题库审计报告（ds.json，40 题）
 
-**审计对象**：`D:\java\java作业408答题\data\bank\ds.json`（subject = DS，10 个 topic，每个 topic 4 题，共 40 道单选题）
+**审计对象**：`data\bank\ds.json`（subject = DS，10 个 topic，每个 topic 4 题，共 40 道单选题）
 
 **审计版本**：canonical JSON SHA256 = `2734dd1935e2692aab695006d2c6dfda37a415ce7fc39f523f0411304e271a54`（对 40 题语义内容去格式化后计算；若题库后续再改，需按新版本复核）
 
