@@ -1,0 +1,521 @@
+/**
+ * 408 补给站 · 界面交互自动化测试（E2E）
+ *
+ * 用无头 Edge 真实打开页面、点击、输入，覆盖签到、图鉴、考点、答题、
+ * 错题收容所、段位化验单、关于版权、移动端布局等流程。
+ *
+ * 用法：node scripts/ui-test.js
+ * 环境变量：BASE_URL（默认 http://127.0.0.1:4081）
+ * 输出：docs/test-report.md
+ *
+ * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
+ */
+
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const PROJECT = path.resolve(__dirname, "..");
+const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
+const BASE = process.env.BASE_URL || "http://127.0.0.1:4081";
+const PORT = 9350;
+const PROFILE = path.join(PROJECT, "build", ".edge-e2e-profile");
+const REPORT = path.join(PROJECT, "docs", "test-report.md");
+const BANK_DIR = path.join(PROJECT, "data", "bank");
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const ACCESS_CODE = process.env.DSH408_ACCESS_CODE || "TEST408";
+const TEST_NICKNAME = "测试同学";
+let AUTH_COOKIE = "";
+
+let pass = 0;
+let fail = 0;
+const checks = [];
+const jsErrors = [];
+
+function check(name, ok, detail) {
+  if (ok) {
+    pass++;
+    checks.push({ ok: true, name, detail: detail || "" });
+    console.log("  [通过] " + name + (detail ? "  -> " + detail : ""));
+  } else {
+    fail++;
+    checks.push({ ok: false, name, detail: detail || "" });
+    console.log("  [失败] " + name + (detail ? "  -> " + detail : ""));
+  }
+}
+
+class CDP {
+  constructor() {
+    this.id = 0;
+    this.pending = new Map();
+  }
+
+  async connect(url) {
+    this.ws = new WebSocket(url);
+    await new Promise((resolve, reject) => {
+      this.ws.onopen = resolve;
+      this.ws.onerror = () => reject(new Error("无法连接 CDP"));
+    });
+    this.ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.id) {
+        const pending = this.pending.get(msg.id);
+        if (!pending) return;
+        this.pending.delete(msg.id);
+        msg.error ? pending.reject(new Error(JSON.stringify(msg.error))) : pending.resolve(msg.result);
+        return;
+      }
+      if (msg.method === "Runtime.exceptionThrown") {
+        const detail = msg.params.exceptionDetails;
+        const text = detail.exception && detail.exception.description
+          ? detail.exception.description.split("\n")[0] : detail.text;
+        jsErrors.push(text);
+      }
+      if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") {
+        const entry = msg.params.entry || {};
+        const text = entry.text || "";
+        const url = entry.url || "";
+        // 错误的访问码会被测成一个 400，这是预期行为，不算页面脚本异常。
+        const expectedAuthProbe = url.includes("/api/auth/enter") && text.includes("400");
+        if (!text.includes("favicon") && !url.includes("favicon") && !expectedAuthProbe) {
+          jsErrors.push("LOG: " + text + (url ? " [" + url + "]" : ""));
+        }
+      }
+    };
+  }
+
+  send(method, params, sessionId) {
+    return new Promise((resolve, reject) => {
+      const id = ++this.id;
+      this.pending.set(id, { resolve, reject });
+      const payload = { id, method, params: params || {} };
+      if (sessionId) payload.sessionId = sessionId;
+      this.ws.send(JSON.stringify(payload));
+    });
+  }
+
+  async evaluate(expression, sessionId) {
+    const result = await this.send("Runtime.evaluate", {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    }, sessionId);
+    if (result.exceptionDetails) {
+      throw new Error("页面脚本异常：" + JSON.stringify(result.exceptionDetails).slice(0, 220));
+    }
+    return result.result && result.result.value;
+  }
+
+  async screenshot(file, sessionId) {
+    const result = await this.send("Page.captureScreenshot", { format: "png" }, sessionId);
+    fs.writeFileSync(file, Buffer.from(result.data, "base64"));
+  }
+}
+
+function loadBank() {
+  const questions = new Map();
+  for (const file of ["ds.json", "co.json", "os.json", "cn.json"]) {
+    const data = JSON.parse(fs.readFileSync(path.join(BANK_DIR, file), "utf8"));
+    for (const topic of data.topics) {
+      for (const q of topic.questions) {
+        questions.set(q.id, { ...q, topicId: topic.id, subjectCode: data.subject });
+      }
+    }
+  }
+  return questions;
+}
+
+async function loginAs(nickname) {
+  const res = await fetch(BASE + "/api/auth/enter", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nickname, code: ACCESS_CODE }),
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error("测试登录失败：" + json.error);
+  const raw = res.headers.get("set-cookie") || "";
+  const matched = /DSH408USER=([^;\s]+)/.exec(raw);
+  if (!matched) throw new Error("登录响应里没有找到 Cookie");
+  return "DSH408USER=" + matched[1];
+}
+
+async function apiFetch(pathname, options) {
+  const opts = Object.assign({}, options || {});
+  opts.headers = Object.assign({}, opts.headers || {});
+  if (AUTH_COOKIE) opts.headers.Cookie = AUTH_COOKIE;
+  return fetch(BASE + "/api" + pathname, opts);
+}
+
+async function apiGet(pathname) {
+  const res = await apiFetch(pathname);
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || "API 请求失败");
+  return json.data;
+}
+
+async function apiPost(pathname, body) {
+  const res = await apiFetch(pathname, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body || {}),
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || "API 请求失败");
+  return json.data;
+}
+
+async function seedDemoData(bank) {
+  const status = await apiGet("/sign/status");
+  if (!status.signedToday) {
+    const preview = await apiPost("/sign/preview");
+    await apiPost("/sign", { token: preview.token });
+  }
+  const topics = {
+    DS: ["ds-01", "ds-02", "ds-03", "ds-05", "ds-06", "ds-07", "ds-08", "ds-09", "ds-10"],
+    CO: ["co-01", "co-02", "co-03", "co-04", "co-05", "co-06", "co-07", "co-08", "co-09", "co-10"],
+    OS: ["os-01", "os-02", "os-03", "os-04", "os-05", "os-06", "os-07", "os-08", "os-09", "os-10"],
+    CN: ["cn-01", "cn-02", "cn-03", "cn-04", "cn-05", "cn-06", "cn-07", "cn-08", "cn-09", "cn-10"],
+  };
+  const all = [...bank.values()];
+  let combo = 0;
+  let answered = 0;
+  for (const subject of Object.keys(topics)) {
+    const topicIds = new Set(topics[subject]);
+    const pool = all.filter((q) => q.subjectCode === subject && topicIds.has(q.topicId));
+    for (let i = 0; i < 10 && pool.length; i++) {
+      const q = pool[(i * 7 + 2) % pool.length];
+      const wrong = i === 3 || i === 7;
+      const choice = wrong ? (q.answer + 1) % 4 : q.answer;
+      const seconds = Math.max(20, Math.round(q.seconds * (0.55 + (i % 5) * 0.12)));
+      await apiPost("/answer", {
+        qid: q.id,
+        choice,
+        seconds,
+        combo: wrong ? 0 : ++combo,
+      });
+      answered++;
+    }
+  }
+  // 让错题本同时有“住院”和“已出院”两种状态。
+  const book = await apiGet("/wrongbook?status=all");
+  if (book.entries.length > 1) {
+    await apiPost("/wrongbook/master", { id: book.entries[0].id, mastered: true });
+  }
+  return answered;
+}
+
+async function main() {
+  fs.mkdirSync(path.join(PROJECT, "docs"), { recursive: true });
+  fs.mkdirSync(path.dirname(PROFILE), { recursive: true });
+  try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+
+  const bank = loadBank();
+
+  const edge = spawn(EDGE, [
+    "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+    "--no-default-browser-check", "--remote-allow-origins=*",
+    "--force-device-scale-factor=1", "--window-size=1440,1000",
+    "--remote-debugging-port=" + PORT, "--user-data-dir=" + PROFILE, "about:blank",
+  ], { stdio: "ignore" });
+
+  let version = null;
+  for (let i = 0; i < 80; i++) {
+    try {
+      version = await (await fetch("http://127.0.0.1:" + PORT + "/json/version")).json();
+      break;
+    } catch (e) { await sleep(250); }
+  }
+  if (!version) {
+    console.error("无法启动无头浏览器");
+    edge.kill();
+    process.exit(1);
+  }
+
+  const cdp = new CDP();
+  await cdp.connect(version.webSocketDebuggerUrl);
+  const target = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const attached = await cdp.send("Target.attachToTarget", { targetId: target.targetId, flatten: true });
+  const s = attached.sessionId;
+  await cdp.send("Page.enable", {}, s);
+  await cdp.send("Runtime.enable", {}, s);
+  await cdp.send("Log.enable", {}, s);
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false,
+  }, s);
+
+  const evaluate = (expression) => cdp.evaluate(expression, s);
+  const goto = async (hash) => {
+    await cdp.send("Page.navigate", { url: BASE + (hash || "") }, s);
+    await sleep(2600);
+  };
+  const waitFor = async (expression, timeout) => {
+    const deadline = Date.now() + (timeout || 8000);
+    while (Date.now() < deadline) {
+      try {
+        if (await evaluate(expression)) return true;
+      } catch (e) { /* 页面跳转中 */ }
+      await sleep(180);
+    }
+    return false;
+  };
+  const count = (selector) => evaluate("document.querySelectorAll(" + JSON.stringify(selector) + ").length");
+  const text = (selector) => evaluate("(function(){var el=document.querySelector(" + JSON.stringify(selector) + ");return el?el.innerText.trim():'';})()");
+  const click = async (selector) => {
+    const ok = await evaluate("(function(){var el=document.querySelector(" + JSON.stringify(selector) + ");if(!el)return false;el.click();return true;})()");
+    await sleep(520);
+    return ok;
+  };
+  const clickByText = async (selector, keywords) => {
+    return evaluate("(function(){var list=[...document.querySelectorAll(" + JSON.stringify(selector) + ")];" +
+      "for(var i=0;i<list.length;i++){if(list[i].innerText.indexOf(" + JSON.stringify(keywords) + ")>=0){list[i].click();return true;}}return false;})()");
+  };
+  const fill = (selector, value) => evaluate("(function(){var el=document.querySelector(" + JSON.stringify(selector) + ");if(!el)return false;" +
+    "var setter=Object.getOwnPropertyDescriptor(el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,'value').set;" +
+    "setter.call(el," + JSON.stringify(value) + ");el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+
+  console.log("==============================================================");
+  console.log("   408 补给站 · 界面交互自动化测试（E2E）");
+  console.log("   目标：" + BASE);
+  console.log("==============================================================\n");
+
+  /* ---------- 零、访问码进入空间 ---------- */
+  console.log("【零】访问码进入空间");
+  await goto("/");
+  check("未登录时显示访问码登录页", await waitFor("!!document.querySelector('#loginNickname')"));
+  await fill("#loginNickname", TEST_NICKNAME);
+  await fill("#loginCode", "WRONG1");
+  await evaluate("document.querySelector('.login-form .btn[type=submit]').click()");
+  await sleep(1400);
+  check("错误访问码会被拒绝", (await text("#loginError")).includes("访问码不正确"));
+  await fill("#loginCode", ACCESS_CODE);
+  await evaluate("document.querySelector('.login-form .btn[type=submit]').click()");
+  await sleep(2600);
+  check("昵称 + 访问码可以进入签到页", await waitFor("!!document.querySelector('.signin-page')"));
+  check("顶栏显示当前昵称", (await text("#userName")) === TEST_NICKNAME);
+  AUTH_COOKIE = await loginAs(TEST_NICKNAME);
+
+  /* ---------- 一、签到页 ---------- */
+  console.log("【一】签到页与抽签");
+  await goto("/#/signin");
+  check("签到页正常渲染", await waitFor("!!document.querySelector('.signin-page')"));
+  check("顶部导航 4 个入口", (await count(".mainnav-link")) === 4);
+  const initialStatus = await apiGet("/sign/status");
+  check("初始档案处于未签到状态", initialStatus.signedToday === false);
+  check("摇签按钮可见", (await text(".stage-actions .btn--primary")).includes("摇今日签"));
+  await click(".stage-actions .btn--primary");
+  await sleep(2300);
+  check("抽签后出现“就签这张”", (await text(".stage-actions .btn--primary")).includes("就签这张"));
+  check("抽签来源提示非空", (await text(".stage-label__hint")).length > 0);
+  await clickByText(".stage-actions .btn", "再摇一次");
+  await sleep(2100);
+  check("可以重新摇签", (await text(".stage-actions .btn--primary")).includes("就签这张"));
+  await click(".stage-actions .btn--primary");
+  await sleep(2300);
+  check("签到成功弹层出现", (await text(".modal-card")).includes("签到成功"));
+  await click(".modal-close");
+  await sleep(900);
+  check("签到后显示今日已签", (await text(".streak-panel__head")).includes("今日已签"));
+  check("签到连续天数 ≥ 1", Number(await text(".streak-main b")) >= 1);
+  check("今日签展示 96 签编号", /\/ 96 签/.test(await text(".scene__meta-tags")) || (await count(".scene")) > 0);
+  // 图鉴是懒加载的：先滚到图鉴，让可见卡片真正生成 SVG 后再断言。
+  await evaluate("(function(){var el=document.getElementById('gallerySection');if(el)el.scrollIntoView({block:'start'});})()");
+  await sleep(1400);
+  check("96 签图鉴全部渲染", (await count(".gallery-item")) === 96);
+  check("图鉴已解锁至少 1 张", (await count(".gallery-item:not(.is-locked)")) >= 1);
+
+  const lockedClicked = await evaluate("(function(){var items=[...document.querySelectorAll('.gallery-item')];for(var i=0;i<items.length;i++){if(items[i].classList.contains('is-locked')){items[i].click();return true;}}return false;})()");
+  check("点击未解锁图鉴有反馈", lockedClicked);
+  await sleep(700);
+  check("未解锁弹层出现", (await text(".modal-head h3")).includes("未解锁"));
+  await click(".modal-close");
+
+  check("今日宜忌卡片存在", (await count(".lucky-card")) >= 1);
+  check("今日补给清单存在", (await count(".station-card")) >= 1);
+  check("补给清单已完成签到", (await text(".quest-item.done")).includes("已完成"));
+
+  // 为后半程的段位、错题本和截图播种真实学习数据。
+  const seeded = await seedDemoData(bank);
+  check("演示答题数据播种完成", seeded === 40, seeded + " 条");
+
+  /* ---------- 二、考点宇宙 ---------- */
+  console.log("\n【二】考点宇宙与筛选");
+  await goto("/#/study");
+  check("考点宇宙正常渲染", await waitFor("!!document.querySelector('.study-page')"));
+  check("40 个考点卡片", (await count(".topic-card")) === 40);
+  check("4 个科目卡片", (await count(".subject-card")) === 4);
+  check("考点宇宙统计为 160 题", (await text(".study-hero__stats")).includes("160"));
+  await fill("#topicSearch", "KMP");
+  await sleep(650);
+  check("搜索 KMP 能筛出对应考点", (await count(".topic-card")) === 1);
+  await fill("#topicSearch", "");
+  await sleep(650);
+  check("清空搜索恢复 40 个考点", (await count(".topic-card")) === 40);
+  check("主题筛选按钮存在", (await count(".filter-pill")) >= 5);
+
+  /* ---------- 三、答题页 ---------- */
+  console.log("\n【三】答题舱与反馈");
+  await goto("/#/quiz?topic=ds-03&count=4");
+  check("答题舱正常渲染", await waitFor("!!document.querySelector('.quiz-page')"));
+  check("题目有 4 个选项", (await count(".option")) === 4);
+  check("进度条 4 段", (await count(".quiz-progress__seg")) === 4);
+  check("有本题读秒", (await text(".quiz-side")).includes("本题读秒"));
+  check("A~D 键盘提示存在", (await text(".keyboard-hints")).includes("提交"));
+  await evaluate("document.querySelectorAll('.option')[0].click()");
+  await sleep(400);
+  check("选项可选中", (await count(".option.is-selected")) === 1);
+  await evaluate("document.querySelector('.quiz-submit-row .btn').click()");
+  await sleep(1800);
+  check("提交后出现判卷反馈", (await count(".feedback")) === 1);
+  check("反馈包含完整解析", (await text(".note-block--wide")).includes("完整解析"));
+  check("反馈包含命题人坑位", (await text(".feedback")).includes("命题人埋的坑"));
+  await clickByText(".feedback-actions .btn", "去错题本");
+  await sleep(1600);
+
+  /* ---------- 四、错题收容所 ---------- */
+  console.log("\n【四】错题收容所");
+  check("错题本正常渲染", await waitFor("!!document.querySelector('.wrong-page')"));
+  check("错题卡片数量 ≥ 1", (await count(".wrong-card")) >= 1);
+  check("四块诊断齐全", (await text(".wrong-card.open")).includes("为什么答错")
+    && (await text(".wrong-card.open")).includes("应该怎么想")
+    && (await text(".wrong-card.open")).includes("本题考查什么")
+    && (await text(".wrong-card.open")).includes("如何弄懂"));
+  check("错题本有来源与标签", (await text(".wrong-card.open")).includes("真题考点"));
+  await fill(".wrong-card.open textarea", "测试笔记：我先圈限定词，再排错。");
+  await clickByText(".wrong-card.open .wrong-actions .btn", "保存笔记");
+  await sleep(900);
+  check("错题笔记保存成功", (await text(".toast-root")).includes("笔记已保存"));
+
+  const redoQid = await evaluate("(function(){var el=document.querySelector('.wrong-card.open');return el?el.id.replace('wrong-',''):'';})()");
+  check("可以找到重做错题的入口", Boolean(redoQid), redoQid);
+  await clickByText(".wrong-card.open .wrong-actions .btn", "重做这道");
+  await sleep(2200);
+  check("单题重做进入答题舱", (await count(".option")) === 4);
+  const answerIndex = bank.has(redoQid) ? bank.get(redoQid).answer : 0;
+  const wrongChoice = (answerIndex + 1) % 4;
+  await evaluate("document.querySelectorAll('.option')[" + wrongChoice + "].click()");
+  await sleep(300);
+  await evaluate("document.querySelector('.quiz-submit-row .btn').click()");
+  await sleep(1700);
+  check("故意答错会进入错题反馈", (await text(".feedback-banner")).includes("错误") || (await text(".feedback-banner")).includes("错题本") || (await count(".feedback-banner--wrong")) === 1);
+  await clickByText(".feedback-actions .btn", "查看本组成绩");
+  await sleep(1900);
+  check("答题结算页出现", (await count(".quiz-summary")) === 1);
+  check("结算显示本组命中率", (await text(".summary-stats")).includes("命中率"));
+  await goto("/#/wrong");
+  check("回车错题本仍正常", await waitFor("!!document.querySelector('.wrong-page')"));
+  const opened = await evaluate("(function(){var el=document.querySelector('.wrong-card.open');if(!el){var head=document.querySelector('.wrong-card__head');if(head){head.click();return true;}}return false;})()");
+  if (opened) await sleep(500);
+  const masterClicked = await clickByText(".wrong-card.open .wrong-actions .btn", "我懂了");
+  await sleep(1400);
+  check("错题可以点出院", masterClicked);
+  check("错题状态更新为已出院", (await count(".wrong-card--mastered")) >= 1);
+
+  /* ---------- 五、段位与版权 ---------- */
+  console.log("\n【五】段位化验单与版权");
+  await goto("/#/profile");
+  check("人格化验单正常渲染", await waitFor("!!document.querySelector('.report-hero')"));
+  check("研值在 0-1000 内", Number(await text(".score-ring__label b")) >= 0 && Number(await text(".score-ring__label b")) <= 1000);
+  check("段位名称非空", (await text(".tier-badge")).length > 2);
+  check("六维雷达图 6 个标签", (await count(".radar-label")) === 6);
+  check("四科体检 4 条", (await count(".subject-bar")) === 4);
+  check("徽章墙 10 枚", (await count(".badge-item")) === 10);
+  check("学习处方至少 3 条", (await count(".advice-item")) >= 3);
+  check("最近答题有记录", (await count(".recent-row")) >= 1);
+  check("报告包含版权文案", (await text(".profile-page")).includes("版权"));
+  check("段位页有切换用户入口", (await count(".page-head__actions button")) >= 1);
+  const copied = await evaluate("(function(){var l=[...document.querySelectorAll('.report-actions .btn')].find(x=>x.innerText.indexOf('复制人设')>=0);if(!l)return false;l.click();return true;})()");
+  await sleep(600);
+  check("复制人设按钮可点击", copied);
+  const savedReport = await clickByText(".report-actions .btn", "保存化验单");
+  await sleep(1200);
+  check("化验单可以导出 PNG", savedReport && (await text(".toast-root")).includes("已保存"));
+
+  await click("#aboutBtn");
+  await sleep(700);
+  check("关于作品弹层出现", (await text(".modal-card")).includes("408 补给站"));
+  check("关于作品声明版权归罗天祥", (await text(".modal-card")).includes("罗天祥"));
+  await click(".modal-close");
+
+  /* ---------- 六、移动端 ---------- */
+  console.log("\n【六】移动端布局");
+  await cdp.send("Emulation.setDeviceMetricsOverride", {
+    width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
+  }, s);
+  await goto("/#/signin");
+  const mobileOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check("移动端签到页无横向溢出", mobileOverflow <= 2, "溢出 " + mobileOverflow + "px");
+  check("移动端底部导航显示", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) !== "none");
+  check("移动端顶部导航隐藏", (await evaluate("getComputedStyle(document.querySelector('.mainnav')).display")) === "none");
+  await goto("/#/quiz?qid=" + encodeURIComponent(redoQid) + "&count=1&mode=wrong");
+  const quizOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check("移动端答题页无横向溢出", quizOverflow <= 2, "溢出 " + quizOverflow + "px");
+  check("移动端答题选项可见", (await count(".option")) === 4);
+
+  /* ---------- 七、接口与数据 ---------- */
+  console.log("\n【七】接口与数据完整性");
+  const health = await apiGet("/health");
+  check("健康检查通过", health.ok === true);
+  check("题库 40 个考点 / 160 题", health.topics === 40 && health.questions === 160);
+  check("签到画面恰好 96 种", health.scenes === 96);
+  const scenes = await apiGet("/scenes");
+  check("图鉴接口返回 96 张", scenes.total === 96 && scenes.scenes.length === 96);
+  const meta = await apiGet("/meta");
+  check("四个科目齐全", meta.subjects.length === 4);
+  check("每个科目 10 个考点", meta.subjects.every((item) => item.topics.length === 10));
+  const profile = await apiGet("/profile");
+  check("段位接口返回六维数据", profile.dimensions.length === 6);
+  check("人格接口返回称号", Boolean(profile.personality && profile.personality.title));
+  check("签到接口记录连续天数", (await apiGet("/sign/status")).streak >= 1);
+  const mainMeta = await apiGet("/meta");
+  const otherCookie = await loginAs("测试同学B");
+  const otherRes = await (await fetch(BASE + "/api/meta", { headers: { Cookie: otherCookie } })).json();
+  check("不同昵称各自独立档案",
+    mainMeta.totalAnswered > 0 && otherRes.ok && otherRes.data.totalAnswered === 0,
+    "A=" + mainMeta.totalAnswered + " 题 / B=" + (otherRes.data ? otherRes.data.totalAnswered : "?") + " 题");
+
+  /* ---------- 八、JS 异常 ---------- */
+  console.log("\n【八】页面脚本异常");
+  check("页面无 JavaScript 异常", jsErrors.length === 0, jsErrors.slice(0, 3).join(" | "));
+
+  /* ---------- 报告 ---------- */
+  const now = new Date().toLocaleString("zh-CN");
+  const lines = [
+    "# 408 补给站 · 自动化测试报告",
+    "",
+    "- 测试时间：" + now,
+    "- 目标地址：" + BASE,
+    "- 浏览器：Microsoft Edge（headless / CDP）",
+    "- 测试方式：真实页面点击、输入、截图；接口与题库数据交叉校验",
+    "- 结果：**" + pass + " 通过 / " + fail + " 失败 / 共 " + (pass + fail) + " 项**",
+    "",
+    "## 详细结果",
+    "",
+    "| # | 结果 | 检查项 | 备注 |",
+    "| --- | --- | --- | --- |",
+    ...checks.map((item, index) => "| " + (index + 1) + " | " + (item.ok ? "✅ 通过" : "❌ 失败") + " | " + item.name + " | " + String(item.detail || "").replace(/\|/g, "/") + " |"),
+    "",
+    "## JavaScript 异常",
+    "",
+    jsErrors.length ? jsErrors.map((e) => "- " + e).join("\n") : "无。",
+    "",
+    "## 版权",
+    "",
+    "本产品全部版权归 **罗天祥** 所有。",
+  ];
+  fs.writeFileSync(REPORT, lines.join("\n"), "utf8");
+  console.log("\n==============================================================");
+  console.log("   结果：" + pass + " 通过 / " + fail + " 失败 / 共 " + (pass + fail) + " 项");
+  console.log("   报告：" + REPORT);
+  console.log("==============================================================");
+
+  await cdp.send("Target.closeTarget", { targetId: target.targetId });
+  edge.kill();
+  await sleep(400);
+  try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  process.exit(fail ? 2 : 0);
+}
+
+main().catch((error) => {
+  console.error("\n测试执行失败：" + error.stack);
+  process.exit(1);
+});

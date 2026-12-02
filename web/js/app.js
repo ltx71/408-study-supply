@@ -1,0 +1,514 @@
+/**
+ * 408 补给站 · 应用壳与路由
+ * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
+ */
+
+import api from "./api.js";
+import {
+  h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
+} from "./ui.js?v=20261202q";
+
+// 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
+// 公网隧道下少几个请求，进入速度会明显不同。
+const V = "?v=20261202q";
+const ROUTES = {
+  signin: { title: "今日签到", load: () => import("./pages/signin.js" + V) },
+  study: { title: "考点宇宙", load: () => import("./pages/study.js" + V) },
+  quiz: { title: "答题舱", load: () => import("./pages/quiz.js" + V) },
+  wrong: { title: "错题收容所", load: () => import("./pages/wrong.js" + V) },
+  profile: { title: "我的段位", load: () => import("./pages/profile.js" + V) },
+};
+
+const appState = {
+  authed: false,
+  user: null,
+  status: null,
+  meta: null,
+  profile: null,
+  profileAt: 0,
+  statusAt: 0,
+  metaStale: false,
+  scenes: null,
+  guard: null,
+  currentPage: null,
+  currentHash: "",
+  rendering: false,
+};
+
+const ctx = {
+  api,
+  state: appState,
+  navigate,
+  refreshGlobal,
+  refreshStatus,
+  refreshProfile,
+  setGuard,
+  logout,
+};
+
+let lastHash = "#/signin";
+
+// ---------------------------------------------------------------------------
+// 进入空间（昵称 + 访问码）
+// ---------------------------------------------------------------------------
+function isAuthError(error) {
+  return Boolean(error && (error.status === 401
+    || /请先输入昵称和访问码/.test(String(error.message || ""))));
+}
+
+function isWeChat() {
+  return /MicroMessenger/i.test(navigator.userAgent || "");
+}
+
+function setLocked(locked) {
+  document.body.classList.toggle("is-locked", locked);
+}
+
+function updateUserChip() {
+  const user = appState.user || {};
+  const name = String(user.nickname || "408 考生");
+  const avatar = document.getElementById("userAvatar");
+  const nameEl = document.getElementById("userName");
+  const meta = document.getElementById("userMeta");
+  const chip = document.getElementById("userChip");
+  if (avatar) avatar.textContent = name.slice(0, 1);
+  if (nameEl) nameEl.textContent = name;
+  if (meta) meta.textContent = "408 在逃考生";
+  if (chip) chip.title = name + " 的学习档案";
+}
+
+function showLoginError(message) {
+  const line = document.getElementById("loginError");
+  if (!line) return;
+  line.textContent = message;
+  line.hidden = false;
+}
+
+function loginCard() {
+  const nickname = h("input", {
+    class: "input", id: "loginNickname", type: "text", maxlength: 16,
+    autocomplete: "username", placeholder: "2-16 位中文 / 字母 / 数字",
+  });
+  const code = h("input", {
+    class: "input", id: "loginCode", type: "text", maxlength: 32,
+    autocomplete: "off", placeholder: "服务窗口里显示的访问码",
+  });
+  const errorLine = h("p", { class: "login-error", id: "loginError", hidden: true });
+  const submit = h("button", { class: "btn btn--primary btn--lg btn--block", type: "submit" },
+    icon("lock"), h("span", { text: "进入 408 空间" }));
+
+  const form = h("form", {
+    class: "login-form",
+    onSubmit: async (event) => {
+      event.preventDefault();
+      errorLine.hidden = true;
+      const nick = nickname.value.trim();
+      const value = code.value.trim();
+      if (!nick) { showLoginError("先给自己起个昵称吧。"); nickname.focus(); return; }
+      if (!value) { showLoginError("还要输入访问码。"); code.focus(); return; }
+      submit.disabled = true;
+      submit.querySelector("span").textContent = "正在核对访问码…";
+      try {
+        const data = await api.authEnter(nick, value);
+        appState.authed = true;
+        appState.user = (data && data.user) || { nickname: nick };
+        if (data && data.status) {
+          appState.status = data.status;
+          appState.statusAt = Date.now();
+        }
+        await enterSpace();
+      } catch (error) {
+        showLoginError(error.message || "进入失败，请重试。");
+        submit.disabled = false;
+        submit.querySelector("span").textContent = "进入 408 空间";
+      }
+    },
+  },
+    errorLine,
+    h("div", { class: "field" }, h("label", { for: "loginNickname", text: "昵称" }), nickname),
+    h("div", { class: "field" }, h("label", { for: "loginCode", text: "访问码" }), code),
+    submit
+  );
+
+  return h("div", { class: "card login-card" },
+    h("div", { class: "login-brand" },
+      h("span", { class: "avatar", text: "408" }),
+      h("div", null,
+        h("h1", { class: "login-title", text: "进入 408 空间" }),
+        h("p", { class: "login-sub", text: "用昵称 + 访问码进入。同一个昵称配同一个访问码，会回到同一份学习档案。" })
+      )
+    ),
+    form,
+    isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
+    h("p", { class: "login-hint", text: "访问码由站长提供：查看服务启动窗口里的「空间访问码」，或打开项目里的 data/access-code.txt。" }),
+    h("p", { class: "login-foot", text: "数据只保存在站长的电脑上，不上传、不联网。© 2026 罗天祥 版权所有" })
+  );
+}
+
+async function showLogin(message) {
+  document.body.classList.remove("is-authed");
+  appState.authed = false;
+  appState.user = null;
+  appState.status = null;
+  appState.statusAt = 0;
+  appState.profile = null;
+  appState.profileAt = 0;
+  appState.meta = null;
+  appState.metaStale = false;
+  appState.scenes = null;
+  appState.currentPage = null;
+  setLocked(true);
+  updateUserChip();
+  const view = document.getElementById("view");
+  if (!view) return;
+  mount(view, loginCard());
+  if (message) showLoginError(message);
+  const first = document.getElementById("loginNickname");
+  if (first) first.focus();
+}
+
+async function enterSpace() {
+  setLocked(false);
+  document.body.classList.add("is-authed");
+  updateUserChip();
+  if (!location.hash) history.replaceState(null, "", "#/signin");
+  lastHash = location.hash || "#/signin";
+  if (appState.status) {
+    // auth/status 或 auth/enter 已经把签到状态带回来了，直接渲染，profile 后台补。
+    refreshProfile();
+  } else {
+    await refreshGlobal();
+  }
+  await renderRoute();
+  const view = document.getElementById("view");
+  if (view) {
+    view.setAttribute("tabindex", "-1");
+    view.focus({ preventScroll: true });
+  }
+}
+
+async function logout() {
+  try {
+    await api.authLeave();
+  } catch (error) {
+    console.warn("退出空间失败：", error.message);
+  }
+  await showLogin("已退出。换一个昵称 + 访问码，就能进入自己的学习档案。");
+  toast("已退出 408 空间");
+}
+
+
+// ---------------------------------------------------------------------------
+// 路由
+// ---------------------------------------------------------------------------
+function parseHash() {
+  const raw = location.hash || "#/signin";
+  const text = raw.startsWith("#") ? raw.slice(1) : raw;
+  const [pathPart, queryPart] = text.split("?");
+  const segments = pathPart.split("/").filter(Boolean);
+  const name = ROUTES[segments[0]] ? segments[0] : "signin";
+  const query = {};
+  if (queryPart) {
+    new URLSearchParams(queryPart).forEach((value, key) => {
+      query[key] = value;
+    });
+  }
+  return { name, query, hash: raw };
+}
+
+function navigate(hash) {
+  if (!hash.startsWith("#/")) hash = "#/" + hash.replace(/^#?\/?/, "");
+  if (location.hash === hash) {
+    renderRoute();
+    return;
+  }
+  location.hash = hash;
+}
+
+function setGuard(fn) {
+  appState.guard = fn;
+}
+
+async function handleHashChange() {
+  if (!appState.authed) return;
+  const nextHash = location.hash || "#/signin";
+  if (nextHash === lastHash) return;
+  if (appState.guard) {
+    const canLeave = await appState.guard();
+    if (!canLeave) {
+      history.replaceState(null, "", lastHash);
+      return;
+    }
+    appState.guard = null;
+  }
+  lastHash = nextHash;
+  renderRoute();
+}
+
+window.addEventListener("hashchange", handleHashChange);
+
+// ---------------------------------------------------------------------------
+// 壳
+// ---------------------------------------------------------------------------
+function updateNav(name) {
+  document.querySelectorAll("[data-nav]").forEach((link) => {
+    link.classList.toggle("active", link.dataset.nav === name);
+  });
+}
+
+function updateTopbar() {
+  const status = appState.status;
+  const profile = appState.profile;
+  const streakEl = document.getElementById("topStreak");
+  if (streakEl && status) streakEl.textContent = String(status.streak || 0);
+  const dot = document.getElementById("wrongDot");
+  if (dot) {
+    const unmastered = profile && profile.wrong ? profile.wrong.unmastered : 0;
+    dot.hidden = !(unmastered > 0);
+    dot.title = unmastered > 0 ? unmastered + " 道错题等待复盘" : "错题本已清空";
+  }
+}
+
+function updateSoundButton() {
+  const button = document.getElementById("soundToggle");
+  if (!button) return;
+  button.classList.toggle("sound-muted", !isSoundOn());
+  button.setAttribute("aria-pressed", String(isSoundOn()));
+  button.title = isSoundOn() ? "关闭音效" : "开启音效";
+}
+
+async function refreshStatus() {
+  try {
+    appState.status = await api.signStatus();
+    appState.statusAt = Date.now();
+    updateTopbar();
+    return appState.status;
+  } catch (error) {
+    console.warn("刷新签到状态失败：", error.message);
+    return null;
+  }
+}
+
+async function refreshProfile() {
+  try {
+    appState.profile = await api.profile();
+    appState.profileAt = Date.now();
+    updateTopbar();
+    return appState.profile;
+  } catch (error) {
+    console.warn("刷新段位失败：", error.message);
+    return null;
+  }
+}
+
+async function refreshGlobal() {
+  // meta 有 37KB，只有考点/错题/答题页才用得到，不再占用进入空间的关键路径。
+  // profile 只影响顶栏错题红点，放到后台更新，不让它拖慢签到页首屏。
+  const profileTask = api.profile().then((value) => {
+    if (!appState.authed) return null;
+    appState.profile = value;
+    appState.profileAt = Date.now();
+    updateTopbar();
+    return value;
+  }).catch((error) => {
+    console.warn("刷新段位失败：", error.message);
+    return null;
+  });
+  try {
+    appState.status = await api.signStatus();
+    appState.statusAt = Date.now();
+  } catch (error) {
+    console.warn("刷新签到状态失败：", error.message);
+  }
+  updateTopbar();
+  void profileTask;
+}
+
+// ---------------------------------------------------------------------------
+// 页面渲染
+// ---------------------------------------------------------------------------
+async function renderRoute() {
+  if (!appState.authed) return;
+  if (appState.rendering) return;
+  appState.rendering = true;
+  const route = parseHash();
+  lastHash = route.hash || "#/signin";
+  const view = document.getElementById("view");
+  if (!view) {
+    appState.rendering = false;
+    return;
+  }
+  updateNav(route.name);
+  document.title = routeTitle(route.name) + " · 408 补给站";
+
+  if (appState.currentPage && typeof appState.currentPage.destroy === "function") {
+    try {
+      appState.currentPage.destroy();
+    } catch (error) {
+      console.warn("页面清理失败：", error);
+    }
+  }
+  appState.currentPage = null;
+  appState.guard = null;
+
+  mount(view, h("div", { class: "boot-screen" },
+    h("div", { class: "boot-orbit" }, h("span", { text: "408" })),
+    h("p", { text: "正在给脑细胞加油…" })
+  ));
+
+  try {
+    const module = await ROUTES[route.name].load();
+    const page = await module.render(view, {
+      ...ctx,
+      route,
+    });
+    appState.currentPage = page || {};
+    if (page && page.title) document.title = page.title + " · 408 补给站";
+    const first = view.firstElementChild;
+    if (first) first.classList.add("page-enter");
+    if (route.name !== "quiz") scrollTop();
+  } catch (error) {
+    console.error(error);
+    if (isAuthError(error)) {
+      await showLogin("登录状态过期了，请重新输入昵称和访问码。");
+      return;
+    }
+    mount(view, errorView(error, () => renderRoute()));
+  } finally {
+    appState.rendering = false;
+  }
+}
+
+function routeTitle(name) {
+  return ROUTES[name] ? ROUTES[name].title : "408 补给站";
+}
+
+function errorView(error, retry) {
+  return h("div", { class: "card", style: { "max-width": "720px", margin: "50px auto", "text-align": "center" } },
+    h("div", { class: "summary-emoji", text: "🛠️" }),
+    h("h2", { style: { "font-size": "28px", "font-weight": "900" }, text: "补给站暂时连不上服务器" }),
+    h("p", { class: "section-sub", style: { "margin-top": "10px" }, text: error.message || "未知错误" }),
+    h("p", { class: "section-sub", text: "请确认 Java 服务窗口还开着，然后点下面重试。" }),
+    h("div", { class: "summary-actions", style: { "margin-top": "20px" } },
+      h("button", { class: "btn btn--primary", type: "button", onClick: retry },
+        icon("refresh"), h("span", { text: "重新连接" }))
+    )
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 关于作品 / 版权
+// ---------------------------------------------------------------------------
+function openAbout() {
+  modal({
+    title: "关于「408 补给站」",
+    subtitle: "一份把枯燥 408 做成每天想打开的作品",
+    wide: true,
+    content: h("div", { class: "about-copy" },
+      h("div", { class: "about-brand" },
+        h("span", { class: "brand-mark" }, h("b", { style: { color: "#fffaf0" }, text: "408" })),
+        h("div", null,
+          h("h3", { text: "408 补给站" }),
+          h("p", { text: "STUDY SUPPLY · Java Web 课程设计" })
+        )
+      ),
+      h("p", null,
+        h("b", { text: "它是什么：" }),
+        "一个用 Java 8 内置 HttpServer + 原生前端写成的 408 学习补给站。没有第三方依赖，离线可跑，双击即用。"
+      ),
+      h("p", null,
+        h("b", { text: "题库：" }),
+        "覆盖 2020-2025 年 408 高频考点的 4 科 × 10 个专题 × 4 道题，共 40 个考点、160 道原创改编题；每个考点含 1 道真题母题 + 3 道举一反三变式，配解析、命题陷阱、正确思路与记忆锚点。"
+      ),
+      h("p", null,
+        h("b", { text: "96 签：" }),
+        "24 节气 × 4 时段 = 96 种签到画面。抽签会结合当前节气、时辰、日历与随机数，既有“今日限定”，也有星海盲盒。"
+      ),
+      h("p", null,
+        h("b", { text: "错题收容所：" }),
+        "答错自动入院，按“为什么错 / 应该怎么想 / 本题考点 / 如何弄懂”四块归档，支持手写反思、隔天复查、康复出院。"
+      ),
+      h("p", null,
+        h("b", { text: "段位与人格：" }),
+        "根据命中率、答题读秒、知识广度、学科均衡、错题复盘与签到持久力，生成 0-1000 研值、段位和一张有点毒舌的 408 人格化验单。"
+      ),
+      h("div", { class: "about-features" },
+        h("div", { class: "about-feature" }, h("b", { text: "零依赖" }), "JRE 8 即可运行，不需要 Tomcat / 数据库。"),
+        h("div", { class: "about-feature" }, h("b", { text: "本地存档" }), "每个昵称的档案分开保存在 data/users/，关掉窗口也不会丢。"),
+        h("div", { class: "about-feature" }, h("b", { text: "键盘友好" }), "答题页支持 A/B/C/D 选择、Enter 提交与下一题。"),
+        h("div", { class: "about-feature" }, h("b", { text: "无外部资源" }), "所有插图、图标、音效均由代码现场生成，断网也完整。")
+      ),
+      h("div", { class: "copyright-box" },
+        "本产品（含代码、文案、题目、视觉设计与交互）全部版权归 罗天祥 所有。",
+        h("br"),
+        "© 2026 罗天祥 · All Rights Reserved."
+      )
+    ),
+    actions: [
+      { label: "复制版权声明", class: "btn--ghost", icon: "share", onClick: async () => {
+        const ok = await copyText("「408 补给站」全部版权归 罗天祥所有。© 2026 罗天祥 · All Rights Reserved.");
+        toast(ok ? "版权声明已复制" : "复制失败，请手动选择文本", ok ? "success" : "error");
+      } },
+      { label: "知道啦", class: "btn--primary", icon: "check" },
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 启动
+// ---------------------------------------------------------------------------
+function bindShell() {
+  const soundButton = document.getElementById("soundToggle");
+  if (soundButton) {
+    updateSoundButton();
+    soundButton.addEventListener("click", () => {
+      toggleSound();
+      updateSoundButton();
+    });
+  }
+  const about = document.getElementById("aboutBtn");
+  if (about) about.addEventListener("click", openAbout);
+  document.addEventListener("dsh408:sound", updateSoundButton);
+}
+
+async function boot() {
+  bindShell();
+  setLocked(true);
+  const loginError = new URLSearchParams(location.search).get("loginError");
+  const authedHint = document.querySelector('meta[name="dsh-authed"]');
+  if (authedHint && authedHint.getAttribute("content") !== "1") {
+    // 服务端确认没有有效会话：不必再发 auth/status，登录页可以早一个往返出现。
+    await showLogin(loginError || undefined);
+    return;
+  }
+  try {
+    const auth = await api.authStatus();
+    if (auth && auth.authenticated && auth.user) {
+      appState.authed = true;
+      appState.user = auth.user;
+      if (auth.status) {
+        appState.status = auth.status;
+        appState.statusAt = Date.now();
+      }
+      await enterSpace();
+      if (isWeChat()) {
+        toast("微信内打开可能无法下载化验单或保存登录，建议用系统浏览器打开。", "info", 5000);
+      }
+      return;
+    }
+    await showLogin();
+  } catch (error) {
+    console.error(error);
+    await showLogin("连不上服务器：请确认 Java 服务窗口还开着，然后刷新页面。");
+  }
+}
+
+boot();
+
+// 页面可见性变化时静默刷新签到状态（跨天时不会显示旧数据）。
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && appState.authed) {
+    refreshStatus();
+    refreshProfile();
+  }
+});

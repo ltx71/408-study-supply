@@ -1,0 +1,21 @@
+# 学习档案 / 空间访问码：绝不提交到公开仓库
+/data/users/
+/data/access-code.txt
+/data/state.json
+
+# 编译、测试、日志、临时浏览器资料
+/build/
+*.log
+*.err
+/.edge-*/
+
+# 本地公网工具（体积大、按需下载）
+/tools/cloudflared.exe
+
+# 系统与 IDE
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.iml

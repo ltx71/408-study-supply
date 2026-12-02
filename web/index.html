@@ -1,0 +1,179 @@
+<!doctype html>
+<!-- 408 补给站 · 本产品全部代码、文案、题目与视觉设计版权归 罗天祥 所有。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f0e4">
+  <!-- 服务端按 Cookie 改写为 1/0：未登录时前端直接显示登录页，省掉一次 auth/status 往返。 -->
+  <meta name="dsh-authed" content="0">
+  <meta name="author" content="罗天祥">
+  <meta name="copyright" content="本产品全部版权归 罗天祥 所有">
+  <meta name="description" content="408 补给站：96 种节气签到画面、2020-2025 高频考点、错题收容所与 408 人格化验单。">
+  <title>408 补给站 · 把枯燥的 408 做成每天想打开的网页</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- 放在样式之前：浏览器先并行拉 JS 模块，不被内联 CSS 的解析拖住。 -->
+  <link rel="modulepreload" href="/js/api.js">
+  <link rel="modulepreload" href="/js/ui.js?v=20261202q">
+  <link rel="modulepreload" href="/js/scene.js?v=20261202q">
+  <link rel="modulepreload" href="/js/pages/signin.js?v=20261202q">
+  <link rel="stylesheet" href="/css/all.css?v=20261202q">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-blob ambient-blob--1"></span>
+    <span class="ambient-blob ambient-blob--2"></span>
+    <span class="ambient-grid"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#/signin" aria-label="408 补给站首页">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="brand-orbit"></span>
+        <b>408</b>
+      </span>
+      <span class="brand-text">
+        <strong>补给站</strong>
+        <small>STUDY SUPPLY</small>
+      </span>
+    </a>
+
+    <nav class="mainnav" aria-label="主导航">
+      <a class="mainnav-link" data-nav="signin" href="#/signin">
+        <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+        <span>今日签到</span>
+      </a>
+      <a class="mainnav-link" data-nav="study" href="#/study">
+        <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+        <span>考点宇宙</span>
+      </a>
+      <a class="mainnav-link" data-nav="wrong" href="#/wrong">
+        <svg class="icon" aria-hidden="true"><use href="#i-notebook"></use></svg>
+        <span>错题收容所</span>
+        <em class="nav-dot" id="wrongDot" hidden></em>
+      </a>
+      <a class="mainnav-link" data-nav="profile" href="#/profile">
+        <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg>
+        <span>我的段位</span>
+      </a>
+    </nav>
+
+    <div class="top-actions">
+      <a class="streak-chip" href="#/signin" title="连续签到天数">
+        <svg class="icon" aria-hidden="true"><use href="#i-flame"></use></svg>
+        <b id="topStreak">0</b><span>天</span>
+      </a>
+      <button class="icon-btn" id="soundToggle" type="button" aria-label="开关音效" aria-pressed="true" title="开关音效">
+        <svg class="icon icon-sound-on" aria-hidden="true"><use href="#i-volume"></use></svg>
+        <svg class="icon icon-sound-off" aria-hidden="true"><use href="#i-mute"></use></svg>
+      </button>
+      <a class="user-chip" href="#/profile" id="userChip" title="我的档案">
+        <span class="avatar" id="userAvatar">罗</span>
+        <span class="user-meta"><b id="userName">罗天祥</b><small id="userMeta">408 在逃考生</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1">
+    <!-- 无 JS / JS 还在下载时的静态登录卡：表单直接 POST，先让人能进。 -->
+    <div class="static-login" id="staticLogin">
+      <div class="card login-card">
+        <div class="login-brand">
+          <span class="avatar">408</span>
+          <div>
+            <h1 class="login-title">进入 408 空间</h1>
+            <p class="login-sub">用昵称 + 访问码进入。同一个昵称配同一个访问码，会回到同一份学习档案。</p>
+          </div>
+        </div>
+        <form class="login-form" method="post" action="/api/auth/enter-form">
+          <p class="login-error" id="loginError" hidden></p>
+          <div class="field">
+            <label for="loginNickname">昵称</label>
+            <input class="input" id="loginNickname" name="nickname" type="text" maxlength="16" autocomplete="username" placeholder="2-16 位中文 / 字母 / 数字">
+          </div>
+          <div class="field">
+            <label for="loginCode">访问码</label>
+            <input class="input" id="loginCode" name="code" type="text" maxlength="32" autocomplete="off" placeholder="服务窗口里显示的访问码">
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit"><span>进入 408 空间</span></button>
+        </form>
+        <p class="login-hint">访问码由站长提供：查看服务启动窗口里的「空间访问码」，或打开项目里的 data/access-code.txt。</p>
+        <p class="login-foot">数据只保存在站长的电脑上，不上传、不联网。© 2026 罗天祥 版权所有</p>
+      </div>
+    </div>
+    <div class="boot-screen">
+      <div class="boot-orbit"><span>408</span></div>
+      <p>正在给脑细胞加油…</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-left">
+      <span class="footer-dot"></span>
+      <span>408 补给站 · 把枯燥的知识点做成想打开的网页</span>
+    </div>
+    <div class="footer-right">
+      <button class="link-btn" id="aboutBtn" type="button">关于作品</button>
+      <span class="footer-sep">/</span>
+      <span>© 2026 罗天祥 版权所有</span>
+      <span class="footer-sep">/</span>
+      <span>本产品全部版权归罗天祥所有</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-tabbar" aria-label="移动端导航">
+    <a class="tabbar-link" data-nav="signin" href="#/signin">
+      <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>签到</span>
+    </a>
+    <a class="tabbar-link" data-nav="study" href="#/study">
+      <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><span>考点</span>
+    </a>
+    <a class="tabbar-link" data-nav="wrong" href="#/wrong">
+      <svg class="icon" aria-hidden="true"><use href="#i-notebook"></use></svg><span>错题</span>
+    </a>
+    <a class="tabbar-link" data-nav="profile" href="#/profile">
+      <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span>段位</span>
+    </a>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" role="status" aria-live="polite"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- 图标精灵：全部内联、零外部依赖 -->
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.1 6.1 6.4 2.2-6.2 2.4-2.3 6.3-2.3-6.3L3.5 10.8l6.4-2.2L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.6 2.8c.5 3.2-1.6 4.4-2.8 6.2-1.1 1.7-1 3.5.3 4.4.8.6 1.6.4 2.1-.2.8-1 .8-2.2.4-3.3 2.4 1.3 4 3.5 4 6 0 3-2.3 5.5-5.6 5.5S5.3 18.7 5.3 15.4c0-4.6 3.4-6.4 4.7-9.2.5-1.1.9-2.3 2.6-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-notebook" viewBox="0 0 24 24"><path d="M7 3.5h10.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2.5 2.5 0 0 1-2.5-2.5v-12A2.5 2.5 0 0 1 7 3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v17M11 8h5M11 12h5M11 16h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5.2a4 4 0 0 1-8 0V4zM8 6H5.5v1.6A3.4 3.4 0 0 0 9 11M16 6h2.5v1.6A3.4 3.4 0 0 1 15 11M12 13.2V17M8.5 20h7M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4V9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4V9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.5l4 5M20 9.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H6M11 6.5L5.5 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.3l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6-4.4-4.3 6.1-.9L12 3.3z" fill="currentColor"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10V7.8a3.8 3.8 0 0 1 7.6 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.8 6.6M20 4.5V11h-6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.4 15.4l4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5v-13z" fill="currentColor"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.7v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+      <symbol id="i-quill" viewBox="0 0 24 24"><path d="M19.5 4.5c-5 .4-9.2 2.7-11.5 6.6-1 1.7-1.4 3.6-1.4 5.1 1.5 0 3.3-.4 5-1.4 3.9-2.2 6.2-6.2 7.9-10.3zM7.5 16.5l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9.5h16M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.5 2.5L5 13h5.4L10.5 21.5 19 11h-5.4l-.1-8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.2A2.7 2.7 0 0 1 7.2 2.5H19v17.3H7.2a2.7 2.7 0 0 0-2.7 2.7V5.2zM4.5 5.2v17.3M19 19.8H7.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <script type="module" src="/js/app.js?v=20261202q"></script>
+</body>
+</html>
