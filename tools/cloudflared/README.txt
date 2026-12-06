@@ -35,6 +35,8 @@ cloudflared 是 Cloudflare Tunnel 的客户端，可以把本机 4080 端口的
 - 免费 quick tunnel 的域名是临时的，重启会变；
 - 电脑必须保持开机、联网，关闭窗口隧道即断开；
 - 国内访问 Cloudflare 的速度取决于网络环境；
+- 免费 quick tunnel 偶尔会被 Cloudflare 限流（日志里是 429 / Tunnelstore
+  request failed），等 1-2 分钟或换网络再试；长期使用请用命名隧道或云服务器；
 - 10-29 人同时使用建议云服务器，见 公网访问\deploy\README.md；
 - 本 exe 约 55MB，已在 .gitignore 中排除，不提交到 GitHub。
 - 重新下载后请核对 SHA-256，或右键属性 → 数字签名 确认签名者为

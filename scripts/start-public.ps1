@@ -119,6 +119,14 @@ try {
         Write-Host '  窗口里出现 https://xxxx.trycloudflare.com 后，把它发给别人。' -ForegroundColor Yellow
         Write-Host ''
         & $Cloudflared tunnel --url ('http://127.0.0.1:' + $Port) --no-autoupdate
+        $cloudflaredExit = $LASTEXITCODE
+        if ($cloudflaredExit -ne 0) {
+            Write-Host ''
+            Write-Host '[提示] Cloudflare 临时隧道创建失败。' -ForegroundColor Yellow
+            Write-Host '  如果日志里出现 429 / Tunnelstore request failed，是 Cloudflare 对免费' -ForegroundColor Gray
+            Write-Host '  临时隧道做了限流：等 1-2 分钟再试，或换网络；长期使用请用命名隧道/云服务器。' -ForegroundColor Gray
+            Read-Host '按回车退出'
+        }
         return
     }
 

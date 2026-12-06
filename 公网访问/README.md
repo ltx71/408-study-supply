@@ -39,6 +39,7 @@
 ## 注意
 
 - 免费隧道会限速、地址会变，演示完关闭窗口；
+- Cloudflare 免费 quick tunnel 偶尔返回 429（限流），等 1-2 分钟或换网络再试；
 - 10-29 人请用 `deploy/README.md` 的云服务器方案；
 - 公网只发给信任的人，访问码不要发到公开群；
 - 本目录和 `tools/cloudflared/` 都不包含 `data/access-code.txt` 或用户档案。
