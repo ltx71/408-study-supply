@@ -3,7 +3,7 @@
 #
 # 用法：
 #   powershell -File scripts\start-public.ps1              # localhost.run 免费临时隧道
-#   powershell -File scripts\start-public.ps1 -Cloudflare  # 使用 tools\cloudflared.exe
+#   powershell -File scripts\start-public.ps1 -Cloudflare  # 使用 tools\cloudflared\cloudflared.exe
 param(
     [switch]$Cloudflare
 )
@@ -15,7 +15,12 @@ $Port = 4080
 $Jar = Get-ChildItem $Project -Filter '*.jar' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $Java = (Get-Command java -ErrorAction SilentlyContinue).Source
 $Ssh = (Get-Command ssh -ErrorAction SilentlyContinue).Source
-$Cloudflared = Join-Path $Project 'tools\cloudflared.exe'
+$Cloudflared = Join-Path $Project 'tools\cloudflared\cloudflared.exe'
+if (-not (Test-Path $Cloudflared)) {
+    # 兼容旧版把 exe 直接放在 tools\ 下的情况。
+    $legacyCloudflared = Join-Path $Project 'tools\cloudflared.exe'
+    if (Test-Path $legacyCloudflared) { $Cloudflared = $legacyCloudflared }
+}
 
 function Write-Banner($text, $color) {
     Write-Host ''
@@ -31,8 +36,8 @@ if (-not $Java) {
 }
 if ($Cloudflare) {
     if (-not (Test-Path $Cloudflared)) {
-        Write-Host '[错误] 没有找到 tools\cloudflared.exe。' -ForegroundColor Red
-        Write-Host '请从 Cloudflare 官方下载后放到 tools\cloudflared.exe：' -ForegroundColor Yellow
+        Write-Host '[错误] 没有找到 tools\cloudflared\cloudflared.exe。' -ForegroundColor Red
+        Write-Host '请从 Cloudflare 官方下载后放到 tools\cloudflared\cloudflared.exe：' -ForegroundColor Yellow
         Write-Host 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe' -ForegroundColor Yellow
         Read-Host '按回车退出'
         exit 1
@@ -101,7 +106,7 @@ function Show-Share-Hint($url) {
         }
     } catch {
         Write-Host '  自检未通过：隧道可能刚建立/被限速，或当前网络拦截了出站 HTTPS。' -ForegroundColor Yellow
-        Write-Host '  如果别人打不开，优先改用“公网稳定访问.bat”或云服务器。' -ForegroundColor Yellow
+        Write-Host '  如果别人打不开，优先改用“公网访问\公网稳定访问.bat”或云服务器。' -ForegroundColor Yellow
     }
     Write-Host ''
 }
@@ -182,8 +187,8 @@ try {
         Write-Host '  2. 免费隧道服务当前不可用，或本机防火墙拦截了 ssh.exe；' -ForegroundColor Gray
         Write-Host '  3. 电脑没有联网。' -ForegroundColor Gray
         Write-Host ''
-        Write-Host '  更稳的办法：把 cloudflared.exe 放到 tools\cloudflared.exe，' -ForegroundColor Yellow
-        Write-Host '  然后双击“公网稳定访问.bat”，或使用手机热点让电脑联网后重试。' -ForegroundColor Yellow
+        Write-Host '  更稳的办法：把 cloudflared.exe 放到 tools\cloudflared\cloudflared.exe，' -ForegroundColor Yellow
+        Write-Host '  然后双击“公网访问\公网稳定访问.bat”，或使用手机热点让电脑联网后重试。' -ForegroundColor Yellow
         Read-Host '按回车退出'
     }
 } finally {

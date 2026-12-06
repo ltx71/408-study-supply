@@ -15,7 +15,7 @@ if (-not (Test-Path -LiteralPath $proj)) {
 Start-Transcript -Path (Join-Path $here 'last-run.log') -Force -ErrorAction SilentlyContinue | Out-Null
 try {
     Write-Host '正在启动本机服务并建立公网隧道，请稍等 10-20 秒…' -ForegroundColor Cyan
-    Start-Process -FilePath (Join-Path $proj '公网临时访问.bat') -WorkingDirectory $proj
+    Start-Process -FilePath (Join-Path $proj '公网访问\公网临时访问.bat') -WorkingDirectory $proj
 } catch {
     Write-Host ('执行失败：' + $_.Exception.Message) -ForegroundColor Red
     Read-Host '按回车退出'

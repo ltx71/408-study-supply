@@ -9,8 +9,8 @@
 
 | 方案 | 成本 | 速度 | 稳定性 | 适合人数 | 需要什么 |
 | --- | --- | --- | --- | --- | --- |
-| `公网临时访问.bat`（localhost.run 免费 SSH 隧道） | 0 元 | 慢：实测每个请求被额外延迟 0.8 秒以上 | 低：地址每次变，电脑休眠/断网就断 | 2-3 人看个新鲜 | 一台联网电脑 |
-| `公网稳定访问.bat`（Cloudflare Tunnel） | 0 元 | 中等，国内取决于网络 | 中：临时域名，免费隧道不保证 | 5-10 人 | 下载 `cloudflared.exe` |
+| `公网访问\公网临时访问.bat`（localhost.run 免费 SSH 隧道） | 0 元 | 慢：实测每个请求被额外延迟 0.8 秒以上 | 低：地址每次变，电脑休眠/断网就断 | 2-3 人看个新鲜 | 一台联网电脑 |
+| `公网访问\公网稳定访问.bat`（Cloudflare Tunnel） | 0 元 | 中等，国内取决于网络 | 中：临时域名，免费隧道不保证 | 5-10 人 | 已下载到 `tools\cloudflared\` |
 | 云服务器（推荐） | 约 30-100 元/月（学生机更便宜） | 快：国内节点直连 | 高：固定 IP/域名，7×24 | 10-29 人很轻松 | 一台 2C2G 云服务器 |
 
 为什么临时隧道不适合 10-29 人：免费隧道会限速、单连接承载能力有限，而且手机
@@ -58,10 +58,10 @@ java -Dfile.encoding=UTF-8 -jar 408补给站.jar --host=0.0.0.0 --port=4080
 
 ### 用 systemd 常驻（推荐）
 
-项目里已经带了 `deploy/408.service`：
+项目里已经带了 `公网访问/deploy/408.service`：
 
 ```bash
-sudo cp deploy/408.service /etc/systemd/system/408.service
+sudo cp 公网访问/deploy/408.service /etc/systemd/system/408.service
 # 按需修改文件里的路径和 User
 sudo systemctl daemon-reload
 sudo systemctl enable --now 408
@@ -102,8 +102,8 @@ tar -czf 408-data-$(date +%F).tar.gz /opt/408/data
 
 1. 下载 `cloudflared.exe`：
    <https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe>
-2. 放到项目 `tools\cloudflared.exe`；
-3. 双击 `公网稳定访问.bat`；
+2. 放到项目 `tools\cloudflared\cloudflared.exe`；
+3. 双击 `公网访问\公网稳定访问.bat`；
 4. 把窗口里的 `https://xxxx.trycloudflare.com` 发给同学。
 
 限制：
@@ -116,7 +116,7 @@ tar -czf 408-data-$(date +%F).tar.gz /opt/408/data
 
 ## 方案三：免费 SSH 隧道（localhost.run，2-3 人）
 
-双击 `公网临时访问.bat` 即可，零下载、零成本。
+双击 `公网访问\公网临时访问.bat` 即可，零下载、零成本。
 
 但它**明确不适合 10-29 人**：
 
@@ -132,7 +132,7 @@ tar -czf 408-data-$(date +%F).tar.gz /opt/408/data
 ## 可选：Nginx + 域名 + HTTPS
 
 如果买了域名并完成备案（国内服务器），可以用 Nginx 反代到 `127.0.0.1:4080`，
-再配 HTTPS。项目里带了 `deploy/nginx-408.conf` 示例，改成你的域名即可。
+再配 HTTPS。项目里带了 `公网访问/deploy/nginx-408.conf` 示例，改成你的域名即可。
 
 没有域名也不影响答辩：直接 `http://公网IP:4080` 就能用。只是 HTTP 不加密，
 访问码会以明文经过网络；**不要用真实密码当访问码**。

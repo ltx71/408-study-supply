@@ -11,6 +11,7 @@
 
 # 本地公网工具（体积大、按需下载）
 /tools/cloudflared.exe
+/tools/cloudflared/cloudflared.exe
 
 # 系统与 IDE
 Thumbs.db

@@ -84,7 +84,7 @@ java -jar "408补给站.jar" --host=0.0.0.0 --port=4080
 
 **临时分享（零下载）**
 
-1. 双击项目根目录的 **`公网临时访问.bat`**；
+1. 双击 **`公网访问\公网临时访问.bat`**；
 2. 等待 10-20 秒，窗口里会出现 `https://xxxx.app.lhr.life`；
 3. 复制这个地址发给对方，对方任意网络都能打开；
 4. 对方用浏览器打开后，填自己的昵称 + 访问码，**进度各存各的**；
@@ -96,18 +96,18 @@ cloudflared。**注意：免费隧道会限速（实测每个请求可能被延�
 
 **稳定分享（推荐给老师/多人演示）**
 
-1. 下载 Cloudflare 官方 `cloudflared.exe`，放到 `tools\cloudflared.exe`；
+1. 下载 Cloudflare 官方 `cloudflared.exe`，放到 `tools\cloudflared\cloudflared.exe`；
 2. 先双击 `启动408补给站.bat`（或直接下一步让脚本自动启动服务）；
-3. 双击 **`公网稳定访问.bat`**，窗口里会出现 `https://xxxx.trycloudflare.com`；
+3. 双击 **`公网访问\公网稳定访问.bat`**，窗口里会出现 `https://xxxx.trycloudflare.com`；
 4. 把这个地址发出去；关闭窗口即停止隧道。
 
 更完整的公网说明（Cloudflare Tunnel、ngrok、云服务器部署）见
-[`公网访问说明.md`](公网访问说明.md)。作品有访问码和失败次数限制，但拿到链接 +
-访问码的人都能注册昵称进入，**只发给信任的人，演示完立刻关闭**。
+[`公网访问/公网访问说明.md`](公网访问/公网访问说明.md)。作品有访问码和失败次数限制，
+但拿到链接 + 访问码的人都能注册昵称进入，**只发给信任的人，演示完立刻关闭**。
 
 **10-29 人同时使用：建议云服务器。** 免费隧道每个请求会多 0.8 秒以上，人一多就会
 互相排队；2 核 2G 的轻量服务器就足够，具体步骤、systemd 和 Nginx 示例见
-[`deploy/README.md`](deploy/README.md)。
+[`公网访问/deploy/README.md`](公网访问/deploy/README.md)。
 
 ### 方式 E：从源码编译
 
@@ -278,17 +278,18 @@ data/bank/*.json（题库）
 java作业408答题/
 ├─ 启动408补给站.bat       双击启动（本机访问，自动打开浏览器）
 ├─ 手机访问.bat            手机 / 局域网访问模式（同一 Wi-Fi）
-├─ 公网临时访问.bat        让别人从任何网络临时访问（无需热点，免费隧道）
-├─ 公网稳定访问.bat        用 Cloudflare Tunnel 做更稳的公网分享
-├─ 公网访问说明.md         公网分享 / 云服务器部署完整说明
-├─ deploy/                 10-29 人公网部署：云服务器步骤、systemd、Nginx 示例
 ├─ 开放手机访问端口.bat    首次手机访问打不开时，管理员放行 4080 端口
 ├─ 仅启动服务.bat          只启动本机服务，不打开浏览器
 ├─ 重新打包.bat            重新编译 + 打包 jar
+├─ 公网访问/               公网访问专区（临时隧道 / Cloudflare / 云服务器）
+│  ├─ 公网临时访问.bat      localhost.run 免费临时隧道
+│  ├─ 公网稳定访问.bat      Cloudflare Tunnel 稳定入口
+│  ├─ 公网访问说明.md       公网分享 / 云服务器部署完整说明
+│  └─ deploy/               云服务器部署：systemd、Nginx、Windows 服务器脚本
 ├─ 408补给站.jar           可直接运行的作品（含代码与网页）
 ├─ README.md               本文件
-├─ 版权声明.txt             完整版权声明
-├─ LICENSE                 版权许可（保留所有权利）
+├─ 版权声明.txt             中文版权声明
+├─ LICENSE                  MIT License
 │
 ├─ Java408答题/            分类启动脚本（桌面式入口，双击即用）
 │  ├─ 说明.txt             分类索引与多人使用说明
@@ -304,6 +305,8 @@ java作业408答题/
 │  ├─ users/               每个昵称一份独立学习档案（首次进入自动生成）
 │  └─ access-code.txt      空间访问码（首次启动自动生成，可编辑）
 ├─ tools/
+│  ├─ cloudflared/         Cloudflare Tunnel 客户端 + 版本/许可证/说明
+│  │  └─ cloudflared.exe   本机下载后使用，不提交 GitHub（约 55MB）
 │  ├─ ecj.jar              备用 Java 编译器（无 JDK 时使用）
 │  └─ JarPacker.java       零依赖 jar 打包器
 ├─ scripts/
@@ -312,6 +315,7 @@ java作业408答题/
 │  ├─ start-lan.ps1       手机访问启动脚本（自动识别局域网 IP）
 │  ├─ start-public.ps1    公网访问脚本（OpenSSH 临时隧道 / Cloudflare）
 │  ├─ ui-test.js           82 项界面 E2E 测试
+│  ├─ ci-smoke.sh          GitHub Actions 冒烟测试
 │  ├─ screenshot.js        自动截图
 │  └─ run-ui-tests.ps1    一键测试 + 截图（使用独立演示档案，不污染正式数据）
 ├─ docs/
@@ -397,13 +401,13 @@ A：关闭旧的 408 服务窗口，或运行 `java -jar 408补给站.jar --port
 A：双击 `重新打包.bat`；本机没有 JDK 时会自动使用 `tools/ecj.jar`。
 
 **Q：能否改成自己的名字 / 换题库？**  
-A：题库、文案和界面都可以改成课程作业需要的版本，但**必须保留“版权归罗天祥所有”
-的声明**；不得删除或替换版权信息后对外发布。
+A：可以。MIT License 允许修改和再发布，但**必须保留“Copyright © 2026 罗天祥”
+和 MIT 许可证文本**，不要删除或替换版权信息。
 
 **Q：手机能看吗？**  
 A：可以，不需要装 App。同一个 Wi-Fi 下双击 `手机访问.bat`，手机打开窗口显示的
 `http://电脑IP:4080`，填自己的昵称 + 访问码即可；首次打不开就双击 `开放手机访问端口.bat` 放行防火墙。
-如果对方在别的网络、用手机流量，双击 `公网临时访问.bat`，把窗口里的
+如果对方在别的网络、用手机流量，双击 `公网访问\公网临时访问.bat`，把窗口里的
 `https://xxxx.app.lhr.life` 地址发给对方即可。注意公网链接是临时的，演示完要关闭。
 
 **Q：同学会互相覆盖进度吗？访问码是什么？**  
