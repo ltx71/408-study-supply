@@ -1,9 +1,9 @@
 /**
- * 408 补给站 · 考点宇宙
+ * 408 补给站 · 考点图谱
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
-import { h, mount, icon, toast, formatPercent, debounce } from "../ui.js?v=20261202r";
+import { h, mount, icon, toast, formatPercent, debounce } from "../ui.js?v=20261207f";
 
 export async function render(view, ctx) {
   // 进入空间时不再预取 meta；从别的页面回来时也尽量复用缓存，
@@ -36,14 +36,14 @@ export async function render(view, ctx) {
   function pageHead() {
     return h("div", { class: "page-head" },
       h("div", null,
-        h("div", { class: "eyebrow", text: "KNOWLEDGE UNIVERSE" }),
-        h("h1", { class: "page-head__title" }, "考点宇宙 · ", h("span", { class: "highlight", text: "40 个小怪" })),
-        h("p", { class: "page-head__sub", text: "把 2020-2025 的 408 高频考点拆成能打完的小节：1 道真题母题 + 3 道举一反三，配解析、坑位与口诀。" })
+        h("div", { class: "eyebrow", text: "KNOWLEDGE ATLAS" }),
+        h("h1", { class: "page-head__title" }, "408 考点图谱"),
+        h("p", { class: "page-head__sub", text: "按 2020-2025 年 408 高频考点组织为 40 个专题，每个专题含 1 道真题母题与 3 道变式，配标准解析、命题陷阱与知识要点。" })
       ),
       h("div", { class: "page-head__actions" },
-        h("span", { class: "sticker sticker--green", text: "160 道题 · 全部本地" }),
+        h("span", { class: "sticker", text: "160 道题 · 本地题库" }),
         h("button", { class: "btn btn--sm btn--ghost", type: "button", onClick: () => startQuiz({ mode: "weak", count: 8 }) },
-          icon("target"), h("span", { text: "弱项补漏" }))
+          icon("target"), h("span", { text: "弱项强化" }))
       )
     );
   }
@@ -53,21 +53,21 @@ export async function render(view, ctx) {
     const accuracy = meta.accuracy || 0;
     return h("section", { class: "study-hero" },
       h("div", { class: "study-hero__main" },
-        h("span", { class: "eyebrow", text: "408 SUPPLY DEPOT" }),
-        h("h2", { class: "study-hero__title" }, "别怕 408，", h("br"), "我们把它拆成", h("em", { text: "能打的小怪" })),
-        h("p", { class: "study-hero__sub", text: "选一个考点开练，或让星海随机空投。每道题都有“命题人偷窥笔记”：解析、陷阱、正确思路、记忆锚点，一次补齐。" }),
+        h("span", { class: "eyebrow", text: "408 STUDY ATLAS" }),
+        h("h2", { class: "study-hero__title" }, "把 408 拆成", h("br"), h("em", { text: "可复习的专题" })),
+        h("p", { class: "study-hero__sub", text: "从高频考点进入，按专题完成母题与变式。每题提供标准解析、命题陷阱、解题步骤与知识要点，便于逐项核对。" }),
         h("div", { class: "study-hero__actions" },
           h("button", { class: "btn btn--yellow", type: "button", onClick: () => startQuiz({ mode: "random", count: 8 }) },
-            icon("zap"), h("span", { text: "随机空投 8 题" })),
+            icon("zap"), h("span", { text: "随机练习 8 题" })),
           h("button", { class: "btn btn--ghost", type: "button", onClick: () => startQuiz({ mode: "weak", count: 8 }) },
-            icon("target"), h("span", { text: "弱项补漏" }))
+            icon("target"), h("span", { text: "弱项强化" }))
         )
       ),
       h("div", { class: "study-hero__stats" },
-        h("div", { class: "hero-stat" }, h("b", { text: String(meta.totalTopics) }), h("small", { text: "高频考点" })),
-        h("div", { class: "hero-stat" }, h("b", { text: String(meta.totalQuestions) }), h("small", { text: "道题" })),
-        h("div", { class: "hero-stat" }, h("b", { text: String(answered) }), h("small", { text: "已作答" })),
-        h("div", { class: "hero-stat" }, h("b", { text: formatPercent(accuracy) }), h("small", { text: "当前命中率" }))
+        h("div", { class: "hero-stat" }, h("b", { text: String(meta.totalTopics) }), h("small", { text: "高频专题" })),
+        h("div", { class: "hero-stat" }, h("b", { text: String(meta.totalQuestions) }), h("small", { text: "题目总数" })),
+        h("div", { class: "hero-stat" }, h("b", { text: String(answered) }), h("small", { text: "累计作答" })),
+        h("div", { class: "hero-stat" }, h("b", { text: formatPercent(accuracy) }), h("small", { text: "当前正确率" }))
       )
     );
   }
@@ -281,7 +281,7 @@ export async function render(view, ctx) {
   paint();
 
   return {
-    title: "考点宇宙",
+    title: "考点图谱",
     destroy() {
       destroyed = true;
     },

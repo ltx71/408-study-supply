@@ -12,7 +12,7 @@ import java.util.Map;
  *
  * <p>不是只看对了几题：命中率、答题速度、知识广度、学科均衡、错题复盘、签到持久力
  * 六个维度共同决定研值（0-1000）与段位；再根据偏科、速度、错题习惯生成一张
- * 有点毒舌但有用的「408 人格化验单」。</p>
+ * 「408 学力档案」。</p>
  *
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
@@ -38,14 +38,14 @@ public final class RankService {
     }
 
     private static final Tier[] TIERS = {
-            new Tier(0, "纸片人 · 刚开机", "🫥", "#9AA4B2", "先别慌，做十道题压压惊。"),
-            new Tier(120, "青铜 · 408 摸鱼水豚", "🦫", "#B07D4A", "会呼吸，会点选项，潜力很大。"),
-            new Tier(280, "白银 · 公式搬运工", "🧱", "#7C8DA6", "公式认识你，你还在认识公式。"),
-            new Tier(430, "黄金 · 稳定输出机", "⚙️", "#D89B2B", "状态在线，偶尔被命题人偷家。"),
-            new Tier(580, "铂金 · 错题清道夫", "🧹", "#2FA7A0", "错题开始怕你了。"),
-            new Tier(720, "钻石 · 命题人观察员", "💎", "#4D7CFE", "你开始能猜到命题人想挖什么坑。"),
-            new Tier(850, "星耀 · 408 六边形战士", "🌌", "#8B5CF6", "四科通吃，建议给命题人留点面子。"),
-            new Tier(940, "王者 · 上岸预言家", "👑", "#F25C54", "不是你在做题，是题在向你报到。")
+            new Tier(0, "入门 · 初始阶段", "🫥", "#9AA4B2", "从完成第一组练习开始。"),
+            new Tier(120, "青铜 · 基础阶段", "🦫", "#B07D4A", "已开始积累，继续完成基础题。"),
+            new Tier(280, "白银 · 方法建立", "🧱", "#7C8DA6", "基本方法已建立，需加强变式训练。"),
+            new Tier(430, "黄金 · 稳定阶段", "⚙️", "#D89B2B", "整体表现稳定，仍有提升空间。"),
+            new Tier(580, "铂金 · 复盘阶段", "🧹", "#2FA7A0", "错题复盘开始形成习惯。"),
+            new Tier(720, "钻石 · 强化阶段", "💎", "#4D7CFE", "能识别常见命题陷阱，进入强化阶段。"),
+            new Tier(850, "星耀 · 均衡阶段", "🌌", "#8B5CF6", "四科较均衡，建议进行整卷训练。"),
+            new Tier(940, "王者 · 冲刺阶段", "👑", "#F25C54", "整体能力稳定，进入冲刺阶段。")
     };
 
     private static final String[] SUBJECT_ORDER = {"DS", "CO", "OS", "CN"};
@@ -130,7 +130,7 @@ public final class RankService {
         dimensions.add(dimension("speed", "决断力", speedScore, "不是越快越好，是又快又稳"));
         dimensions.add(dimension("breadth", "知识广度", breadth, "碰过多少个考点"));
         dimensions.add(dimension("balance", "学科均衡", balance, "四科不能有一科拖后腿"));
-        dimensions.add(dimension("resilience", "复盘力", resilience, "错题能不能真正出院"));
+        dimensions.add(dimension("resilience", "复盘力", resilience, "错题复盘完成度"));
         dimensions.add(dimension("persistence", "持久力", persistence, "签到、刷题、不三天打鱼"));
 
         List<Object> subjects = new ArrayList<Object>();
@@ -242,53 +242,53 @@ public final class RankService {
         String tag = "潜力股";
         String icon = "🌱";
         if (answered < 10) {
-            title = "408 萌新 · 水豚幼崽";
-            subtitle = "刚下水，但已经比昨天多会一点";
-            description = "你还在和水豚一起熟悉 408 的水温。别急着和别人比进度，先把“做一道、懂一道”变成习惯。";
-            icon = "🦫";
-            tag = "刚下水";
+            title = "基础阶段 · 建立节奏";
+            subtitle = "已完成初始练习，仍在建立答题节奏";
+            description = "当前处于基础阶段。建议先把做题质量放在首位，完成一题即理解一题，再逐步提高速度。";
+            icon = "🌱";
+            tag = "基础阶段";
         } else if (accuracy >= 88 && speedScore >= 72 && breadth >= 35 && balance >= 65) {
-            title = "六边形战士 · 命题人克星";
-            subtitle = "四科通吃，速度和准度都在线";
-            description = "你属于那种让命题人有点头疼的选手：不是死磕某一科，而是整张卷子都能稳定拿分。保持节奏，别在最后阶段手痒换资料。";
+            title = "均衡型 · 稳定高分";
+            subtitle = "四科较均衡，正确率与速度均达标";
+            description = "四科表现较均衡，正确率与答题速度均处于较高水平。建议保持现有节奏，重点进行整卷模拟与时间分配训练。";
             icon = "🌌";
-            tag = "六边形";
+            tag = "均衡型";
         } else if (accuracy >= 82 && ratio >= 1.3) {
-            title = "稳如老狗 · 慢工出细活";
-            subtitle = "不抢跑，但每一步都踩在得分点上";
-            description = "你做题不快，但正确率很能打。考场上请给自己设一个“单题止损线”，别让一道题吃掉整场考试。";
+            title = "稳健型 · 正确率优先";
+            subtitle = "答题速度适中，正确率较高";
+            description = "当前正确率较高，但答题速度偏慢。建议为单题设置时间上限，避免在个别题目上消耗过多时间。";
             icon = "🐢";
-            tag = "稳健派";
+            tag = "稳健型";
         } else if (accuracy < 55 && speedScore >= 72) {
-            title = "心跳蒙题侠 · 肾上腺素选手";
-            subtitle = "手比脑快，选项比思路先到";
-            description = "你的答题速度很勇，但正确率还在坐过山车。把“先排错、再选对”写在草稿纸第一行，能救回不少分。";
+            title = "速度型 · 正确率待提升";
+            subtitle = "答题速度较快，正确率波动明显";
+            description = "答题速度较快，但正确率尚未稳定。建议先完成选项排除，再确认答案，并针对错题进行专项复盘。";
             icon = "⚡";
-            tag = "闪电侠";
+            tag = "速度型";
         } else if (balance < 58 && answered >= 16) {
-            title = "偏科战神 · 单科刺客";
-            subtitle = "有一科能封神，也有一科在偷偷报警";
-            description = "你的强项很亮眼，但 408 是四科联考，短板会直接写在总分上。接下来把最弱那一科当成每日固定小菜。";
+            title = "不均衡型 · 短板待补";
+            subtitle = "学科发展不均衡，存在明显短板";
+            description = "优势学科表现较好，但 408 为四科联考，薄弱学科会直接影响总分。建议将最弱学科纳入每日固定复习计划。";
             icon = "🎯";
-            tag = "偏科";
+            tag = "不均衡";
         } else if (resilience >= 70 && state.wrongBook.size() >= 8) {
-            title = "错题清道夫 · 复盘狂魔";
-            subtitle = "别人收藏错题，你让错题出院";
-            description = "你愿意回头看，这是 408 里非常稀缺的能力。继续保持“错一道、通一类”的节奏，分数会慢慢向你倾斜。";
+            title = "复盘型 · 错题利用率高";
+            subtitle = "错题复盘完成度较高";
+            description = "错题复盘完成度较高，能够持续利用错题修正知识漏洞。建议继续保持“错一道、通一类”的复盘方式。";
             icon = "🧹";
-            tag = "复盘怪";
+            tag = "复盘型";
         } else if (persistence >= 70) {
-            title = "长期主义水豚 · 日拱一卒";
-            subtitle = "不惊天动地，但每天都在往前挪";
-            description = "你最强的不是某一科，而是“还在坚持”。把每天的进步记录下来，后期你会感谢现在没有放弃的自己。";
+            title = "持续型 · 稳定积累";
+            subtitle = "学习节奏稳定，持续积累";
+            description = "当前优势在于学习持续性。建议记录每日完成情况，并定期回顾阶段目标。";
             icon = "🦫";
-            tag = "长期主义";
+            tag = "持续型";
         } else {
-            title = "稳中带皮 · 潜力股";
-            subtitle = "有实力，也有很大的上升空间";
-            description = "你已经摸到了 408 的门道，但还没把优势稳定下来。接下来少开新坑，多把会做的题做对。";
+            title = "稳定型 · 潜力阶段";
+            subtitle = "基础已具备，优势尚待稳定";
+            description = "已具备一定基础，但优势尚未稳定。建议减少新内容，优先把已会题目做对，并集中补强薄弱专题。";
             icon = "🚀";
-            tag = "潜力股";
+            tag = "潜力阶段";
         }
 
         String strongest = "";
@@ -345,7 +345,7 @@ public final class RankService {
             }
             detail.append("。");
         }
-        detail.append(" 你的学习时段偏向「").append(timeType).append("」。");
+        detail.append(" 学习时段偏向「").append(timeType).append("」。");
 
         Map<String, Object> m = new LinkedHashMap<String, Object>();
         m.put("code", tag);
@@ -527,11 +527,11 @@ public final class RankService {
                                        SceneCatalog scenes) {
         List<Object> list = new ArrayList<Object>();
         list.add(badge("🌅", "第一次签到", "在 408 星海留下第一枚脚印", state.sign.totalDays >= 1));
-        list.add(badge("🔥", "连续 7 天", "连续签到 7 天，水豚都为你鼓掌", state.sign.maxStreak >= 7));
+        list.add(badge("🔥", "连续 7 天", "连续签到 7 天", state.sign.maxStreak >= 7));
         list.add(badge("💯", "百题斩", "累计答满 100 道题", stats.answered >= 100));
         list.add(badge("🎯", "神枪手", "作答 20 题以上且命中率 ≥ 80%", stats.answered >= 20 && accuracy >= 80));
         list.add(badge("⚡", "闪电五连", "平均答题速度比建议时间快 20%", stats.answered >= 20 && ratio <= 0.8));
-        list.add(badge("🧹", "错题出院", "让 10 道错题成功出院", wrongMastered >= 10));
+        list.add(badge("🧹", "错题复盘", "完成 10 道错题的复盘", wrongMastered >= 10));
         list.add(badge("🧭", "四科开荒", "四个科目都至少做过 5 题",
                 allSubjectsTouched(stats)));
         list.add(badge("🌌", "节气收藏家", "解锁 12 种签到画面", state.sign.unlocked.size() >= 12));
@@ -566,15 +566,15 @@ public final class RankService {
         if (stats.answered == 0) {
             list.add("先完成今天的签到，再从「高频考点」里挑一个 5 分钟能做完的小节。");
             list.add("第一次答题不用追求满分，先把答题手感找回来。");
-            list.add("遇到不会的题别内耗，点开解析，把“命题人想考什么”写下来。");
+            list.add("遇到不会的题目，先查看解析，并记录本题考查的核心概念。");
             return list;
         }
         if (ratio > 1.35) {
-            list.add("你思考得很认真，但单题耗时偏长。给选择题设 90 秒止损线，超时就标记跳过。");
+            list.add("当前单题耗时偏长。建议为选择题设置 90 秒上限，超时后标记并跳过。");
         } else if (ratio < 0.7) {
-            list.add("手速很快，但别用速度换正确率。每题至少在题干里圈出 1 个限定词。");
+            list.add("答题速度较快，但需优先保证正确率；建议在题干中标记限定词。");
         } else {
-            list.add("你的答题节奏比较健康，继续保持“先排错、再选对”的流程。");
+            list.add("答题节奏较稳定，建议继续保持先排除、再确认的流程。");
         }
         if (!weakTopics.isEmpty()) {
             Object first = weakTopics.get(0);
@@ -584,14 +584,14 @@ public final class RankService {
             }
         }
         if (wrongTotal > 0 && wrongMastered * 1.0 / wrongTotal < 0.4) {
-            list.add("错题本还有一些题在“住院”。今天挑 2 道，用自己的话写一句“下次怎么认出来”。");
+            list.add("错题档案中仍有待复盘题目。建议选择 2 道，用自己的话写出“下次如何识别同类题”。");
         } else if (wrongTotal > 0) {
             list.add("错题复盘做得不错。接下来尝试“隔天再做”，确认不是记住答案而是真会了。");
         } else {
-            list.add("暂时没有错题，别急着高兴——可能是题量还不够。保持每天新增一点挑战。");
+            list.add("当前暂无错题。建议保持每日练习量，并逐步增加题目难度。");
         }
         if (balance < 60 && stats.answered >= 16) {
-            list.add("四科像四条腿，别让最短的那条决定你的总分。弱科每天固定 15 分钟。");
+            list.add("四科成绩不均衡会直接影响总分，建议每天为薄弱学科安排固定复习时间。");
         }
         list.add("今晚睡前用 3 分钟回忆今天学到的 1 个结论，比再刷 10 道新题更划算。");
         return list;
@@ -603,7 +603,7 @@ public final class RankService {
                 + String.format("%.1f%%", accuracy) + "，段位是「" + tier.name + "」，"
                 + "408 人格是「" + personality.get("title") + "」。"
                 + "签到图鉴已收集 " + state.sign.unlocked.size() + "/" + scenes.total()
-                + "，错题出院 " + wrongMastered + " 道。"
+                + "，错题已掌握 " + wrongMastered + " 道。"
                 + " —— 罗天祥 · 408 补给站";
     }
 

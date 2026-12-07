@@ -1,11 +1,11 @@
 /**
- * 408 补给站 · 错题收容所
+ * 408 补给站 · 错题档案
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
 import {
   h, mount, icon, toast, modal, formatPercent, timeAgo, truncate,
-} from "../ui.js?v=20261202r";
+} from "../ui.js?v=20261207f";
 
 export async function render(view, ctx) {
   let status = "all";
@@ -42,7 +42,7 @@ export async function render(view, ctx) {
       profile = prof;
       ctx.state.profile = prof;
       ctx.state.profileAt = Date.now();
-      // 默认展开第一道未出院错题，让用户一进来就能看到“为什么错”。
+      // 默认展开第一道待复盘错题，进入页面即可看到错因。
       if (openSet.size === 0) {
         const first = (data.entries || []).find((entry) => !entry.mastered);
         if (first) openSet.add(first.id);
@@ -75,19 +75,19 @@ export async function render(view, ctx) {
     const dash = 2 * Math.PI * 26;
     return h("section", { class: "wrong-hero" },
       h("div", null,
-        h("div", { class: "eyebrow", text: "MISTAKE SHELTER · 408" }),
-        h("h1", { class: "wrong-hero__title" }, "错题不是敌人，", h("br"), "是命题人递来的", h("em", { text: "小纸条" })),
-        h("p", { class: "wrong-hero__sub", text: "答错自动入院，医院不强留。每一道错题都按「为什么错 / 应该怎么想 / 本题考点 / 如何弄懂」四块归档；想通了就点“出院”，隔天再复查一次。" }),
+        h("div", { class: "eyebrow", text: "MISTAKE ARCHIVE · 408" }),
+        h("h1", { class: "wrong-hero__title" }, "错题档案"),
+        h("p", { class: "wrong-hero__sub", text: "每一道错题按「错因分析 / 解题路径 / 考点定位 / 巩固建议」归档。复盘完成后标记为已掌握，并在后续练习中复查。" }),
         h("div", { class: "wrong-hero__counts" },
-          h("div", { class: "wrong-count" }, h("b", { text: String(total) }), h("small", { text: "累计收治" })),
-          h("div", { class: "wrong-count" }, h("b", { text: String(wrong.unmastered || 0), style: { color: "var(--coral-deep)" } }), h("small", { text: "住院观察" })),
-          h("div", { class: "wrong-count" }, h("b", { text: String(mastered), style: { color: "#0f8a71" } }), h("small", { text: "成功出院" }))
+          h("div", { class: "wrong-count" }, h("b", { text: String(total) }), h("small", { text: "累计错题" })),
+          h("div", { class: "wrong-count" }, h("b", { text: String(wrong.unmastered || 0), style: { color: "#e6a294" } }), h("small", { text: "待复盘" })),
+          h("div", { class: "wrong-count" }, h("b", { text: String(mastered), style: { color: "#9fd3c4" } }), h("small", { text: "已掌握" }))
         )
       ),
       h("div", { class: "wrong-hero__panel" },
         h("div", null,
-          h("h3", { text: "今日康复目标" }),
-          h("p", { text: "挑 2 道错题，不看解析先口述一遍思路；能讲明白，再点出院。" })
+          h("h3", { text: "今日复盘目标" }),
+          h("p", { text: "选择 2 道错题，先独立复述解题过程，再对照标准解析检查遗漏。" })
         ),
         h("div", { class: "wrong-recovery" },
           h("div", { class: "ring" },
@@ -99,11 +99,11 @@ export async function render(view, ctx) {
                 "stroke-dashoffset": (dash * (1 - rate / 100)).toFixed(1),
               })
             ),
-            h("div", { class: "ring__label" }, h("b", { text: formatPercent(rate, 0) }), h("small", { text: "康复率" }))
+            h("div", { class: "ring__label" }, h("b", { text: formatPercent(rate, 0) }), h("small", { text: "掌握率" }))
           ),
           h("div", null,
-            h("p", { style: { "font-size": "11px", "font-weight": "800", color: "var(--paper-soft)" }, text: "错题不可怕" }),
-            h("small", { text: "可怕的是第二次还错同一道。" })
+            h("p", { style: { "font-size": "11px", "font-weight": "600", color: "var(--paper-soft)" }, text: "复盘重点" }),
+            h("small", { text: "同一类错误不重复出现，才算真正掌握。" })
           )
         ),
         h("button", {
@@ -111,7 +111,7 @@ export async function render(view, ctx) {
           onClick: () => {
             const entry = (data.entries || []).find((item) => !item.mastered);
             if (entry) openAndScroll(entry.id);
-            else toast("目前没有住院错题，去考点宇宙制造一点吧。", "info");
+            else toast("当前没有待复盘错题，可先完成一组练习。", "info");
           },
         }, icon("target"), h("span", { text: "随机挑一道复盘" }))
       )
@@ -121,8 +121,8 @@ export async function render(view, ctx) {
   function toolbar() {
     const tabs = [
       ["all", "全部"],
-      ["unmastered", "住院中"],
-      ["mastered", "已出院"],
+      ["unmastered", "待复盘"],
+      ["mastered", "已掌握"],
     ];
     return h("div", { class: "wrong-toolbar" },
       h("div", { class: "wrong-toolbar__left" },
@@ -191,7 +191,7 @@ export async function render(view, ctx) {
       h("div", { class: "wrong-card__num", text: String(number).padStart(2, "0") }),
       h("div", { class: "wrong-card__main" },
         h("div", { class: "wrong-card__meta" },
-          h("span", { class: "chip", style: { "border-color": currentSubjectColor(q.subjectName), background: "color-mix(in srgb, " + currentSubjectColor(q.subjectName) + " 16%, var(--paper-soft))" }, text: q.subjectName }),
+          h("span", { class: "chip", style: { "border-color": currentSubjectColor(q.subjectName), background: "rgba(255,255,255,0.38)" }, text: q.subjectName }),
           h("span", { class: "chip", text: q.topicTitle }),
           h("span", { class: "chip chip--outline", text: q.source })
         ),
@@ -200,7 +200,7 @@ export async function render(view, ctx) {
           h("span", { text: "错 " + entry.wrongCount + " 次" }),
           h("span", { text: "最近 " + timeAgo(entry.lastWrongAt) }),
           h("span", { text: "本题用时 " + entry.seconds + "s" }),
-          entry.mastered ? h("span", { style: { color: "#0f8a71" }, text: "已出院" }) : h("span", { style: { color: "var(--coral-deep)" }, text: "住院中" })
+          entry.mastered ? h("span", { style: { color: "#0f8a71" }, text: "已掌握" }) : h("span", { style: { color: "var(--coral-deep)" }, text: "待复盘" })
         )
       ),
       h("div", { class: "wrong-card__toggle" }, icon("chevron"))
@@ -210,7 +210,7 @@ export async function render(view, ctx) {
       h("div", { class: "wrong-card__answer-row" },
         h("div", { class: "wrong-card__answer wrong-card__answer--wrong" },
           h("b", { text: "×" }),
-          h("span", null, "你选了 " + ["A", "B", "C", "D"][entry.selected] + "「" + entry.selectedText + "」")
+          h("span", null, "作答选择 " + ["A", "B", "C", "D"][entry.selected] + "「" + entry.selectedText + "」")
         ),
         h("div", { class: "wrong-card__answer wrong-card__answer--right" },
           h("b", { text: "✓" }),
@@ -218,17 +218,17 @@ export async function render(view, ctx) {
         )
       ),
       h("div", { class: "diagnosis-grid" },
-        diagnosisBlock("why", "为什么答错", "target", diagnosis.why),
-        diagnosisBlock("think", "应该怎么想", "quill", diagnosis.think),
+        diagnosisBlock("why", "错因分析", "target", diagnosis.why),
+        diagnosisBlock("think", "解题路径", "quill", diagnosis.think),
         h("div", { class: "diag-block diag-block--point" },
-          h("div", { class: "diag-block__label" }, icon("grid"), h("span", { text: "本题考查什么" })),
+          h("div", { class: "diag-block__label" }, icon("grid"), h("span", { text: "考点定位" })),
           h("p", { text: diagnosis.point }),
           diagnosis.topicSummary ? h("p", { style: { "margin-top": "5px", color: "var(--muted)", "font-size": "10px" }, text: diagnosis.topicSummary }) : null
         ),
         h("div", { class: "diag-block diag-block--master" },
-          h("div", { class: "diag-block__label" }, icon("heart"), h("span", { text: "如何弄懂" })),
+          h("div", { class: "diag-block__label" }, icon("heart"), h("span", { text: "巩固建议" })),
           h("p", { text: diagnosis.action }),
-          h("p", { style: { "margin-top": "6px" }, text: "记忆锚点：「" + (diagnosis.memory || q.memory) + "」" }),
+          h("p", { style: { "margin-top": "6px" }, text: "知识要点：" + (diagnosis.memory || q.memory) }),
           diagnosis.mustKnow && diagnosis.mustKnow.length
             ? h("ul", { class: "must-know-list" }, diagnosis.mustKnow.map((text) => h("li", { text })))
             : null
@@ -271,7 +271,7 @@ export async function render(view, ctx) {
           type: "button",
           onClick: () => toggleMaster(entry),
         }, icon(entry.mastered ? "refresh" : "check"),
-        h("span", { text: entry.mastered ? "重新观察" : "我懂了，出院" }))
+        h("span", { text: entry.mastered ? "重新标记待复盘" : "标记为已掌握" }))
       )
     );
 
@@ -284,9 +284,9 @@ export async function render(view, ctx) {
       const empty = status === "all" && subject === "all"
         ? h("div", { class: "empty-state" },
           h("div", { class: "empty-state__icon", text: "🛌" }),
-          h("h3", { text: "收容所今天空无一人" }),
-          h("p", { text: "要么你还没开始答题，要么你已经把错题都治好了。无论哪种，都值得去考点宇宙逛逛。" }),
-          h("a", { class: "btn btn--primary", href: "#/study" }, icon("play"), h("span", { text: "去考点宇宙" }))
+          h("h3", { text: "当前没有待复盘错题" }),
+          h("p", { text: "当前没有待复盘错题。可先完成一组练习，系统会自动归档错题。" }),
+          h("a", { class: "btn btn--primary", href: "#/study" }, icon("play"), h("span", { text: "去考点图谱" }))
         )
         : h("div", { class: "empty-state" },
           h("div", { class: "empty-state__icon", text: "🔎" }),
@@ -353,7 +353,7 @@ export async function render(view, ctx) {
   async function toggleMaster(entry) {
     try {
       await ctx.api.masterWrong(entry.id, !entry.mastered);
-      toast(entry.mastered ? "已重新收入观察区。" : "恭喜出院！记得隔天再复查一次。", "success");
+      toast(entry.mastered ? "已重新标记为待复盘。" : "已标记为已掌握，建议隔天再复查一次。", "success");
       if (entry.mastered) {
         // ignore
       } else {
@@ -380,7 +380,7 @@ export async function render(view, ctx) {
   paint();
 
   return {
-    title: "错题收容所",
+    title: "错题档案",
     destroy() {
       destroyed = true;
     },

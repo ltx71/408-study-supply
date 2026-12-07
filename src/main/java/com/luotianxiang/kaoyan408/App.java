@@ -22,17 +22,29 @@ import java.util.concurrent.Executors;
 public final class App {
 
     public static final String APP_NAME = "408 补给站";
-    public static final String VERSION = "1.3.0";
+    public static final String VERSION = "1.4.0";
     public static final String COPYRIGHT = "本产品全部版权归 罗天祥 所有";
 
     public static void main(String[] args) {
         int port = 4080;
         String host = "127.0.0.1";
+        String storage = env("DSH408_STORAGE", "file");
+        String jdbcUrl = env("DSH408_JDBC_URL", null);
+        String dbUser = env("DSH408_DB_USER", null);
+        String dbPass = env("DSH408_DB_PASS", null);
         for (String arg : args) {
             if (arg.startsWith("--port=")) {
                 port = Integer.parseInt(arg.substring("--port=".length()).trim());
             } else if (arg.startsWith("--host=")) {
                 host = arg.substring("--host=".length()).trim();
+            } else if (arg.startsWith("--storage=")) {
+                storage = arg.substring("--storage=".length()).trim();
+            } else if (arg.startsWith("--jdbc-url=")) {
+                jdbcUrl = arg.substring("--jdbc-url=".length()).trim();
+            } else if (arg.startsWith("--db-user=")) {
+                dbUser = arg.substring("--db-user=".length()).trim();
+            } else if (arg.startsWith("--db-pass=")) {
+                dbPass = arg.substring("--db-pass=".length()).trim();
             } else if ("--help".equals(arg) || "-h".equals(arg)) {
                 printHelp();
                 return;
@@ -58,7 +70,15 @@ public final class App {
             Bank bank = Bank.load(bankDir);
             SceneCatalog scenes = new SceneCatalog();
             AccessService access = new AccessService(dataDir, testMode);
-            StoreManager stores = new StoreManager(usersDir, bank, scenes);
+            ProfileStore profiles;
+            if ("mysql".equalsIgnoreCase(storage)) {
+                profiles = new MysqlProfileStore(jdbcUrl, dbUser, dbPass);
+                System.out.println("存储后端：MySQL（" + profiles.describe() + "）");
+            } else {
+                profiles = new FileProfileStore(usersDir);
+                System.out.println("存储后端：本地 JSON 文件（" + usersDir + "）");
+            }
+            StoreManager stores = new StoreManager(profiles, bank, scenes);
 
             HttpServer server = createServer(host, port);
             // 10-29 人同时打开时，页面会并发请求多个静态资源；线程池给足一些，
@@ -91,6 +111,11 @@ public final class App {
             ex.printStackTrace();
             System.exit(5);
         }
+    }
+
+    private static String env(String key, String def) {
+        String v = System.getenv(key);
+        return (v == null || v.trim().isEmpty()) ? def : v.trim();
     }
 
     private static HttpServer createServer(String host, int port) throws IOException {

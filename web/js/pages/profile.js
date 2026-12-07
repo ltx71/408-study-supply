@@ -1,12 +1,12 @@
 /**
- * 408 补给站 · 我的段位 / 408 人格化验单
+ * 408 补给站 · 学力报告 / 408 学力档案
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
 import {
   h, mount, icon, toast, copyText, downloadBlob, formatPercent, formatSeconds,
   timeAgo, truncate, confirmDialog,
-} from "../ui.js?v=20261202r";
+} from "../ui.js?v=20261207f";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -73,8 +73,8 @@ export async function render(view, ctx) {
     return h("section", { class: "report-hero" },
       h("div", { class: "report-head" },
         h("div", { class: "report-head__left" },
-          h("div", { class: "eyebrow", text: "408 PERSONALITY REPORT · NO." + (profile.reportNo || "LTX-408") }),
-          h("h1", { class: "report-title" }, "408 人格", h("em", { text: "化验单" })),
+          h("div", { class: "eyebrow", text: "408 STUDY PROFILE · NO." + (profile.reportNo || "LTX-408") }),
+          h("h1", { class: "report-title" }, "408 学力", h("em", { text: "档案" })),
           h("p", { class: "report-no", text: "检测对象：" + profile.user + " · 生成时间：" + new Date().toLocaleString("zh-CN") + " · 数据仅存本机" }),
           h("div", { class: "tier-badge" }, h("span", { text: rank.icon || "🫥" }), h("span", { text: rank.tier || "未定级" }))
         ),
@@ -89,7 +89,7 @@ export async function render(view, ctx) {
             h("span", { text: personality.title || "408 萌新" })
           ),
           h("p", { class: "personality-sub", text: personality.subtitle || "刚开始，但已经在路上" }),
-          h("p", { class: "personality-desc", text: personality.description || "多做几道题，这张化验单就会越来越像你。" }),
+          h("p", { class: "personality-desc", text: personality.description || "完成更多练习后，这份档案会更贴近实际水平。" }),
           h("div", { class: "personality-meta" },
             h("span", { text: "强项：" + (personality.strongest || "待发现") }),
             h("span", { text: "短板：" + (personality.weakest || "待发现") }),
@@ -103,16 +103,16 @@ export async function render(view, ctx) {
             h("button", {
               class: "btn btn--yellow", type: "button",
               onClick: () => generateReport(),
-            }, icon("download"), h("span", { text: "保存化验单" })),
+            }, icon("download"), h("span", { text: "保存学力档案" })),
             h("button", {
               class: "btn btn--ghost", type: "button",
               onClick: async () => {
                 const ok = await copyText(profile.shareText || "我在 408 补给站学习。");
-                toast(ok ? "人设文案已复制，去发给同学吧。" : "复制失败，请手动选择文本。", ok ? "success" : "error");
+                toast(ok ? "报告摘要已复制。" : "复制失败，请手动选择文本。", ok ? "success" : "error");
               },
-            }, icon("share"), h("span", { text: "复制人设" })),
+            }, icon("share"), h("span", { text: "复制报告摘要" })),
             h("a", { class: "btn btn--ghost", href: "#/quiz?mode=weak&count=8" },
-              icon("zap"), h("span", { text: "去涨研值" }))
+              icon("zap"), h("span", { text: "查看提升建议" }))
           )
         )
       )
@@ -173,8 +173,8 @@ export async function render(view, ctx) {
 
   function radarCard() {
     return h("div", { class: "card radar-card" },
-      h("div", { class: "eyebrow", text: "SIX-DIMENSION SCAN" }),
-      h("h3", { class: "section-title", style: { "font-size": "22px", "margin-top": "6px" }, text: "六维能力扫描" }),
+      h("div", { class: "eyebrow", text: "CAPABILITY PROFILE" }),
+      h("h3", { class: "section-title", style: { "font-size": "22px", "margin-top": "6px" }, text: "六维能力画像" }),
       h("p", { class: "section-sub", text: "不只看你对了多少题：准确、速度、广度、均衡、复盘和坚持，都是 408 的隐藏属性。" }),
       h("div", { class: "radar-wrap" },
         radar(),
@@ -199,7 +199,7 @@ export async function render(view, ctx) {
       [formatPercent(stats.accuracy || 0), "命中率"],
       [formatSeconds(stats.avgSeconds || 0), "平均每题"],
       [sign.streak || 0, "连续签到"],
-      [wrong.mastered || 0, "错题出院"],
+      [wrong.mastered || 0, "错题掌握"],
       [sign.unlocked || 0, "图鉴收集"],
     ];
     return h("div", { class: "profile-stats" },
@@ -215,7 +215,7 @@ export async function render(view, ctx) {
   function subjectCard() {
     return h("div", { class: "card" },
       h("div", { class: "eyebrow", text: "SUBJECT BREAKDOWN" }),
-      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "四科体检" }),
+      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "四科表现" }),
       h("div", { class: "subject-bars" },
         subjects.map((subject) =>
           h("div", { class: "subject-bar", style: { "--subj": subject.color } },
@@ -236,7 +236,7 @@ export async function render(view, ctx) {
   function tierCard() {
     return h("div", { class: "card" },
       h("div", { class: "eyebrow", text: "RANK ELEVATOR" }),
-      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "段位电梯" }),
+      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "阶段进程" }),
       h("div", { class: "tier-ladder" },
         tiers.map((tier) =>
           h("div", { class: "tier-row" + (tier.name === rank.tier ? " current" : "") },
@@ -249,7 +249,7 @@ export async function render(view, ctx) {
       h("p", { class: "tier-next" },
         "距离下一段「" + (rank.nextTier || "已满级") + "」还差 ",
         h("b", { text: String(rank.scoreToNext || 0) }),
-        " 研值。多答对几道、把错题送出院、坚持签到，都会涨。"
+        " 研值。提高正确率、完成错题复盘、保持签到，都会提升。"
       ),
       h("div", { class: "progress", style: { "margin-top": "8px" } },
         h("div", { class: "progress__bar", style: { width: (rank.progress || 0) + "%" } })
@@ -279,7 +279,7 @@ export async function render(view, ctx) {
   function adviceCard() {
     return h("div", { class: "card" },
       h("div", { class: "eyebrow", text: "PRESCRIPTION" }),
-      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "学习处方" }),
+      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "提升建议" }),
       h("div", { class: "advice-list" },
         advice.map((text, i) =>
           h("div", { class: "advice-item" },
@@ -298,7 +298,7 @@ export async function render(view, ctx) {
     if (!weak.length && !strong.length) return null;
     return h("div", { class: "card" },
       h("div", { class: "eyebrow", text: "TOPIC CHECKUP" }),
-      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "考点体检" }),
+      h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px" }, text: "专题表现" }),
       strong.length ? h("div", { style: { "margin-top": "12px" } },
         h("div", { class: "eyebrow", text: "强项 · KEEP" }),
         h("div", { style: { display: "flex", "flex-wrap": "wrap", gap: "6px", "margin-top": "7px" } },
@@ -337,7 +337,7 @@ export async function render(view, ctx) {
             )
           )
         )
-        : h("p", { class: "empty-mini", text: "还没有答题记录。去考点宇宙开第一枪吧。" })
+        : h("p", { class: "empty-mini", text: "暂无答题记录。可从考点图谱开始第一组练习。" })
     );
   }
 
@@ -346,8 +346,8 @@ export async function render(view, ctx) {
       h("div", { class: "page-head" },
         h("div", null,
           h("div", { class: "eyebrow", text: "MY PROFILE · 408" }),
-          h("h1", { class: "page-head__title" }, "我的 ", h("span", { class: "highlight", text: "408 段位" })),
-          h("p", { class: "page-head__sub", text: "一份不只看分数的体检报告：你是什么类型的 408 选手，下一步该往哪补。" })
+          h("h1", { class: "page-head__title" }, "408 ", h("span", { class: "highlight", text: "学力报告" })),
+          h("p", { class: "page-head__sub", text: "基于作答记录生成的学习画像：能力结构、阶段定位与下一步建议。" })
         ),
         h("div", { class: "page-head__actions" },
           h("button", { class: "btn btn--sm btn--ghost", type: "button", onClick: async () => {
@@ -359,7 +359,7 @@ export async function render(view, ctx) {
             });
             if (ok) await ctx.logout();
           } }, icon("lock"), h("span", { text: "切换用户" })),
-          h("a", { class: "btn btn--sm btn--ghost", href: "#/wrong" }, icon("notebook"), h("span", { text: "错题收容所" })),
+          h("a", { class: "btn btn--sm btn--ghost", href: "#/wrong" }, icon("notebook"), h("span", { text: "错题档案" })),
           h("a", { class: "btn btn--sm btn--primary", href: "#/study" }, icon("play"), h("span", { text: "继续刷题" }))
         )
       ),
@@ -373,7 +373,7 @@ export async function render(view, ctx) {
         ),
         h("div", { class: "profile-stack" },
           h("div", { class: "card" },
-            h("div", { class: "eyebrow", text: "NUMBERS DON'T LIE" }),
+            h("div", { class: "eyebrow", text: "KEY METRICS" }),
             h("h3", { class: "section-title", style: { "font-size": "21px", "margin-top": "6px", "margin-bottom": "13px" }, text: "数据切片" }),
             statsCard()
           ),
@@ -383,7 +383,7 @@ export async function render(view, ctx) {
         )
       ),
       h("p", { class: "tiny muted", style: { "text-align": "center", "margin-top": "24px" } },
-        "化验单编号 " + (profile.reportNo || "LTX-408") + " · 档案保存在本机 data/users/ · © 2026 罗天祥 版权所有")
+        "档案编号 " + (profile.reportNo || "LTX-408") + " · 档案保存在本机 data/users/ · © 2026 罗天祥 版权所有")
     );
   }
 
@@ -393,7 +393,7 @@ export async function render(view, ctx) {
   }
 
   // -------------------------------------------------------------------------
-  // 导出化验单（Canvas，零外部依赖）
+  // 导出学力档案（Canvas，零外部依赖）
   // -------------------------------------------------------------------------
   function generateReport() {
     try {
@@ -434,9 +434,9 @@ export async function render(view, ctx) {
 
       g.fillStyle = ink;
       g.font = '900 24px "Microsoft YaHei", sans-serif';
-      g.fillText("408 PERSONALITY REPORT", 64, 88);
+      g.fillText("408 STUDY PROFILE", 64, 88);
       g.font = '900 64px "Microsoft YaHei", sans-serif';
-      g.fillText("408 人格化验单", 60, 160);
+      g.fillText("408 学力档案", 60, 160);
       g.font = '500 20px "Microsoft YaHei", sans-serif';
       g.fillStyle = muted;
       g.fillText("检测对象：" + profile.user + "  ·  编号：" + (profile.reportNo || "LTX-408"), 64, 198);
@@ -530,8 +530,8 @@ export async function render(view, ctx) {
           toast("导出失败，请换一个浏览器试试。", "error");
           return;
         }
-        downloadBlob(blob, "408人格化验单-" + (profile.user || "考生") + ".png");
-        toast("化验单已保存到下载文件夹。", "success");
+        downloadBlob(blob, "408学力档案-" + (profile.user || "考生") + ".png");
+        toast("学力档案已保存到下载文件夹。", "success");
       }, "image/png");
     } catch (error) {
       console.error(error);
@@ -582,7 +582,7 @@ export async function render(view, ctx) {
   paint();
 
   return {
-    title: "我的段位",
+    title: "学力报告",
     destroy() {
       destroyed = true;
     },

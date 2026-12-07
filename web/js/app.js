@@ -6,17 +6,17 @@
 import api from "./api.js";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
-} from "./ui.js?v=20261202r";
+} from "./ui.js?v=20261207f";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
-const V = "?v=20261202r";
+const V = "?v=20261207f";
 const ROUTES = {
-  signin: { title: "今日签到", load: () => import("./pages/signin.js" + V) },
-  study: { title: "考点宇宙", load: () => import("./pages/study.js" + V) },
-  quiz: { title: "答题舱", load: () => import("./pages/quiz.js" + V) },
-  wrong: { title: "错题收容所", load: () => import("./pages/wrong.js" + V) },
-  profile: { title: "我的段位", load: () => import("./pages/profile.js" + V) },
+  signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
+  study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
+  quiz: { title: "答题", load: () => import("./pages/quiz.js" + V) },
+  wrong: { title: "错题档案", load: () => import("./pages/wrong.js" + V) },
+  profile: { title: "学力报告", load: () => import("./pages/profile.js" + V) },
 };
 
 const appState = {
@@ -418,19 +418,19 @@ function openAbout() {
       ),
       h("p", null,
         h("b", { text: "题库：" }),
-        "覆盖 2020-2025 年 408 高频考点的 4 科 × 10 个专题 × 4 道题，共 40 个考点、160 道原创改编题；每个考点含 1 道真题母题 + 3 道举一反三变式，配解析、命题陷阱、正确思路与记忆锚点。"
+        "覆盖 2020-2025 年 408 高频考点的 4 科 × 10 个专题 × 4 道题，共 40 个专题、160 道原创改编题；每个专题含 1 道真题母题 + 3 道变式，配标准解析、命题陷阱、解题步骤与知识要点。"
       ),
       h("p", null,
         h("b", { text: "96 签：" }),
-        "24 节气 × 4 时段 = 96 种签到画面。抽签会结合当前节气、时辰、日历与随机数，既有“今日限定”，也有星海盲盒。"
+        "24 节气 × 4 时段 = 96 种签到画面。抽签结合当前节气、时辰、日历与随机数，每日可抽取一张并收入图鉴。"
       ),
       h("p", null,
-        h("b", { text: "错题收容所：" }),
-        "答错自动入院，按“为什么错 / 应该怎么想 / 本题考点 / 如何弄懂”四块归档，支持手写反思、隔天复查、康复出院。"
+        h("b", { text: "错题档案：" }),
+        "答错自动归档，按“错因分析 / 解题路径 / 考点定位 / 巩固建议”四块整理，支持复盘笔记、重做与掌握标记。"
       ),
       h("p", null,
-        h("b", { text: "段位与人格：" }),
-        "根据命中率、答题读秒、知识广度、学科均衡、错题复盘与签到持久力，生成 0-1000 研值、段位和一张有点毒舌的 408 人格化验单。"
+        h("b", { text: "学力报告：" }),
+        "根据正确率、答题用时、知识广度、学科均衡、错题复盘与签到持续性，生成 0-1000 研值、阶段与 408 学力档案。"
       ),
       h("div", { class: "about-features" },
         h("div", { class: "about-feature" }, h("b", { text: "零依赖" }), "JRE 8 即可运行，不需要 Tomcat / 数据库。"),

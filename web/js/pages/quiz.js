@@ -6,7 +6,7 @@
 import {
   h, mount, icon, toast, confetti, playTone, formatPercent, formatSeconds,
   confirmDialog, modal, letter, truncate, timeAgo,
-} from "../ui.js?v=20261202r";
+} from "../ui.js?v=20261207f";
 
 const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 
@@ -113,7 +113,7 @@ export async function render(view, ctx) {
       ),
       h("div", { class: "quiz-top__spacer" }),
       h("span", { class: "quiz-combo" + (combo >= 3 ? " is-hot" : ""), title: "当前连对" },
-        icon("flame"), h("span", { text: "连对 " + combo })
+        icon("flame"), h("span", { text: "连续答对 " + combo })
       ),
       h("span", { class: "quiz-timer", id: "quizTimer" },
         icon("clock"), h("span", { text: formatSeconds(totalElapsed()) })
@@ -188,15 +188,15 @@ export async function render(view, ctx) {
     const correctText = q.options[feedback.answer] || "";
     const noteBlocks = [
       h("div", { class: "note-block note-block--pitfall" },
-        h("div", { class: "note-block__label" }, icon("target"), h("span", { text: "命题人埋的坑" })),
+        h("div", { class: "note-block__label" }, icon("target"), h("span", { text: "命题陷阱" })),
         h("p", { text: q.pitfall })
       ),
       h("div", { class: "note-block note-block--method" },
-        h("div", { class: "note-block__label" }, icon("quill"), h("span", { text: "正确脑回路" })),
+        h("div", { class: "note-block__label" }, icon("quill"), h("span", { text: "解题思路" })),
         h("p", { text: q.method })
       ),
       h("div", { class: "note-block note-block--memory" },
-        h("div", { class: "note-block__label" }, icon("spark"), h("span", { text: "记忆锚点" })),
+        h("div", { class: "note-block__label" }, icon("spark"), h("span", { text: "知识要点" })),
         h("p", { text: q.memory })
       ),
       h("div", { class: "note-block" },
@@ -204,7 +204,7 @@ export async function render(view, ctx) {
         h("p", { text: q.topicTitle + " · " + q.subjectName + " · " + (q.tags || []).join(" / ") })
       ),
       h("div", { class: "note-block note-block--wide" },
-        h("div", { class: "note-block__label" }, icon("book"), h("span", { text: "完整解析" })),
+        h("div", { class: "note-block__label" }, icon("book"), h("span", { text: "标准解析" })),
         h("p", { text: q.explanation })
       ),
     ];
@@ -212,21 +212,21 @@ export async function render(view, ctx) {
       h("div", { class: "feedback-banner feedback-banner--" + (correct ? "correct" : "wrong") },
         h("div", { class: "feedback-banner__icon" }, icon(correct ? "check" : "close")),
         h("div", null,
-          h("h3", { text: correct ? comboMessage() : "这题先记在账上，错题本已经接住它" }),
+          h("h3", { text: correct ? comboMessage() : "本题作答有误，已归入错题档案" }),
           h("p", { text: correct
-            ? "正确答案就是 " + letter(feedback.answer) + "。" + "这一题的思路已经记进你的答题肌肉记忆。"
-            : "你选了 " + letter(feedback.selected) + "「" + truncate(selectedText, 50) + "」，正确答案是 " + letter(feedback.answer) + "「" + truncate(correctText, 50) + "」。别急着自责，先看它想考什么。" })
+            ? "正确答案为 " + letter(feedback.answer) + "。本题的解题路径与知识要点已记录在下方。"
+            : "本题选择 " + letter(feedback.selected) + "「" + truncate(selectedText, 50) + "」，正确答案为 " + letter(feedback.answer) + "「" + truncate(correctText, 50) + "」。请结合标准解析核对推导过程。" })
         ),
-        h("span", { class: "feedback-banner__time", text: "本题 " + feedback.seconds + "s" })
+        h("span", { class: "feedback-banner__time", text: "用时 " + feedback.seconds + "s" })
       ),
       h("div", { class: "note-grid" }, noteBlocks),
       !correct ? h("div", { class: "master-suggest" },
         icon("notebook"),
-        h("span", { text: "已自动送入「错题收容所」，附赠为什么错 / 怎么想 / 怎么弄懂。" })
+        h("span", { text: "已归入错题档案，可在错题页查看错因分析、解题路径与巩固建议。" })
       ) : null,
       feedback.suggestMaster ? h("div", { class: "master-suggest" },
         icon("heart"),
-        h("span", { text: "这道错题你已经连续答对，可以去错题本让它“出院”了。" })
+        h("span", { text: "本题已连续答对，可在错题档案中标记为已掌握。" })
       ) : null,
       h("div", { class: "feedback-actions" },
         h("button", {
@@ -243,10 +243,10 @@ export async function render(view, ctx) {
   }
 
   function comboMessage() {
-    if (combo >= 10) return "十连对！命题人开始重新评估你了";
-    if (combo >= 5) return "五连对，手感正在升温";
-    if (combo >= 3) return "三连对，这条思路已经稳了";
-    return "答对了，脑细胞今天加鸡腿";
+    if (combo >= 10) return "连续答对 10 题";
+    if (combo >= 5) return "连续答对 5 题";
+    if (combo >= 3) return "连续答对 3 题";
+    return "作答正确";
   }
 
   function questionCard() {
@@ -278,17 +278,17 @@ export async function render(view, ctx) {
     const acc = done ? correctCount * 100 / done : 0;
     return h("aside", { class: "quiz-side" },
       h("div", { class: "side-card" },
-        h("h4", null, icon("target"), h("span", { text: "本组作战面板" })),
+        h("h4", null, icon("target"), h("span", { text: "本组概览" })),
         h("div", { class: "side-stats" },
           h("div", { class: "side-stat" }, h("b", { text: String(done) + "/" + questions.length }), h("small", { text: "已作答" })),
           h("div", { class: "side-stat" }, h("b", { text: formatPercent(acc, 0) }), h("small", { text: "本组正确率" })),
           h("div", { class: "side-stat" }, h("b", { text: formatSeconds(totalElapsed()) }), h("small", { text: "本组用时" })),
-          h("div", { class: "side-stat" }, h("b", { text: String(maxCombo) }), h("small", { text: "最高连对" }))
+          h("div", { class: "side-stat" }, h("b", { text: String(maxCombo) }), h("small", { text: "最高连续答对" }))
         ),
-        h("p", { class: "side-tip", text: q.seconds ? "本题建议用时 " + q.seconds + " 秒。超过也别慌，但别和一道题殉情。" : "" })
+        h("p", { class: "side-tip", text: q.seconds ? "本题建议用时 " + q.seconds + " 秒；超时不影响判分，可继续核对思路。" : "" })
       ),
       h("div", { class: "side-card" },
-        h("h4", null, icon("clock"), h("span", { text: "本题读秒" })),
+        h("h4", null, icon("clock"), h("span", { text: "作答计时" })),
         h("div", { style: { display: "flex", "align-items": "baseline", gap: "6px", "margin-top": "8px" } },
           h("b", { id: "questionTimer", style: { "font-size": "28px", "font-weight": "900", "font-variant-numeric": "tabular-nums" }, text: formatSeconds(currentSeconds()) }),
           h("span", { class: "small muted", text: submitted ? "已停表" : "计时中" })
@@ -299,17 +299,17 @@ export async function render(view, ctx) {
         )
       ),
       q ? h("div", { class: "side-card" },
-        h("h4", null, icon("book"), h("span", { text: "考点雷达" })),
+        h("h4", null, icon("book"), h("span", { text: "考点定位" })),
         h("div", { class: "side-topic", style: { "margin-top": "9px" } },
           h("b", { text: q.topicTitle }),
-          h("p", { text: topicMeta && topicMeta.summary ? topicMeta.summary : "做完这题，顺着考点卡再扫一遍。" }),
+          h("p", { text: topicMeta && topicMeta.summary ? topicMeta.summary : "完成本题后，可回到考点图谱继续该专题的变式练习。" }),
           h("div", { class: "side-topic__tags" },
             (q.tags || []).map((tag) => h("span", { text: tag }))
           )
         ),
         topicMeta && topicMeta.mustKnow && topicMeta.mustKnow.length
           ? h("div", { style: { "margin-top": "10px" } },
-            h("div", { class: "eyebrow", text: "MUST KNOW" }),
+            h("div", { class: "eyebrow", text: "CORE POINTS" }),
             h("ul", { class: "must-know-list", style: { "margin-top": "7px" } },
               topicMeta.mustKnow.slice(0, 3).map((text) => h("li", { text }))
             )
@@ -322,11 +322,11 @@ export async function render(view, ctx) {
   function page() {
     if (!questions.length) {
       return h("div", { class: "card", style: { "max-width": "700px", margin: "60px auto", "text-align": "center" } },
-        h("div", { class: "summary-emoji", text: "🫧" }),
+        h("div", { class: "summary-emoji", text: "—" }),
         h("h2", { text: "这一组没有题" }),
-        h("p", { class: "section-sub", text: "换个考点，或者回考点宇宙随机空投一组。" }),
+        h("p", { class: "section-sub", text: "可切换考点，或回到考点图谱开始一组随机练习。" }),
         h("div", { class: "summary-actions", style: { "margin-top": "18px" } },
-          h("a", { class: "btn btn--primary", href: "#/study" }, icon("grid"), h("span", { text: "回考点宇宙" }))
+          h("a", { class: "btn btn--primary", href: "#/study" }, icon("grid"), h("span", { text: "回考点图谱" }))
         )
       );
     }
@@ -454,35 +454,35 @@ export async function render(view, ctx) {
 
   function paintSummary(accuracy, correctCount, avg) {
     const wrongList = answers.filter((a) => !a.correct);
-    const emoji = accuracy >= 90 ? "🏆" : accuracy >= 70 ? "🌟" : accuracy >= 50 ? "🦫" : "🧯";
-    const title = accuracy >= 90 ? "这就是 408 的神吗？" : accuracy >= 70 ? "状态在线，继续推塔" : accuracy >= 50 ? "有输有赢，但你在往前" : "先别急，错题本已经接住你了";
+    const emoji = accuracy >= 90 ? "A+" : accuracy >= 70 ? "A" : accuracy >= 50 ? "B" : "C";
+    const title = accuracy >= 90 ? "本组表现：优秀" : accuracy >= 70 ? "本组表现：良好" : accuracy >= 50 ? "本组表现：合格" : "本组表现：待加强";
     const rank = profile && profile.rank;
     const content = h("div", { class: "quiz-summary" },
       h("div", { class: "summary-emoji", text: emoji }),
       h("h2", { text: title }),
-      h("p", { class: "quiz-summary__sub", text: "本组答对 " + correctCount + " / " + answers.length + " 题。每一道错题都已经自动归档，并附上命题人的坑位说明。" }),
+      h("p", { class: "quiz-summary__sub", text: "本组答对 " + correctCount + " / " + answers.length + " 题。错题已自动归档，并附错因分析、解题路径与巩固建议。" }),
       h("div", { class: "summary-stats" },
         h("div", { class: "summary-stat" }, h("b", { text: String(correctCount) + "/" + answers.length }), h("small", { text: "答对题数" })),
         h("div", { class: "summary-stat" }, h("b", { text: formatPercent(accuracy, 0) }), h("small", { text: "本组命中率" })),
         h("div", { class: "summary-stat" }, h("b", { text: formatSeconds(avg) }), h("small", { text: "平均每题" })),
-        h("div", { class: "summary-stat" }, h("b", { text: String(maxCombo) }), h("small", { text: "最高连对" }))
+        h("div", { class: "summary-stat" }, h("b", { text: String(maxCombo) }), h("small", { text: "最高连续" }))
       ),
-      rank ? h("div", { class: "sticker", style: { "margin": "0 auto 16px", display: "inline-flex" }, text: rank.icon + " 当前段位：" + rank.tier }) : null,
+      rank ? h("div", { class: "sticker", style: { "margin": "0 auto 16px", display: "inline-flex" }, text: "当前阶段：" + rank.tier }) : null,
       wrongList.length ? h("div", { class: "summary-wrong-list" },
-        h("h4", { text: "本组错题（已送往错题收容所）" }),
+        h("h4", { text: "本组错题（已归入错题档案）" }),
         wrongList.map((item) =>
           h("li", null,
             h("span", { text: truncate(item.stem, 78) }),
             h("span", { class: "muted", text: "正确答案 " + letter(item.answer) })
           )
         )
-      ) : h("p", { class: "small", style: { color: "#0f8a71", "font-weight": "800", "margin-bottom": "18px" }, text: "全对！建议去段位页看看自己又涨了多少研值。" }),
+      ) : h("p", { class: "small", style: { color: "#0f8a71", "font-weight": "600", "margin-bottom": "18px" }, text: "本组全部答对。可前往学力报告查看研值变化。" }),
       h("div", { class: "summary-actions" },
         h("button", { class: "btn btn--primary", type: "button", onClick: restart },
-          icon("refresh"), h("span", { text: "再刷一组" })),
-        h("a", { class: "btn btn--ghost", href: "#/wrong" }, icon("notebook"), h("span", { text: "去错题本" })),
-        h("a", { class: "btn btn--ghost", href: "#/profile" }, icon("trophy"), h("span", { text: "看段位" })),
-        h("a", { class: "btn btn--ghost", href: "#/study" }, icon("grid"), h("span", { text: "回考点宇宙" }))
+          icon("refresh"), h("span", { text: "再练一组" })),
+        h("a", { class: "btn btn--ghost", href: "#/wrong" }, icon("notebook"), h("span", { text: "错题档案" })),
+        h("a", { class: "btn btn--ghost", href: "#/profile" }, icon("trophy"), h("span", { text: "学力报告" })),
+        h("a", { class: "btn btn--ghost", href: "#/study" }, icon("grid"), h("span", { text: "回考点图谱" }))
       )
     );
     mount(view, h("div", { class: "quiz-page" }, content));
@@ -563,7 +563,7 @@ export async function render(view, ctx) {
   }
 
   return {
-    title: "答题舱",
+    title: "答题",
     destroy() {
       destroyed = true;
       if (timerId) clearInterval(timerId);

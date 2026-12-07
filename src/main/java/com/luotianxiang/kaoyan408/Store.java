@@ -27,16 +27,19 @@ public final class Store {
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private final Path stateFile;
+    private final String userId;
+    private final ProfileStore profiles;
     private final Bank bank;
     private final SceneCatalog scenes;
     private final State state;
 
-    public Store(Path stateFile, Bank bank, SceneCatalog scenes) throws IOException {
-        this.stateFile = stateFile;
+    public Store(String userId, ProfileStore profiles, Bank bank, SceneCatalog scenes) throws IOException {
+        this.userId = userId;
+        this.profiles = profiles;
         this.bank = bank;
         this.scenes = scenes;
-        this.state = State.load(stateFile);
+        String text = profiles.read(userId);
+        this.state = (text == null || text.trim().isEmpty()) ? new State() : State.fromJsonText(text);
         normalize();
     }
 
@@ -93,7 +96,7 @@ public final class Store {
 
     private void save() {
         try {
-            state.save(stateFile);
+            profiles.write(userId, state.user, state.toJsonText());
         } catch (IOException ex) {
             throw new IllegalStateException("学习档案保存失败：" + ex.getMessage(), ex);
         }
@@ -619,21 +622,21 @@ public final class Store {
         m.put("wrongTotal", state.wrongBook.size());
         m.put("message", correct
                 ? correctMessage(combo)
-                : "别急，这一题已经自动进「错题收容所」，并附上了命题人的坑位说明。");
+                : "本题已归入错题档案，可在错题页查看错因分析、解题路径与巩固建议。");
         return m;
     }
 
     private static String correctMessage(int combo) {
         if (combo >= 10) {
-            return "十连对！命题人开始重新评估你了。";
+            return "连续答对 10 题。";
         }
         if (combo >= 5) {
-            return "五连对，手感正在升温。";
+            return "连续答对 5 题。";
         }
         if (combo >= 3) {
-            return "三连对，这条思路已经稳了。";
+            return "连续答对 3 题。";
         }
-        return "答对了，奖励自己一口气，继续。";
+        return "作答正确。";
     }
 
     public synchronized Map<String, Object> completeSession(int total, int correct, int seconds) {
@@ -726,14 +729,14 @@ public final class Store {
         m.put("question", q.toFullJson());
         m.put("topic", topic == null ? null : topic.toMetaJson());
         Map<String, Object> diagnosis = new LinkedHashMap<String, Object>();
-        diagnosis.put("why", "你选了 " + letter(entry.selected) + "「" + selectedText + "」。命题人埋的坑："
-                + q.pitfall);
+        diagnosis.put("why", "本题选择 " + letter(entry.selected) + "「" + selectedText
+                + "」，正确答案为 " + letter(q.answer) + "「" + correctText + "」。错因分析：" + q.pitfall);
         diagnosis.put("think", q.method);
         diagnosis.put("point", q.topicTitle + " · " + q.subjectName + " · 标签："
                 + join(q.tags, " / "));
         diagnosis.put("memory", q.memory);
-        diagnosis.put("action", "抢救三步：① 回看考点卡「" + q.topicTitle
-                + "」；② 合上解析，用自己的话讲一遍正确思路；③ 隔天重做，能独立做对再点“出院”。");
+        diagnosis.put("action", "复习建议：① 回看考点「" + q.topicTitle
+                + "」；② 合上解析，独立复述正确解题过程；③ 隔天重做，能独立完成后再标记为已掌握。");
         if (topic != null) {
             diagnosis.put("mustKnow", topic.mustKnow);
             diagnosis.put("topicSummary", topic.summary);
@@ -775,7 +778,7 @@ public final class Store {
         }
         save();
         Map<String, Object> m = wrongBook("all", null);
-        m.put("message", mastered ? "这道题出院了，记得隔天再复查一次。" : "已重新收入观察区。");
+        m.put("message", mastered ? "已标记为已掌握，建议隔天再复查一次。" : "已重新标记为待复盘。");
         return m;
     }
 

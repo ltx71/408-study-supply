@@ -2,7 +2,7 @@
  * 408 补给站 · 界面交互自动化测试（E2E）
  *
  * 用无头 Edge 真实打开页面、点击、输入，覆盖签到、图鉴、考点、答题、
- * 错题收容所、段位化验单、关于版权、移动端布局等流程。
+ * 错题档案、学力报告、关于版权、移动端布局等流程。
  *
  * 用法：node scripts/ui-test.js
  * 环境变量：BASE_URL（默认 http://127.0.0.1:4081）
@@ -337,13 +337,13 @@ async function main() {
   const seeded = await seedDemoData(bank);
   check("演示答题数据播种完成", seeded === 40, seeded + " 条");
 
-  /* ---------- 二、考点宇宙 ---------- */
-  console.log("\n【二】考点宇宙与筛选");
+  /* ---------- 二、考点图谱 ---------- */
+  console.log("\n【二】考点图谱与筛选");
   await goto("/#/study");
-  check("考点宇宙正常渲染", await waitFor("!!document.querySelector('.study-page')"));
+  check("考点图谱正常渲染", await waitFor("!!document.querySelector('.study-page')"));
   check("40 个考点卡片", (await count(".topic-card")) === 40);
   check("4 个科目卡片", (await count(".subject-card")) === 4);
-  check("考点宇宙统计为 160 题", (await text(".study-hero__stats")).includes("160"));
+  check("考点图谱统计为 160 题", (await text(".study-hero__stats")).includes("160"));
   await fill("#topicSearch", "KMP");
   await sleep(650);
   check("搜索 KMP 能筛出对应考点", (await count(".topic-card")) === 1);
@@ -353,12 +353,12 @@ async function main() {
   check("主题筛选按钮存在", (await count(".filter-pill")) >= 5);
 
   /* ---------- 三、答题页 ---------- */
-  console.log("\n【三】答题舱与反馈");
+  console.log("\n【三】答题页与反馈");
   await goto("/#/quiz?topic=ds-03&count=4");
-  check("答题舱正常渲染", await waitFor("!!document.querySelector('.quiz-page')"));
+  check("答题页正常渲染", await waitFor("!!document.querySelector('.quiz-page')"));
   check("题目有 4 个选项", (await count(".option")) === 4);
   check("进度条 4 段", (await count(".quiz-progress__seg")) === 4);
-  check("有本题读秒", (await text(".quiz-side")).includes("本题读秒"));
+  check("有作答计时", (await text(".quiz-side")).includes("作答计时"));
   check("A~D 键盘提示存在", (await text(".keyboard-hints")).includes("提交"));
   await evaluate("document.querySelectorAll('.option')[0].click()");
   await sleep(400);
@@ -366,19 +366,19 @@ async function main() {
   await evaluate("document.querySelector('.quiz-submit-row .btn').click()");
   await sleep(1800);
   check("提交后出现判卷反馈", (await count(".feedback")) === 1);
-  check("反馈包含完整解析", (await text(".note-block--wide")).includes("完整解析"));
-  check("反馈包含命题人坑位", (await text(".feedback")).includes("命题人埋的坑"));
+  check("反馈包含标准解析", (await text(".note-block--wide")).includes("标准解析"));
+  check("反馈包含命题陷阱", (await text(".feedback")).includes("命题陷阱"));
   await clickByText(".feedback-actions .btn", "去错题本");
   await sleep(1600);
 
-  /* ---------- 四、错题收容所 ---------- */
-  console.log("\n【四】错题收容所");
+  /* ---------- 四、错题档案 ---------- */
+  console.log("\n【四】错题档案");
   check("错题本正常渲染", await waitFor("!!document.querySelector('.wrong-page')"));
   check("错题卡片数量 ≥ 1", (await count(".wrong-card")) >= 1);
-  check("四块诊断齐全", (await text(".wrong-card.open")).includes("为什么答错")
-    && (await text(".wrong-card.open")).includes("应该怎么想")
-    && (await text(".wrong-card.open")).includes("本题考查什么")
-    && (await text(".wrong-card.open")).includes("如何弄懂"));
+  check("四块诊断齐全", (await text(".wrong-card.open")).includes("错因分析")
+    && (await text(".wrong-card.open")).includes("解题路径")
+    && (await text(".wrong-card.open")).includes("考点定位")
+    && (await text(".wrong-card.open")).includes("巩固建议"));
   check("错题本有来源与标签", (await text(".wrong-card.open")).includes("真题考点"));
   await fill(".wrong-card.open textarea", "测试笔记：我先圈限定词，再排错。");
   await clickByText(".wrong-card.open .wrong-actions .btn", "保存笔记");
@@ -389,7 +389,7 @@ async function main() {
   check("可以找到重做错题的入口", Boolean(redoQid), redoQid);
   await clickByText(".wrong-card.open .wrong-actions .btn", "重做这道");
   await sleep(2200);
-  check("单题重做进入答题舱", (await count(".option")) === 4);
+  check("单题重做进入答题页", (await count(".option")) === 4);
   const answerIndex = bank.has(redoQid) ? bank.get(redoQid).answer : 0;
   const wrongChoice = (answerIndex + 1) % 4;
   await evaluate("document.querySelectorAll('.option')[" + wrongChoice + "].click()");
@@ -405,15 +405,15 @@ async function main() {
   check("回车错题本仍正常", await waitFor("!!document.querySelector('.wrong-page')"));
   const opened = await evaluate("(function(){var el=document.querySelector('.wrong-card.open');if(!el){var head=document.querySelector('.wrong-card__head');if(head){head.click();return true;}}return false;})()");
   if (opened) await sleep(500);
-  const masterClicked = await clickByText(".wrong-card.open .wrong-actions .btn", "我懂了");
+  const masterClicked = await clickByText(".wrong-card.open .wrong-actions .btn", "标记为已掌握");
   await sleep(1400);
-  check("错题可以点出院", masterClicked);
-  check("错题状态更新为已出院", (await count(".wrong-card--mastered")) >= 1);
+  check("错题可以标记已掌握", masterClicked);
+  check("错题状态更新为已掌握", (await count(".wrong-card--mastered")) >= 1);
 
   /* ---------- 五、段位与版权 ---------- */
-  console.log("\n【五】段位化验单与版权");
+  console.log("\n【五】学力报告与版权");
   await goto("/#/profile");
-  check("人格化验单正常渲染", await waitFor("!!document.querySelector('.report-hero')"));
+  check("学力档案正常渲染", await waitFor("!!document.querySelector('.report-hero')"));
   check("研值在 0-1000 内", Number(await text(".score-ring__label b")) >= 0 && Number(await text(".score-ring__label b")) <= 1000);
   check("段位名称非空", (await text(".tier-badge")).length > 2);
   check("六维雷达图 6 个标签", (await count(".radar-label")) === 6);
@@ -423,10 +423,10 @@ async function main() {
   check("最近答题有记录", (await count(".recent-row")) >= 1);
   check("报告包含版权文案", (await text(".profile-page")).includes("版权"));
   check("段位页有切换用户入口", (await count(".page-head__actions button")) >= 1);
-  const copied = await evaluate("(function(){var l=[...document.querySelectorAll('.report-actions .btn')].find(x=>x.innerText.indexOf('复制人设')>=0);if(!l)return false;l.click();return true;})()");
+  const copied = await evaluate("(function(){var l=[...document.querySelectorAll('.report-actions .btn')].find(x=>x.innerText.indexOf('复制报告摘要')>=0);if(!l)return false;l.click();return true;})()");
   await sleep(600);
-  check("复制人设按钮可点击", copied);
-  const savedReport = await clickByText(".report-actions .btn", "保存化验单");
+  check("复制报告摘要按钮可点击", copied);
+  const savedReport = await clickByText(".report-actions .btn", "保存学力档案");
   await sleep(1200);
   check("化验单可以导出 PNG", savedReport && (await text(".toast-root")).includes("已保存"));
 

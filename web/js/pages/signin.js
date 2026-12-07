@@ -5,8 +5,8 @@
 
 import {
   h, mount, icon, modal, toast, confetti, playTone, formatPercent, dateCn, sleep,
-} from "../ui.js?v=20261202r";
-import { createScene, palette } from "../scene.js?v=20261202r";
+} from "../ui.js?v=20261207f";
+import { createScene, createMiniSceneHTML, palette } from "../scene.js?v=20261207f";
 
 export async function render(view, ctx) {
   // 进入空间时壳层已经并行取过签到状态，这里直接复用，避免重复请求。
@@ -23,6 +23,10 @@ export async function render(view, ctx) {
   let galleryObserver = null;
   let gallerySceneById = new Map();
   let galleryBuildToken = 0;
+  let artObserver = null;
+  let artQueue = [];
+  let artRaf = 0;
+  let artToken = 0;
   let pending = null;
   let filter = "all";
   let drawing = false;
@@ -45,7 +49,7 @@ export async function render(view, ctx) {
     if (pending) {
       return { source: pending.source, reason: pending.reason };
     }
-    return { source: "本命签 · 预览", reason: "这是由当前节气与时辰推演出的本命签。点击摇签，星海还会加入随机数，可能遇见别的签。" };
+    return { source: "本命签 · 预览", reason: "这是由当前节气与时辰推演出的本命签。点击抽签后会加入随机数，可能生成其他画面。" };
   }
 
   function stageAction() {
@@ -65,7 +69,7 @@ export async function render(view, ctx) {
       class: "btn btn--primary", type: "button", disabled: drawing,
       onClick: draw,
     }, drawing ? h("span", { class: "btn-loading" }) : icon("spark"),
-    h("span", { text: drawing ? "星海翻找中…" : "摇今日签" }));
+    h("span", { text: drawing ? "正在生成…" : "摇今日签" }));
   }
 
   function secondaryAction() {
@@ -161,7 +165,7 @@ export async function render(view, ctx) {
       h("div", { class: "eyebrow", text: "SUPPLY BROADCAST" }),
       h("div", { class: "station-card__head" },
         h("b", { text: "今日补给清单" }),
-        h("span", { class: "sticker sticker--pink", text: "别只签到" })
+        h("span", { class: "sticker", text: "今日补给" })
       ),
       h("div", { class: "quest-list" },
         h("div", { class: "quest-item" + (status.signedToday ? " done" : "") },
@@ -223,7 +227,7 @@ export async function render(view, ctx) {
           h("div", { class: "gallery-item__ph" })
         )
       ),
-      h("p", { class: "gallery-loading", text: "星海正在翻找 96 张签…" })
+      h("p", { class: "gallery-loading", text: "正在载入 96 张签…" })
     );
   }
 
@@ -248,6 +252,7 @@ export async function render(view, ctx) {
     return '<button class="gallery-item gallery-item--flat' + (scene.unlocked ? "" : " is-locked")
       + '" type="button" data-scene-id="' + scene.id + '" style="' + style + '"'
       + ' title="' + escapeAttr(title) + '" aria-label="' + escapeAttr(aria) + '">'
+      + '<span class="gallery-item__art" aria-hidden="true"></span>'
       + '<span class="gallery-item__code">' + escapeAttr(scene.code || ("S" + scene.id)) + '</span>'
       + '<span class="gallery-item__label"><b>' + escapeAttr(scene.term || "") + '</b><small>'
       + escapeAttr(scene.period || "") + '</small></span>'
@@ -302,7 +307,83 @@ export async function render(view, ctx) {
       grid.innerHTML = markup;
       grid.addEventListener("click", onGalleryClick);
       mount(host, grid);
+      // 等一帧让 grid 完成布局，再计算可见区域；否则初始全为 0 高度时
+      // IntersectionObserver 会把 96 张卡都判成可见。
+      setTimeout(() => {
+        if (!destroyed && token === galleryBuildToken && grid.isConnected) {
+          observeGalleryArt(grid);
+        }
+      }, 90);
     }, 60);
+  }
+
+  function buildGalleryArt(item) {
+    if (!item || item.dataset.art === "1") return;
+    const scene = gallerySceneById.get(item.dataset.sceneId);
+    const art = item.querySelector(".gallery-item__art");
+    if (!scene || !art) return;
+    item.dataset.art = "1";
+    delete item.dataset.queued;
+    art.innerHTML = createMiniSceneHTML(scene, { locked: !scene.unlocked });
+  }
+
+  function pumpGalleryArt() {
+    artRaf = 0;
+    const token = artToken;
+    let built = 0;
+    while (artQueue.length && built < 2) {
+      const item = artQueue.shift();
+      if (item && item.isConnected) {
+        buildGalleryArt(item);
+        built++;
+      }
+    }
+    if (artQueue.length && token === artToken) {
+      artRaf = requestAnimationFrame(pumpGalleryArt);
+    }
+  }
+
+  function queueGalleryArt(item) {
+    if (!item || item.dataset.art === "1" || item.dataset.queued === "1") return;
+    item.dataset.queued = "1";
+    artQueue.push(item);
+    if (!artRaf) artRaf = requestAnimationFrame(pumpGalleryArt);
+  }
+
+  function resetGalleryArt() {
+    artToken++;
+    if (artObserver) {
+      artObserver.disconnect();
+      artObserver = null;
+    }
+    artQueue = [];
+    if (artRaf) {
+      cancelAnimationFrame(artRaf);
+      artRaf = 0;
+    }
+  }
+
+  function observeGalleryArt(grid) {
+    resetGalleryArt();
+    const items = grid.querySelectorAll(".gallery-item[data-scene-id]");
+    if (!items.length) return;
+    if (typeof IntersectionObserver !== "function") {
+      items.forEach(buildGalleryArt);
+      return;
+    }
+    artObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const item = entry.target;
+        if (entry.isIntersecting && entry.boundingClientRect.height > 20) {
+          queueGalleryArt(item);
+        } else if (!entry.isIntersecting && item.dataset.art === "1") {
+          const art = item.querySelector(".gallery-item__art");
+          if (art) art.innerHTML = "";
+          delete item.dataset.art;
+        }
+      }
+    }, { rootMargin: "80px 0px" });
+    items.forEach((item) => artObserver.observe(item));
   }
 
   function ensureScenes() {
@@ -370,7 +451,7 @@ export async function render(view, ctx) {
           h("h2", { class: "section-title", style: { "margin-top": "6px" } },
             "96 签图鉴 ", h("em", { text: "· 节气 × 时辰" })
           ),
-          h("p", { class: "section-sub", text: "24 个节气 × 4 个时段 = 96 种画面。每日一次签到，抽签会结合当前节气、时辰与星海随机数。" })
+          h("p", { class: "section-sub", text: "24 个节气 × 4 个时段 = 96 种画面。每日可抽签一次，结果结合当前节气、时辰与随机数。" })
         ),
         h("div", { class: "gallery-progress" },
           h("div", { class: "progress progress--teal" },
@@ -404,7 +485,7 @@ export async function render(view, ctx) {
       h("a", { class: "quick-card", href: "#/quiz?mode=random&count=5" },
         h("span", { class: "quick-card__icon" }, icon("zap")),
         h("span", null,
-          h("b", { text: "随机空投 5 题" }),
+          h("b", { text: "随机练习 5 题" }),
           h("small", { text: "四科混抽，专治不知道从哪开始" })
         ),
         h("span", { class: "quick-card__arrow" }, icon("arrow-right"))
@@ -412,7 +493,7 @@ export async function render(view, ctx) {
       h("a", { class: "quick-card", href: "#/quiz?mode=weak&count=8" },
         h("span", { class: "quick-card__icon" }, icon("target")),
         h("span", null,
-          h("b", { text: "弱项补漏 8 题" }),
+          h("b", { text: "弱项强化 8 题" }),
           h("small", { text: "优先没碰过、正确率低的考点" })
         ),
         h("span", { class: "quick-card__arrow" }, icon("arrow-right"))
@@ -420,7 +501,7 @@ export async function render(view, ctx) {
       h("a", { class: "quick-card", href: "#/wrong" },
         h("span", { class: "quick-card__icon" }, icon("notebook")),
         h("span", null,
-          h("b", { text: "去错题收容所" }),
+          h("b", { text: "去错题档案" }),
           h("small", { text: "把“不会”变成“下次会”，顺手救两道" })
         ),
         h("span", { class: "quick-card__arrow" }, icon("arrow-right"))
@@ -435,11 +516,11 @@ export async function render(view, ctx) {
       h("div", { class: "page-head" },
         h("div", null,
           h("div", { class: "eyebrow", text: "DAILY CHECK-IN · 408" }),
-          h("h1", { class: "page-head__title" }, "今天也来补给一点 ", h("span", { class: "highlight", text: "408" })),
+          h("h1", { class: "page-head__title" }, "今日，给 408 一点", h("span", { class: "highlight", text: "补给" })),
           h("p", { class: "page-head__sub", text: (status.context && status.context.greeting ? status.context.greeting + "。" : "") + "签到不是打卡，是给今天的自己发一张签。" })
         ),
         h("div", { class: "page-head__actions" },
-          h("span", { class: "sticker", text: status.signedToday ? "今日已签 · 好运已到账" : "签运待开启" }),
+          h("span", { class: "sticker", text: status.signedToday ? "今日已签 · 已收录" : "今日待签" }),
           h("button", { class: "btn btn--sm btn--ghost", type: "button", onClick: scrollGallery },
             icon("grid"), h("span", { text: "96 签图鉴" }))
         )
@@ -460,10 +541,10 @@ export async function render(view, ctx) {
             h("p", { class: "stage-hint" },
               status.signedToday
                 ? "明天 00:00 之后可以再签一次。今天的签会一直留在图鉴里。"
-                : "抽签权重：本节气 × 本时段 40% · 同节气 22% · 同时段 22% · 星海随机 16%。"
+                : "抽签权重：本节气 × 本时段 40% · 同节气 22% · 同时段 22% · 随机 16%。"
             )
           ),
-          !status.signedToday && !pending ? h("div", { class: "stage-floating-note", text: "“本命签只是预告，摇一摇才算数。”" }) : null
+          !status.signedToday && !pending ? h("div", { class: "stage-floating-note", text: "本命签为当前节气与时辰的预览，点击抽签后生成正式签。" }) : null
         ),
         h("aside", { class: "signin-side" },
           contextBar(),
@@ -481,6 +562,7 @@ export async function render(view, ctx) {
   function repaintGallery() {
     if (destroyed) return;
     galleryBuildToken++;
+    resetGalleryArt();
     syncFilterPills();
     const host = view.querySelector("#galleryGridHost");
     if (!host) return;
@@ -491,6 +573,7 @@ export async function render(view, ctx) {
   function paint() {
     if (destroyed) return;
     galleryBuildToken++;
+    resetGalleryArt();
     if (galleryObserver) {
       galleryObserver.disconnect();
       galleryObserver = null;
@@ -684,6 +767,7 @@ export async function render(view, ctx) {
     destroy() {
       destroyed = true;
       galleryBuildToken++;
+      resetGalleryArt();
       if (galleryObserver) {
         galleryObserver.disconnect();
         galleryObserver = null;

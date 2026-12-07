@@ -518,6 +518,20 @@ public final class State {
         }
     }
 
+    /** 从 JSON 文本还原档案（MySQL 后端用）。 */
+    public static State fromJsonText(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return new State();
+        }
+        return fromJson(Json.parseObject(text));
+    }
+
+    /** 序列化成 JSON 文本（MySQL 后端用）。 */
+    public String toJsonText() {
+        lastActiveAt = LocalDateTime.now().toString();
+        return Json.pretty(toJson());
+    }
+
     public String todayString() {
         return LocalDate.now().toString();
     }
