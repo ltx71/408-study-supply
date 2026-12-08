@@ -2,7 +2,7 @@
  * 408 补给站 · 讨论区 / 热点
  * 评论正文用 textContent 渲染，图片只接受服务端审核后的同源地址。
  */
-import { h, icon, toast } from "./ui.js?v=20261208e";
+import { h, icon, toast, playTone } from "./ui.js?v=20261209b";
 
 const EMOJIS = ["🌱", "📚", "🧠", "💡", "✅", "❌", "😭", "😂", "🤔", "🔥", "👏", "🎯", "☕", "🌙", "✨", "🫶"];
 
@@ -72,6 +72,7 @@ function commentItem(comment, state, reload) {
         comment.likeCount = result.count;
         like.classList.toggle("is-on", comment.liked);
         like.querySelector("b").textContent = String(result.count);
+        if (result.liked) playTone("like");
       } catch (error) {
         toast(error.message, "error");
       }
@@ -86,6 +87,7 @@ function commentItem(comment, state, reload) {
       if (!window.confirm("举报后会进入人工复核，确定举报吗？")) return;
       try {
         const result = await state.api.communityReport(comment.id, "用户举报");
+        playTone("warn");
         toast(result.message, "success");
       } catch (error) {
         toast(error.message, "error");
@@ -155,7 +157,12 @@ export function communityPanel(ctx, qid) {
     }
   }
 
+  let loaded = false;
+  let loadingStarted = false;
+
   async function load() {
+    if (loadingStarted) return;
+    loadingStarted = true;
     try {
       const [data, stats] = await Promise.all([
         ctx.api.communityComments(qid),
@@ -163,12 +170,32 @@ export function communityPanel(ctx, qid) {
       ]);
       state.comments = data.comments || [];
       state.stats = { ...state.stats, ...stats };
+      loaded = true;
       favButton.classList.toggle("is-on", state.stats.favorited);
       favCount.textContent = String(state.stats.favorites || 0);
       paint();
     } catch (error) {
       loading.textContent = error.message || "讨论区暂时不可用";
+    } finally {
+      loadingStarted = false;
     }
+  }
+
+  function beginLoad() {
+    if (loaded || loadingStarted) return;
+    load();
+  }
+
+  if (typeof IntersectionObserver === "function") {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        beginLoad();
+      }
+    }, { rootMargin: "320px 0px" });
+    observer.observe(root);
+  } else {
+    beginLoad();
   }
 
   function paint() {
@@ -242,6 +269,7 @@ export function communityPanel(ctx, qid) {
         submit.textContent = "发布中…";
         try {
           const result = await ctx.api.communityComment({ qid, body, image: state.image });
+          playTone(result.visible ? "send" : "warn");
           toast(result.message, result.visible ? "success" : "info", 5000);
           textarea.value = "";
           state.image = "";
@@ -277,7 +305,6 @@ export function communityPanel(ctx, qid) {
     );
   }
 
-  load();
   return root;
 }
 

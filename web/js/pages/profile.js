@@ -6,7 +6,7 @@
 import {
   h, mount, icon, toast, copyText, downloadBlob, formatPercent, formatSeconds,
   timeAgo, truncate, confirmDialog,
-} from "../ui.js?v=20261208e";
+} from "../ui.js?v=20261209b";
 
 const NS = "http://www.w3.org/2000/svg";
 

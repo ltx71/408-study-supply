@@ -35,7 +35,7 @@ public final class Router implements HttpHandler {
     private static final int MAX_BODY = 4 * 1024 * 1024;
     private static final int COMPRESS_MIN = 1024;
     private static final String[] STYLE_ORDER = {
-            "base.css", "components.css", "scene.css", "pages.css", "liquid.css", "motion.css", "community.css",
+            "base.css", "components.css", "scene.css", "pages.css", "liquid.css", "motion.css", "community.css", "typography.css", "music.css",
     };
     private static final String ALL_CSS = "css/all.css";
 

@@ -5,8 +5,8 @@
 
 import {
   h, mount, icon, modal, toast, confetti, playTone, formatPercent, dateCn, sleep,
-} from "../ui.js?v=20261208e";
-import { createScene, palette } from "../scene.js?v=20261208e";
+} from "../ui.js?v=20261209b";
+import { createScene, palette } from "../scene.js?v=20261209b";
 
 export async function render(view, ctx) {
   // 进入空间时壳层已经并行取过签到状态，这里直接复用，避免重复请求。

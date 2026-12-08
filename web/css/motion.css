@@ -346,6 +346,17 @@
 }
 
 /* 低性能模式：只关掉装饰光带和环境飘移，不关签到/图鉴/粒子 */
+/* 触屏默认只停最贵的“全屏环境漂移”和呼吸光，保留 Dock/页面/签到动画 */
+body.is-touch .ambient-blob,
+body.is-touch .signin-stage::before,
+body.is-touch .streak-panel::before {
+  animation: none !important;
+}
+
+body.is-touch .ambient-blob {
+  opacity: 0.16;
+}
+
 body.fx-lite .topbar::before,
 body.fx-lite .mobile-tabbar::before,
 body.fx-lite .signin-stage::before,
@@ -478,6 +489,54 @@ body.fx-lite .modal-overlay {
 
   body::before {
     opacity: 0.85;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. 图标周围的玻璃：更薄、更透，靠高光和边缘而不是实色块
+   -------------------------------------------------------------------------- */
+.topbar .icon-btn {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px -12px rgba(0, 0, 0, 0.6);
+}
+
+.topbar .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.topbar .brand-mark {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.025));
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.topbar .avatar {
+  background: linear-gradient(145deg, rgba(104, 141, 160, 0.48), rgba(39, 59, 73, 0.5));
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.topbar .streak-chip {
+  background: linear-gradient(145deg, rgba(234, 217, 178, 0.62), rgba(200, 163, 93, 0.42));
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.dock-liquid {
+  background:
+    radial-gradient(100% 150% at 20% 0%, rgba(200, 163, 93, 0.22), transparent 55%),
+    radial-gradient(100% 150% at 85% 100%, rgba(79, 139, 130, 0.12), transparent 55%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.28));
+  border-color: rgba(255, 255, 255, 0.86);
+}
+
+@media (min-width: 901px) and (pointer: fine) {
+  .topbar .icon-btn,
+  .topbar .brand-mark,
+  .topbar .avatar,
+  .topbar .streak-chip,
+  .dock-liquid {
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
+    backdrop-filter: blur(12px) saturate(155%);
   }
 }
 

@@ -4,13 +4,21 @@
  */
 
 import api from "./api.js";
+import { mountMusicWidget } from "./music.js?v=20261209b";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
-} from "./ui.js?v=20261208e";
+} from "./ui.js?v=20261209b";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
-const V = "?v=20261208e";
+if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+  document.body.classList.add("is-touch");
+  const cores = navigator.hardwareConcurrency || 8;
+  const memory = navigator.deviceMemory || 8;
+  if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
+}
+
+const V = "?v=20261209b";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
@@ -492,9 +500,10 @@ function bindShell() {
   document.addEventListener("dsh408:sound", updateSoundButton);
   const dock = document.querySelector(".mobile-tabbar");
   if (dock) {
-    dock.addEventListener("click", (event) => {
-      const link = event.target.closest(".tabbar-link[data-nav]");
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest(".mainnav-link, .tabbar-link[data-nav]");
       if (!link) return;
+      playTone("page");
       if (navigator.vibrate) {
         try { navigator.vibrate(8); } catch (e) { /* ignore */ }
       }
@@ -561,6 +570,7 @@ function watchFrameBudget() {
 
 boot();
 watchFrameBudget();
+mountMusicWidget();
 
 // 页面可见性变化时静默刷新签到状态（跨天时不会显示旧数据）。
 document.addEventListener("visibilitychange", () => {

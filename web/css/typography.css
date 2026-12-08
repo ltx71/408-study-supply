@@ -1,0 +1,230 @@
+/* ==========================================================================
+   408 补给站 · Editorial Typography
+   系统字体组合：Bodoni / Songti / Kaiti / Avenir / Mono。
+   不加载外部字体，兼顾中文可读性与“杂志排版”的层次。
+   ========================================================================== */
+
+:root {
+  --font-display: "Bodoni 72", "Didot", "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", "Times New Roman", serif;
+  --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  --font-sans: "Avenir Next", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+}
+
+/* 标题：衬线 + 紧字距；辅助词用楷体，形成节奏 */
+.page-head__title,
+.study-hero__title,
+.wrong-hero__title,
+.report-title,
+.login-title,
+.quiz-summary h2 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.page-head__title em,
+.study-hero__title em,
+.wrong-hero__title em,
+.report-title em,
+.section-title em {
+  font-family: var(--font-kai);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+.highlight {
+  font-family: var(--font-kai);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* 页头：右侧竖排刊头，像独立杂志 */
+.page-head {
+  position: relative;
+}
+
+.page-head::after {
+  content: none;
+}
+
+.page-head__sub {
+  font-family: var(--font-sans);
+  letter-spacing: 0.01em;
+}
+
+/* 栏目 / 章节：小号无衬线 + 数字用等宽，建立编辑网格 */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.section-title::after {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  margin-left: 10px;
+  vertical-align: middle;
+  background: rgba(21, 27, 34, 0.28);
+}
+
+/* 题目：题号用 Bodoni，题干用宋体；选项回到无衬线 */
+.question-number b {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 44px;
+  letter-spacing: -0.06em;
+}
+
+.question-number span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.question-stem {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.option__text {
+  font-family: var(--font-sans);
+  letter-spacing: 0.005em;
+}
+
+.question-source .chip,
+.quiz-top__meta,
+.side-card h4,
+.side-stat small {
+  font-family: var(--font-sans);
+}
+
+/* 考点卡：标题宋体，摘要无衬线，编号等宽 */
+.topic-card h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.topic-card__summary,
+.topic-card__must p {
+  font-family: var(--font-sans);
+  line-height: 1.8;
+}
+
+.topic-card__subject,
+.topic-card__years span,
+.topic-card__wrong {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+
+/* 讨论区：昵称/操作无衬线，正文宋体，更接近论坛排版 */
+.community-head h3,
+.hot-head h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.community-item__who b {
+  font-family: var(--font-sans);
+}
+
+.community-item__body {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.9;
+}
+
+.community-tip,
+.community-status,
+.community-item__who small {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+.hot-rank {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.hot-body > b {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.hot-body p {
+  font-family: var(--font-sans);
+}
+
+/* 数字 / 断点：等宽 */
+.question-source .chip,
+.quiz-combo,
+.quiz-timer,
+.summary-stat b,
+.profile-stat b,
+.hero-stat b,
+.footer-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 签到画面：诗句与节气用楷体/宋体，不抢画面 */
+.scene__meta-kicker {
+  font-family: var(--font-mono);
+  letter-spacing: 0.16em;
+}
+
+.scene__meta-name {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.scene__meta-poem {
+  font-family: var(--font-kai);
+  font-weight: 400;
+}
+
+.scene__meta-line {
+  font-family: var(--font-sans);
+}
+
+/* 按钮 / Dock：无衬线，字距略开，像 UI 而非海报 */
+.btn,
+.mainnav-link,
+.tabbar-link,
+.filter-pill {
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
+}
+
+/* 移动端：竖排刊头会挤，保留字体层次但隐藏装饰 */
+@media (max-width: 900px) {
+  .page-head::after {
+    display: none;
+  }
+
+  .question-number b {
+    font-size: 38px;
+  }
+
+  .page-head__title,
+  .study-hero__title,
+  .wrong-hero__title {
+    letter-spacing: -0.04em;
+  }
+}

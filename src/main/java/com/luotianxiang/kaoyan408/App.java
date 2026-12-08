@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 public final class App {
 
     public static final String APP_NAME = "408 补给站";
-    public static final String VERSION = "1.6.0";
+    public static final String VERSION = "1.7.0";
     public static final String COPYRIGHT = "本产品全部版权归 罗天祥 所有";
 
     public static void main(String[] args) {

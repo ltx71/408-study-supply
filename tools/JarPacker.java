@@ -47,7 +47,7 @@ public class JarPacker {
         attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
         attributes.put(Attributes.Name.MAIN_CLASS, mainClass);
         attributes.put(new Attributes.Name("Implementation-Title"), "408 Supply Station");
-        attributes.put(new Attributes.Name("Implementation-Version"), "1.6.0");
+        attributes.put(new Attributes.Name("Implementation-Version"), "1.7.0");
         attributes.put(Attributes.Name.CLASS_PATH,
                 "lib/mysql-connector-j-9.4.0.jar lib/zxing-core-3.5.3.jar lib/zxing-javase-3.5.3.jar");
 
