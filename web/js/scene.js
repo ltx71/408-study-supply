@@ -8,7 +8,7 @@
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
-import { h, icon, seededRandom } from "./ui.js?v=20261209b";
+import { h, icon, seededRandom } from "./ui.js?v=20261209d";
 
 const PERIOD_CLASS = ["night", "morning", "noon", "dusk"];
 const SEASON_CN = { spring: "春", summer: "夏", autumn: "秋", winter: "冬" };

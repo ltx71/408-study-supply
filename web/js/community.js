@@ -2,7 +2,7 @@
  * 408 补给站 · 讨论区 / 热点
  * 评论正文用 textContent 渲染，图片只接受服务端审核后的同源地址。
  */
-import { h, icon, toast, playTone } from "./ui.js?v=20261209b";
+import { h, icon, toast, playTone } from "./ui.js?v=20261209d";
 
 const EMOJIS = ["🌱", "📚", "🧠", "💡", "✅", "❌", "😭", "😂", "🤔", "🔥", "👏", "🎯", "☕", "🌙", "✨", "🫶"];
 

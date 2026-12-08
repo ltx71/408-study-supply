@@ -4,10 +4,18 @@
    不加载外部字体，兼顾中文可读性与“杂志排版”的层次。
    ========================================================================== */
 
+@font-face {
+  font-family: "LXGW WenKai Local";
+  src: url("/fonts/lxgwwenkai-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --font-display: "Bodoni 72", "Didot", "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
   --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", "Times New Roman", serif;
-  --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  --font-kai: "LXGW WenKai Local", "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
   --font-sans: "Avenir Next", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
 }

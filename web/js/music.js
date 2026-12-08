@@ -7,7 +7,7 @@
  * - 歌单索引只保存歌名/歌手和 QQ 音乐搜索链接，不抓取、不下载受版权保护的音频；
  * - 其他平台请先导出 .m3u/.json 歌单，本页不接入账号、不绕过 DRM。
  */
-import { h, icon, toast } from "./ui.js?v=20261209b";
+import { h, icon, toast } from "./ui.js?v=20261209d";
 
 const STORE_KEY = "dsh408.music.v1";
 const AMBIENT = [

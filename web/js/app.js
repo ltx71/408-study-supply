@@ -4,10 +4,10 @@
  */
 
 import api from "./api.js";
-import { mountMusicWidget } from "./music.js?v=20261209b";
+import { mountMusicWidget } from "./music.js?v=20261209d";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
-} from "./ui.js?v=20261209b";
+} from "./ui.js?v=20261209d";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
@@ -18,7 +18,7 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=20261209b";
+const V = "?v=20261209d";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },

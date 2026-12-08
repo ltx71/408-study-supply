@@ -6,8 +6,8 @@
 import {
   h, mount, icon, toast, confetti, playTone, formatPercent, formatSeconds,
   confirmDialog, modal, letter, truncate, timeAgo,
-} from "../ui.js?v=20261209b";
-import { communityPanel } from "../community.js?v=20261209b";
+} from "../ui.js?v=20261209d";
+import { communityPanel } from "../community.js?v=20261209d";
 
 const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 
