@@ -29,10 +29,11 @@ cp -R "$ROOT"/web/. "$WORK/web/"
 rm -rf "$ROOT/build/classes"
 mkdir -p "$ROOT/build/classes"
 find "$ROOT/src/main/java" -name '*.java' -print0 \
-  | xargs -0 javac --release 8 -Xlint:-options -encoding UTF-8 -d "$ROOT/build/classes"
+  | xargs -0 javac --release 8 -Xlint:-options -encoding UTF-8 \
+    -cp "$ROOT/lib/*" -d "$ROOT/build/classes"
 
 java -Dfile.encoding=UTF-8 -Ddsh408.testMode=true \
-  -Dapp.home="$WORK" -cp "$ROOT/build/classes" \
+  -Dapp.home="$WORK" -cp "$ROOT/build/classes:$ROOT/lib/*" \
   com.luotianxiang.kaoyan408.App --host=127.0.0.1 --port="$PORT" \
   >"$WORK/server.log" 2>&1 &
 PID=$!

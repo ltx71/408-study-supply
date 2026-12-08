@@ -6,17 +6,18 @@
 import api from "./api.js";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
-} from "./ui.js?v=20261207f";
+} from "./ui.js?v=20261208e";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
-const V = "?v=20261207f";
+const V = "?v=20261208e";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
   quiz: { title: "答题", load: () => import("./pages/quiz.js" + V) },
   wrong: { title: "错题档案", load: () => import("./pages/wrong.js" + V) },
   profile: { title: "学力报告", load: () => import("./pages/profile.js" + V) },
+  admin: { title: "审核台", load: () => import("./pages/admin.js" + V) },
 };
 
 const appState = {
@@ -366,6 +367,7 @@ async function renderRoute() {
     if (page && page.title) document.title = page.title + " · 408 补给站";
     const first = view.firstElementChild;
     if (first) first.classList.add("page-enter");
+    syncDock(route.name);
     if (route.name !== "quiz") scrollTop();
   } catch (error) {
     console.error(error);
@@ -457,6 +459,25 @@ function openAbout() {
 // ---------------------------------------------------------------------------
 // 启动
 // ---------------------------------------------------------------------------
+let lastDockIndex = null;
+
+function syncDock(routeName) {
+  const bar = document.querySelector(".mobile-tabbar");
+  if (!bar) return;
+  const links = Array.from(bar.querySelectorAll(".tabbar-link[data-nav]"));
+  const index = Math.max(0, links.findIndex((link) =>
+    (routeName && link.dataset.nav === routeName) || link.classList.contains("active")));
+  bar.style.setProperty("--dock-index", String(index));
+  const liquid = bar.querySelector(".dock-liquid");
+  if (liquid && lastDockIndex !== null && lastDockIndex !== index) {
+    liquid.classList.remove("is-moving");
+    void liquid.offsetWidth;
+    liquid.classList.add("is-moving");
+    window.setTimeout(() => liquid.classList.remove("is-moving"), 650);
+  }
+  lastDockIndex = index;
+}
+
 function bindShell() {
   const soundButton = document.getElementById("soundToggle");
   if (soundButton) {
@@ -469,6 +490,16 @@ function bindShell() {
   const about = document.getElementById("aboutBtn");
   if (about) about.addEventListener("click", openAbout);
   document.addEventListener("dsh408:sound", updateSoundButton);
+  const dock = document.querySelector(".mobile-tabbar");
+  if (dock) {
+    dock.addEventListener("click", (event) => {
+      const link = event.target.closest(".tabbar-link[data-nav]");
+      if (!link) return;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(8); } catch (e) { /* ignore */ }
+      }
+    });
+  }
 }
 
 async function boot() {
@@ -492,7 +523,7 @@ async function boot() {
       }
       await enterSpace();
       if (isWeChat()) {
-        toast("微信内打开可能无法下载化验单或保存登录，建议用系统浏览器打开。", "info", 5000);
+        toast("微信内打开可能无法下载学力档案或保存登录，建议用系统浏览器打开。", "info", 5000);
       }
       return;
     }
@@ -503,7 +534,33 @@ async function boot() {
   }
 }
 
+/**
+ * 帧预算探针：只在触屏设备上运行。若首屏后持续低于 44fps，只关闭
+ * 装饰性光带/环境飘移，不关闭签到画面、粒子和图鉴动画。
+ */
+function watchFrameBudget() {
+  if (typeof requestAnimationFrame !== "function") return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia || !window.matchMedia("(pointer: coarse)").matches) return;
+  let frames = 0;
+  let start = 0;
+  const tick = (now) => {
+    if (!start) start = now;
+    frames++;
+    if (now - start < 900) {
+      requestAnimationFrame(tick);
+      return;
+    }
+    const fps = frames * 1000 / (now - start);
+    if (fps < 44) document.body.classList.add("fx-lite");
+  };
+  setTimeout(() => {
+    if (document.visibilityState === "visible") requestAnimationFrame(tick);
+  }, 2200);
+}
+
 boot();
+watchFrameBudget();
 
 // 页面可见性变化时静默刷新签到状态（跨天时不会显示旧数据）。
 document.addEventListener("visibilitychange", () => {

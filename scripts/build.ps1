@@ -7,6 +7,7 @@ $Src = Join-Path $Project 'src'
 $Classes = Join-Path $Project 'build\classes'
 $ToolsClasses = Join-Path $Project 'build\tools'
 $EcjJar = Join-Path $Project 'tools\ecj.jar'
+$Lib = Join-Path $Project 'lib'
 $PyCharmJdk = 'D:\PYCHARM.pycharm\PyCharm 2026.1.2\jbr'
 
 Write-Host '==============================================================' -ForegroundColor Cyan
@@ -41,9 +42,9 @@ Get-ChildItem $ToolsClasses -Recurse -ErrorAction SilentlyContinue | Remove-Item
 $files = Get-ChildItem $Src -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
 Write-Host ("源文件：" + $files.Count + " 个")
 if ($useEcj) {
-    & $java -jar $EcjJar -source 1.8 -target 1.8 -encoding UTF-8 -d $Classes $files
+    & $java -jar $EcjJar -source 1.8 -target 1.8 -encoding UTF-8 -classpath "$Lib\*" -d $Classes $files
 } else {
-    & $javac -Xlint:-options --release 8 -encoding UTF-8 -d $Classes $files
+    & $javac -Xlint:-options --release 8 -encoding UTF-8 -classpath "$Lib\*" -d $Classes $files
 }
 if ($LASTEXITCODE -ne 0) { throw 'Java 源码编译失败' }
 

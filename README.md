@@ -4,7 +4,7 @@
 > **本产品全部代码、文案、题目与视觉设计版权归 罗天祥 所有。**
 >
 > GitHub：<https://github.com/ltx71/408-study-supply>  
-> 项目说明：[说明.md](说明.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
+> 项目说明：[说明.md](说明.md) · 云服务器部署：[docs/deploy-cloud.md](docs/deploy-cloud.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
 >
 > [![CI](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml/badge.svg)](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml)
 
@@ -51,7 +51,10 @@ java -jar "408补给站.jar" --host=0.0.0.0 --port=4080
 ```
 
 默认只监听 `127.0.0.1`，不会把学习数据暴露到局域网；启动窗口会打印访问码。  
-运行环境只需要 **JRE 8 或更高版本**，不需要 Tomcat、MySQL、Maven、Node.js。
+核心签到/刷题只需要 **JRE 8 或更高版本**；v1.2 的讨论区/审核需要本机
+MariaDB（`D:\wangluo\mariadb`，端口 3307）或云上的 MySQL。根目录启动脚本
+会尝试自动拉起本机 MariaDB；数据库不可用时，签到/刷题仍可用，讨论区会显示
+“数据库未启动”。
 
 ### 方式 C：手机 / 局域网访问
 
@@ -248,20 +251,22 @@ data/bank/*.json（题库）
 - **进入路径减负**：登录卡直接写在 HTML 里，未登录时不用等 JS；`auth/status` /
   `auth/enter` 顺手带回签到状态，关键路径只剩一次进入请求；`profile` 放到后台补
   顶栏红点，不再预取 37KB 的 `/api/meta`，也不在首屏拉 74KB 的图鉴。
-- **传输压缩与缓存**：静态资源和 JSON 响应支持 gzip；4 个 CSS 合并成 1 个并内联进
+- **传输压缩与缓存**：静态资源和 JSON 响应支持 gzip；6 个 CSS 合并成 1 个并内联进
   HTML，首屏 JS 用 `modulepreload` 并行拉取；CSS/JS 带 ETag 和 10 分钟强缓存，
   刷新时直接命中内存缓存；所有资源 URL 带版本号，升级后不会读到旧文件。
-- **图鉴按需铺开**：96 张缩略图不再在首屏逐张建 SVG，而是在签到页首帧之后用
-  一次 `innerHTML` 生成纯 CSS 卡片（渐变天空 + 节气字 + 标签），
-  并用 `content-visibility: auto` 跳过屏幕外绘制；完整插画仍保留在点开后的详情弹层。
-- **动画减负**：去掉太阳的大范围 `box-shadow` 动画、极光 `blur`、`mix-blend-mode`
-  和大量 `backdrop-filter`；星点数量减半，只让一半星星闪烁；主画面滚出视口后
-  自动暂停动画。
-- 主签到画面仍保留星图、粒子、水豚等完整效果，不牺牲首页质感。
+- **图鉴精灵图**：96 张缩略图参与构建时预渲染，合并成一张约 106KB 的 WebP
+  精灵图；卡片用 `background-position` 取格，浏览器只解码一次，不再滚动时逐张
+  创建 SVG。96 张卡分 4 批插入，首屏先出 24 张，其余随后补齐。
+- **移动端模糊回退**：保留顶栏光带、环境漂移、页面转场、签到画面、粒子与图鉴；
+  触屏上把大面积实时 `backdrop-filter` 换成预合成玻璃渐变，桌面端仍使用真玻璃。
+- **动画减负**：主画面是单 SVG 海报，星点/日轮只做少量 transform/opacity；
+  主画面滚出视口后自动暂停动画；触屏设备首屏后测帧，低于 44fps 才关闭装饰光带。
+- 96 种画面、图鉴、粒子和过渡动画都保留，不靠删内容换流畅。
 
 ### 为什么稳定
 
-- **零第三方依赖**：只依赖 JRE 8 自带类库，不挑环境。
+- **核心零第三方依赖**：签到、题库、档案只依赖 JRE 8 自带类库；讨论区额外使用
+  `lib/` 下的 MySQL Connector/J 与 ZXing（Apache 2.0），不引入 Web 框架。
 - **原子落盘**：每个用户的 `data/users/<hash>.json` 先写临时文件，再 `ATOMIC_MOVE` 替换；损坏时自动备份并使用新档案。
 - **并发串行化**：所有写操作同步处理，适合单机单用户；服务端线程池只处理请求。
 - **服务端判题**：出题接口不返回答案，提交后才返回解析，避免前端泄题。

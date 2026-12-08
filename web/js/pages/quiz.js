@@ -6,7 +6,8 @@
 import {
   h, mount, icon, toast, confetti, playTone, formatPercent, formatSeconds,
   confirmDialog, modal, letter, truncate, timeAgo,
-} from "../ui.js?v=20261207f";
+} from "../ui.js?v=20261208e";
+import { communityPanel } from "../community.js?v=20261208e";
 
 const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 
@@ -266,7 +267,8 @@ export async function render(view, ctx) {
         h("span", { text: busy ? "正在判卷…" : selected === null ? "先选一个答案" : "确认答案" })),
         h("span", { class: "quiz-submit-hint", text: "按 A/B/C/D 选择 · Enter 提交" })
       ) : null,
-      feedbackPanel()
+      feedbackPanel(),
+      communityPanel(ctx, q.id)
     );
   }
 
