@@ -9,6 +9,16 @@ $ProgressPreference = 'SilentlyContinue'
 
 function Say($text) { Write-Host "`n== $text ==" -ForegroundColor Cyan }
 function Fail($text) { Write-Host $text -ForegroundColor Red; exit 1 }
+function Invoke-Nssm {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NssmArgs)
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $Nssm @NssmArgs 2>$null | Out-Null
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $old
+    return $code
+}
+
 function Secret([int]$len = 24) {
     $chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%'
     $r = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
@@ -161,16 +171,29 @@ if (-not (Test-Path (Join-Path $DbData 'mysql'))) {
 }
 
 Say '注册 MariaDB 服务'
-& $Nssm stop MariaDB408 2>$null | Out-Null
-& $Nssm remove MariaDB408 confirm 2>$null | Out-Null
-& $Nssm install MariaDB408 $Maria | Out-Null
-& $Nssm set MariaDB408 AppParameters "--defaults-file=$DbData\my.ini --port=$DbPort --bind-address=127.0.0.1" | Out-Null
-& $Nssm set MariaDB408 AppDirectory (Join-Path $DbDir 'bin') | Out-Null
-& $Nssm set MariaDB408 AppStdout (Join-Path $Logs 'mariadb.log') | Out-Null
-& $Nssm set MariaDB408 AppStderr (Join-Path $Logs 'mariadb.err') | Out-Null
-& $Nssm set MariaDB408 Start SERVICE_AUTO_START | Out-Null
-& $Nssm start MariaDB408 | Out-Null
-Start-Sleep -Seconds 4
+if (Get-Service -Name MariaDB408 -ErrorAction SilentlyContinue) {
+    & cmd.exe /c "sc stop MariaDB408 >nul 2>&1" | Out-Null
+    Start-Sleep -Seconds 2
+    & cmd.exe /c "sc delete MariaDB408 >nul 2>&1" | Out-Null
+    Start-Sleep -Seconds 2
+}
+Invoke-Nssm install MariaDB408 $Maria | Out-Null
+Invoke-Nssm set MariaDB408 AppParameters "--defaults-file=$DbData\my.ini --port=$DbPort --bind-address=127.0.0.1" | Out-Null
+Invoke-Nssm set MariaDB408 AppDirectory (Join-Path $DbDir 'bin') | Out-Null
+Invoke-Nssm set MariaDB408 AppStdout (Join-Path $Logs 'mariadb.log') | Out-Null
+Invoke-Nssm set MariaDB408 AppStderr (Join-Path $Logs 'mariadb.err') | Out-Null
+Invoke-Nssm set MariaDB408 Start SERVICE_AUTO_START | Out-Null
+Invoke-Nssm start MariaDB408 | Out-Null
+if (-not (Get-Service -Name MariaDB408 -ErrorAction SilentlyContinue)) {
+    Fail 'MariaDB 服务注册失败，请检查 C:\dsh408\logs\mariadb.err。'
+}
+$dbReady = $false
+for ($i = 0; $i -lt 30; $i++) {
+    Start-Sleep -Milliseconds 500
+    & $MariaClient "--user=root" "--password=$DbRootPass" "--port=$DbPort" "--host=127.0.0.1" -e "SELECT 1;" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $dbReady = $true; break }
+}
+if (-not $dbReady) { Fail 'MariaDB 服务启动超时，请检查 C:\dsh408\logs\mariadb.err。' }
 
 Say '创建数据库和应用账号'
 $sql = "CREATE DATABASE IF NOT EXISTS $DbName CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; " +
@@ -213,15 +236,22 @@ set "DSH408_ADMIN_TOKEN=$AdminToken"
 Set-Content $envFile $bat -Encoding ASCII
 
 Say '注册网站服务'
-& $Nssm stop DSH408 2>$null | Out-Null
-& $Nssm remove DSH408 confirm 2>$null | Out-Null
-& $Nssm install DSH408 $env:ComSpec "/c `"$envFile`"" | Out-Null
-& $Nssm set DSH408 AppDirectory $AppDir | Out-Null
-& $Nssm set DSH408 AppStdout (Join-Path $Logs 'site.log') | Out-Null
-& $Nssm set DSH408 AppStderr (Join-Path $Logs 'site.err') | Out-Null
-& $Nssm set DSH408 Start SERVICE_AUTO_START | Out-Null
-& $Nssm set DSH408 DependOnService MariaDB408 | Out-Null
-& $Nssm start DSH408 | Out-Null
+if (Get-Service -Name DSH408 -ErrorAction SilentlyContinue) {
+    & cmd.exe /c "sc stop DSH408 >nul 2>&1" | Out-Null
+    Start-Sleep -Seconds 2
+    & cmd.exe /c "sc delete DSH408 >nul 2>&1" | Out-Null
+    Start-Sleep -Seconds 2
+}
+Invoke-Nssm install DSH408 $env:ComSpec "/c `"$envFile`"" | Out-Null
+Invoke-Nssm set DSH408 AppDirectory $AppDir | Out-Null
+Invoke-Nssm set DSH408 AppStdout (Join-Path $Logs 'site.log') | Out-Null
+Invoke-Nssm set DSH408 AppStderr (Join-Path $Logs 'site.err') | Out-Null
+Invoke-Nssm set DSH408 Start SERVICE_AUTO_START | Out-Null
+Invoke-Nssm set DSH408 DependOnService MariaDB408 | Out-Null
+Invoke-Nssm start DSH408 | Out-Null
+if (-not (Get-Service -Name DSH408 -ErrorAction SilentlyContinue)) {
+    Fail '网站服务注册失败，请检查 C:\dsh408\logs\site.err。'
+}
 Start-Sleep -Seconds 5
 
 Say '放行 Windows 防火墙端口'
