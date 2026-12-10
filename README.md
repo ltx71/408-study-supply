@@ -4,7 +4,7 @@
 > **本产品全部代码、文案、题目与视觉设计版权归 罗天祥 所有。**
 >
 > GitHub：<https://github.com/ltx71/408-study-supply>  
-> 项目说明：[说明.md](说明.md) · 云服务器部署：[docs/deploy-cloud.md](docs/deploy-cloud.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
+> 项目说明：[说明.md](说明.md) · 本机 WSL2：[docs/wsl-local.md](docs/wsl-local.md) · 云服务器部署：[docs/deploy-cloud.md](docs/deploy-cloud.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
 >
 > [![CI](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml/badge.svg)](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml)
 
