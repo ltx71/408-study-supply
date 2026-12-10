@@ -42,6 +42,9 @@ $ProjectZip = Join-Path $Downloads 'project.zip'
 $JdkZip = Join-Path $Downloads 'jdk.zip'
 $DbZip = Join-Path $Downloads 'mariadb.zip'
 $NssmZip = Join-Path $Downloads 'nssm.zip'
+$AriaZip = Join-Path $Downloads 'aria2.zip'
+$AriaDir = Join-Path $Downloads 'aria2'
+$Aria = $null
 
 New-Item -ItemType Directory -Force -Path $Root, $Downloads, $AppDir, $Logs | Out-Null
 
@@ -73,9 +76,33 @@ DownloadAny @(
     'https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip',
     'https://ghproxy.net/https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_windows_hotspot_17.0.13_11.zip'
 ) $JdkZip 'JDK'
-DownloadAny @(
-    'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip'
-) $DbZip 'MariaDB'
+# MariaDB 官方归档在部分国内网络只有十几 KB/s；先准备 aria2 多线程下载。
+try {
+    DownloadAny @(
+        'https://ghproxy.net/https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip',
+        'https://ghfast.top/https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip'
+    ) $AriaZip 'aria2'
+    if (-not (Test-Path (Join-Path $AriaDir 'aria2c.exe'))) {
+        Expand-Archive $AriaZip -DestinationPath $AriaDir -Force
+    }
+    $Aria = Get-ChildItem $AriaDir -Recurse -Filter aria2c.exe | Select-Object -First 1 -ExpandProperty FullName
+} catch {
+    Write-Host '  aria2 准备失败，将退回 curl 断点续传。' -ForegroundColor DarkYellow
+}
+
+if (-not ((Test-Path $DbZip) -and (Get-Item $DbZip).Length -gt 80000000)) {
+    if ($Aria) {
+        Say '多线程下载 MariaDB'
+        & $Aria -x 16 -s 16 -k 1M --file-allocation=none --check-certificate=false --continue=true -d $Downloads -o 'mariadb.zip' 'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip'
+    }
+}
+if (-not ((Test-Path $DbZip) -and (Get-Item $DbZip).Length -gt 80000000)) {
+    Say 'aria2 未完成，改用 curl 断点续传（可反复重跑本脚本）'
+    & curl.exe -L --ssl-no-revoke --retry 20 --retry-delay 5 -C - -o $DbZip 'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip'
+}
+if (-not ((Test-Path $DbZip) -and (Get-Item $DbZip).Length -gt 80000000)) {
+    throw 'MariaDB 仍未下载完整；保留 C:\dsh408\downloads\mariadb.zip，重新运行脚本会继续断点续传。'
+}
 DownloadAny @(
     'https://nssm.cc/release/nssm-2.24.zip'
 ) $NssmZip 'NSSM'
