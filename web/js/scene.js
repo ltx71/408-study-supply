@@ -8,7 +8,7 @@
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
-import { h, icon, seededRandom } from "./ui.js?v=20261207f";
+import { h, icon, seededRandom } from "./ui.js?v=20261209d";
 
 const PERIOD_CLASS = ["night", "morning", "noon", "dusk"];
 const SEASON_CN = { spring: "春", summer: "夏", autumn: "秋", winter: "冬" };
@@ -177,7 +177,13 @@ function posterSvg(scene, mini) {
   const aurora = period === 1
     ? '<ellipse cx="92" cy="210" rx="160" ry="58" fill="url(#' + id + '-aurora)" opacity="0.45" transform="rotate(-16 92 210)"/>'
     : '<ellipse cx="286" cy="188" rx="190" ry="54" fill="url(#' + id + '-aurora)" opacity="0.38" transform="rotate(14 286 188)"/>';
-  return `<svg class="scene__poster-svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(scene.name)}，第 ${scene.id} 种签到画面">
+  return `<svg class="scene__poster-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(scene.name)}，第 ${scene.id} 种签到画面">
+    ${mini ? `<style>
+      .poster-star{fill:#fff}
+      .poster-constellation line{stroke:rgba(255,255,255,.14);stroke-width:.7}
+      .poster-sun{transform-box:fill-box;transform-origin:center}
+      .poster-term{font-family:"KaiTi","STKaiti","Songti SC","Noto Serif SC","SimSun",serif;font-weight:400;letter-spacing:.04em}
+    </style>` : ""}
     <defs>
       <linearGradient id="${id}-sky" x1="0" y1="0" x2="0.8" y2="1">
         <stop offset="0" stop-color="${c.skyTop}"/>
@@ -320,8 +326,13 @@ export function createMiniSceneHTML(scene, options = {}) {
     "scene--" + (scene.season || "spring"), options.locked ? "scene--locked" : "",
   ].filter(Boolean).join(" ");
   const code = scene.code || ("S" + String(scene.id).padStart(3, "0"));
+  // 图鉴缩略图优先使用构建时预渲染的 WebP：浏览器直接走图像解码，
+  // 滚动时不再创建几十个 SVG 节点，也不再拼接 6KB 的 data-URI。
+  const imageSrc = options.thumbUrl
+    ? esc(options.thumbUrl)
+    : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(posterSvg(scene, true));
   return '<div class="' + cls + '" style="' + style + '" aria-label="' + esc(scene.name) + '，第 ' + scene.id + ' 种签到画面">'
-    + '<div class="scene__poster">' + posterSvg(scene, true) + '</div>'
+    + '<img class="scene__mini-img" src="' + imageSrc + '" alt="" draggable="false" decoding="async" loading="lazy">'
     + '<div class="scene__topline"><span class="scene__code">' + esc(code) + '</span>'
     + '<span class="scene__season">' + esc((SEASON_EN[scene.season] || "SEASON") + " · " + (SEASON_CN[scene.season] || "")) + '</span></div>'
     + '<div class="scene__mini-label"><b>' + esc(scene.term || "") + '</b><span>' + esc(scene.period || "") + '</span></div>'

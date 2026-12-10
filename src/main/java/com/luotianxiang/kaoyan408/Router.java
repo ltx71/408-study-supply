@@ -32,10 +32,10 @@ import java.util.zip.GZIPOutputStream;
  */
 public final class Router implements HttpHandler {
 
-    private static final int MAX_BODY = 64 * 1024;
+    private static final int MAX_BODY = 4 * 1024 * 1024;
     private static final int COMPRESS_MIN = 1024;
     private static final String[] STYLE_ORDER = {
-            "base.css", "components.css", "scene.css", "pages.css", "liquid.css",
+            "base.css", "components.css", "scene.css", "pages.css", "liquid.css", "motion.css", "community.css", "typography.css", "music.css",
     };
     private static final String ALL_CSS = "css/all.css";
 
@@ -64,7 +64,8 @@ public final class Router implements HttpHandler {
     private final Bank bank;
     private final SceneCatalog scenes;
     private final Path home;
-    private final String version = "1.3.0";
+    private final CommunityService community;
+    private final String version = App.VERSION;
 
     public Router(StoreManager stores, AccessService access, Bank bank, SceneCatalog scenes, Path home) {
         this.stores = stores;
@@ -72,6 +73,7 @@ public final class Router implements HttpHandler {
         this.bank = bank;
         this.scenes = scenes;
         this.home = home;
+        this.community = new CommunityService(home, bank);
     }
 
     @Override
@@ -225,6 +227,80 @@ public final class Router implements HttpHandler {
             sendOk(exchange, data);
             return;
         }
+        if ("/api/community/hot".equals(path)) {
+            requireMethod(method, "GET");
+            sendOk(exchange, community.hot(parseInt(query.get("limit"), 3)));
+            return;
+        }
+        if ("/api/community/comments".equals(path)) {
+            requireMethod(method, "GET");
+            sendOk(exchange, community.comments(query.get("qid"), session.userId));
+            return;
+        }
+        if ("/api/community/question".equals(path)) {
+            requireMethod(method, "GET");
+            sendOk(exchange, community.questionStats(query.get("qid"), session.userId));
+            return;
+        }
+        if ("/api/community/comment".equals(path)) {
+            requireMethod(method, "POST");
+            Map<String, Object> body = readJson(exchange);
+            sendOk(exchange, community.addComment(
+                    Json.str(body, "qid", ""),
+                    session.userId,
+                    session.nickname,
+                    Json.str(body, "body", ""),
+                    Json.str(body, "image", "")));
+            return;
+        }
+        if ("/api/community/like".equals(path)) {
+            requireMethod(method, "POST");
+            Map<String, Object> body = readJson(exchange);
+            sendOk(exchange, community.like(
+                    Json.integer(body, "commentId", 0),
+                    session.userId,
+                    Json.bool(body, "liked", true)));
+            return;
+        }
+        if ("/api/community/favorite".equals(path)) {
+            requireMethod(method, "POST");
+            Map<String, Object> body = readJson(exchange);
+            sendOk(exchange, community.favorite(
+                    Json.str(body, "qid", ""),
+                    session.userId,
+                    Json.bool(body, "favorited", true)));
+            return;
+        }
+        if ("/api/community/report".equals(path)) {
+            requireMethod(method, "POST");
+            Map<String, Object> body = readJson(exchange);
+            sendOk(exchange, community.report(
+                    Json.integer(body, "commentId", 0),
+                    session.userId,
+                    Json.str(body, "reason", "")));
+            return;
+        }
+        if ("/api/community/image".equals(path)) {
+            requireMethod(method, "GET");
+            CommunityService.Image image = community.image(
+                    query.get("id"), session.userId, isAdmin(exchange));
+            sendImage(exchange, image.bytes, image.contentType);
+            return;
+        }
+        if ("/api/community/admin/queue".equals(path)) {
+            requireMethod(method, "GET");
+            sendOk(exchange, community.adminQueue(header(exchange, "X-Admin-Token")));
+            return;
+        }
+        if ("/api/community/admin/moderate".equals(path)) {
+            requireMethod(method, "POST");
+            Map<String, Object> body = readJson(exchange);
+            sendOk(exchange, community.moderate(
+                    Json.integer(body, "id", 0),
+                    Json.str(body, "status", ""),
+                    header(exchange, "X-Admin-Token")));
+            return;
+        }
         if ("/api/quiz".equals(path)) {
             requireMethod(method, "GET");
             String subject = query.get("subject");
@@ -314,6 +390,29 @@ public final class Router implements HttpHandler {
     private void requireMethod(String actual, String expected) {
         if (!expected.equalsIgnoreCase(actual)) {
             throw new IllegalArgumentException("请求方法应为 " + expected);
+        }
+    }
+
+    private static String header(HttpExchange exchange, String name) {
+        String value = exchange.getRequestHeaders().getFirst(name);
+        return value == null ? "" : value.trim();
+    }
+
+    private static boolean isAdmin(HttpExchange exchange) {
+        String expected = System.getenv("DSH408_ADMIN_TOKEN");
+        return expected != null && !expected.isEmpty() && expected.equals(header(exchange, "X-Admin-Token"));
+    }
+
+    private void sendImage(HttpExchange exchange, byte[] bytes, String contentType) throws IOException {
+        exchange.getResponseHeaders().set("Content-Type", contentType);
+        exchange.getResponseHeaders().set("Cache-Control", "private, max-age=3600");
+        exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        exchange.sendResponseHeaders(200, bytes.length);
+        OutputStream out = exchange.getResponseBody();
+        try {
+            out.write(bytes);
+        } finally {
+            out.close();
         }
     }
 
