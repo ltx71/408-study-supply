@@ -46,19 +46,45 @@ $NssmZip = Join-Path $Downloads 'nssm.zip'
 New-Item -ItemType Directory -Force -Path $Root, $Downloads, $AppDir, $Logs | Out-Null
 
 function Download($url, $out) {
-    if (Test-Path $out) { return }
+    if ((Test-Path $out) -and (Get-Item $out).Length -gt 1000) { return }
+    if (Test-Path $out) { Remove-Item $out -Force }
     Say "下载 $(Split-Path $out -Leaf)"
     & curl.exe -L --ssl-no-revoke --retry 3 --retry-delay 3 -o $out $url
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out) -or (Get-Item $out).Length -lt 1000) {
+        if (Test-Path $out) { Remove-Item $out -Force }
         throw "下载失败：$url"
     }
 }
 
+function DownloadAny($urls, $out, $label) {
+    foreach ($u in $urls) {
+        try {
+            Download $u $out
+            return
+        } catch {
+            Write-Host "  镜像失败，换下一个：$u" -ForegroundColor DarkYellow
+        }
+    }
+    throw "$label 所有下载地址都失败；可以把文件放到 $out 后重跑脚本。"
+}
+
 Say '准备下载运行环境（约 300MB，请保持窗口打开）'
-Download 'https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip' $JdkZip
-Download 'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip' $DbZip
-Download 'https://nssm.cc/release/nssm-2.24.zip' $NssmZip
-Download 'https://codeload.github.com/ltx71/408-study-supply/zip/refs/heads/main' $ProjectZip
+DownloadAny @(
+    'https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip'
+) $JdkZip 'JDK'
+DownloadAny @(
+    'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip',
+    'https://downloads.mariadb.org/rest-api/mariadb/11.4.8/mariadb-11.4.8-winx64.zip'
+) $DbZip 'MariaDB'
+DownloadAny @(
+    'https://nssm.cc/release/nssm-2.24.zip'
+) $NssmZip 'NSSM'
+DownloadAny @(
+    'https://codeload.github.com/ltx71/408-study-supply/zip/refs/heads/main',
+    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/archive/refs/heads/main.zip',
+    'https://ghfast.top/https://github.com/ltx71/408-study-supply/archive/refs/heads/main.zip',
+    'https://gh-proxy.com/https://github.com/ltx71/408-study-supply/archive/refs/heads/main.zip'
+) $ProjectZip '项目压缩包'
 
 Say '解压 JDK'
 if (-not (Test-Path $JdkDir)) {
