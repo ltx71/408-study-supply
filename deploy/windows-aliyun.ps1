@@ -70,11 +70,11 @@ function DownloadAny($urls, $out, $label) {
 
 Say '准备下载运行环境（约 300MB，请保持窗口打开）'
 DownloadAny @(
-    'https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip'
+    'https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip',
+    'https://ghproxy.net/https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_windows_hotspot_17.0.13_11.zip'
 ) $JdkZip 'JDK'
 DownloadAny @(
-    'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip',
-    'https://downloads.mariadb.org/rest-api/mariadb/11.4.8/mariadb-11.4.8-winx64.zip'
+    'https://archive.mariadb.org/mariadb-11.4.8/winx64-packages/mariadb-11.4.8-winx64.zip'
 ) $DbZip 'MariaDB'
 DownloadAny @(
     'https://nssm.cc/release/nssm-2.24.zip'
