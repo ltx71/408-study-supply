@@ -77,17 +77,6 @@ export const api = {
   masterWrong: (id, mastered) => request("/wrongbook/master", { method: "POST", body: { id, mastered } }),
   profile: () => get("/profile"),
   settings: (sound, reduceMotion) => request("/settings", { method: "POST", body: { sound, reduceMotion } }),
-  communityHot: (limit) => get("/community/hot", { limit: limit || 3 }),
-  communityComments: (qid) => get("/community/comments", { qid }),
-  communityQuestion: (qid) => get("/community/question", { qid }),
-  communityComment: (payload) => request("/community/comment", { method: "POST", body: payload }),
-  communityLike: (commentId, liked) => request("/community/like", { method: "POST", body: { commentId, liked } }),
-  communityFavorite: (qid, favorited) => request("/community/favorite", { method: "POST", body: { qid, favorited } }),
-  communityReport: (commentId, reason) => request("/community/report", { method: "POST", body: { commentId, reason } }),
-  adminQueue: (token) => request("/community/admin/queue", { headers: { "X-Admin-Token": token } }),
-  adminModerate: (token, id, status) => request("/community/admin/moderate", {
-    method: "POST", headers: { "X-Admin-Token": token }, body: { id, status },
-  }),
 };
 
 export default api;

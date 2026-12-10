@@ -46,8 +46,7 @@
 
 html {
   background: #e9e4da;
-  color-scheme: only light;
-  forced-color-adjust: none;
+  color-scheme: light;
 }
 
 body {
@@ -892,25 +891,15 @@ body::after {
   z-index: 5;
 }
 
-/* 覆盖旧版 .gallery-item--flat > span 的 relative 规则，让编号/标签回到画面角上 */
-.gallery-item--flat > .gallery-item__code {
-  position: absolute;
-  top: 7px;
-  left: 8px;
-  display: block;
+.gallery-item__label {
+  z-index: 5;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.62);
 }
 
-.gallery-item--flat > .gallery-item__label {
-  position: absolute;
-  right: 9%;
-  bottom: 7%;
-  left: 9%;
-  z-index: 5;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.62);
+/* 画面加载完成后由 SVG 海报自带编号与标签，避免双层文字 */
+.gallery-item[data-art="1"] .gallery-item__code,
+.gallery-item[data-art="1"] .gallery-item__label {
+  display: none;
 }
 
 .gallery-item__lock {

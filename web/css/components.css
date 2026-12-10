@@ -384,24 +384,6 @@
   background: transparent;
 }
 
-.chip--link {
-  cursor: pointer;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
-}
-
-.chip--link:hover {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(200, 163, 93, 0.45);
-  transform: translateY(-1px);
-}
-
-.chip__arrow {
-  color: var(--champagne);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1;
-}
-
 .tag {
   display: inline-flex;
   align-items: center;

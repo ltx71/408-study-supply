@@ -198,57 +198,39 @@ export function toggleSound() {
   return setSoundOn(!soundOn);
 }
 
-function tone(freq, start, duration, type = "sine", volume = 0.055) {
+function tone(freq, start, duration, type = "sine", volume = 0.06) {
   const ctx = ensureAudio();
   if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(Math.min(5200, freq * 5.5), ctx.currentTime + start);
   osc.type = type;
   osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-  osc.detune.setValueAtTime((Math.random() - 0.5) * 4, ctx.currentTime + start);
   gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
-  gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + start + 0.009);
+  gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + start + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + duration);
-  osc.connect(filter).connect(gain).connect(ctx.destination);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
   osc.start(ctx.currentTime + start);
-  osc.stop(ctx.currentTime + start + duration + 0.04);
+  osc.stop(ctx.currentTime + start + duration + 0.03);
 }
 
 export function playTone(kind) {
   if (!soundOn) return;
   try {
     if (kind === "correct") {
-      // C5–E5–G5，带一点高音闪光，不刺耳
-      tone(523.25, 0, 0.16, "sine", 0.045);
-      tone(659.25, 0.07, 0.2, "sine", 0.04);
-      tone(783.99, 0.14, 0.32, "sine", 0.038);
-      tone(1567.98, 0.16, 0.16, "sine", 0.008);
+      tone(523.25, 0, 0.14);
+      tone(783.99, 0.09, 0.18);
     } else if (kind === "wrong") {
-      tone(220, 0, 0.2, "triangle", 0.04);
-      tone(164.81, 0.08, 0.34, "triangle", 0.036);
-      tone(110, 0.18, 0.3, "sine", 0.025);
+      tone(196, 0, 0.16, "triangle", 0.05);
+      tone(146.8, 0.1, 0.26, "triangle", 0.045);
     } else if (kind === "sign") {
-      [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.075, 0.32, "sine", 0.035));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.08, 0.22));
     } else if (kind === "level") {
-      [523.25, 659.25, 880, 1174.66].forEach((f, i) => tone(f, i * 0.065, 0.28, "sine", 0.03));
+      [659.25, 880, 1174.66].forEach((f, i) => tone(f, i * 0.07, 0.2));
     } else if (kind === "click") {
-      tone(880, 0, 0.035, "sine", 0.012);
-      tone(1320, 0.012, 0.045, "sine", 0.006);
+      tone(660, 0, 0.04, "square", 0.018);
     } else if (kind === "page") {
-      tone(329.63, 0, 0.08, "sine", 0.022);
-      tone(493.88, 0.025, 0.1, "sine", 0.014);
-    } else if (kind === "like") {
-      tone(740, 0, 0.12, "sine", 0.03);
-      tone(987.77, 0.07, 0.2, "sine", 0.022);
-    } else if (kind === "send") {
-      tone(440, 0, 0.1, "sine", 0.025);
-      tone(659.25, 0.05, 0.18, "sine", 0.018);
-    } else if (kind === "warn") {
-      tone(246.94, 0, 0.16, "triangle", 0.03);
-      tone(196, 0.12, 0.2, "triangle", 0.025);
+      tone(392, 0, 0.07, "sine", 0.025);
     }
   } catch (e) {
     /* 浏览器不支持音频时静默降级 */

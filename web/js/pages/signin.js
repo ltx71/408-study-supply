@@ -5,8 +5,8 @@
 
 import {
   h, mount, icon, modal, toast, confetti, playTone, formatPercent, dateCn, sleep,
-} from "../ui.js?v=20261209d";
-import { createScene, palette } from "../scene.js?v=20261209d";
+} from "../ui.js?v=20261207f";
+import { createScene, createMiniSceneHTML, palette } from "../scene.js?v=20261207f";
 
 export async function render(view, ctx) {
   // 进入空间时壳层已经并行取过签到状态，这里直接复用，避免重复请求。
@@ -298,32 +298,22 @@ export async function render(view, ctx) {
     if (!list.length) return;
     gallerySceneById = new Map(list.map((scene) => [String(scene.id), scene]));
     const token = ++galleryBuildToken;
-    const parts = list.map(galleryItemHTML);
-    // 96 张卡分 4 批铺开：单帧不再做一次几百毫秒的大 innerHTML；
-    // 用户先看到首屏，剩余卡在随后几帧补齐，功能一张不少。
+    const markup = list.map(galleryItemHTML).join("");
+    // 一次性 innerHTML 比 12 次追加快得多；放到首帧之后执行，
+    // 用户先看到签到页，再让图鉴在下一轮任务里铺开。
     setTimeout(() => {
       if (destroyed || token !== galleryBuildToken || !host.isConnected) return;
       const grid = h("div", { class: "gallery-grid", id: "galleryGrid" });
-      grid.innerHTML = parts.slice(0, 24).join("");
+      grid.innerHTML = markup;
       grid.addEventListener("click", onGalleryClick);
       mount(host, grid);
-      let cursor = 24;
-      const appendNext = () => {
-        if (destroyed || token !== galleryBuildToken || !grid.isConnected) return;
-        if (cursor >= parts.length) {
-          setTimeout(() => {
-            if (!destroyed && token === galleryBuildToken && grid.isConnected) {
-              observeGalleryArt(grid);
-            }
-          }, 60);
-          return;
+      // 等一帧让 grid 完成布局，再计算可见区域；否则初始全为 0 高度时
+      // IntersectionObserver 会把 96 张卡都判成可见。
+      setTimeout(() => {
+        if (!destroyed && token === galleryBuildToken && grid.isConnected) {
+          observeGalleryArt(grid);
         }
-        const end = Math.min(parts.length, cursor + 24);
-        grid.insertAdjacentHTML("beforeend", parts.slice(cursor, end).join(""));
-        cursor = end;
-        setTimeout(appendNext, 16);
-      };
-      setTimeout(appendNext, 16);
+      }, 90);
     }, 60);
   }
 
@@ -332,24 +322,16 @@ export async function render(view, ctx) {
     const scene = gallerySceneById.get(item.dataset.sceneId);
     const art = item.querySelector(".gallery-item__art");
     if (!scene || !art) return;
-    const id = Math.max(1, Math.min(96, Number(scene.id) || 1));
-    const col = (id - 1) % 10;
-    const row = Math.floor((id - 1) / 10);
     item.dataset.art = "1";
     delete item.dataset.queued;
-    art.innerHTML = "";
-    art.style.backgroundImage = "url('/img/scenes/scenes-sprite.webp')";
-    art.style.backgroundSize = "1000% 1000%";
-    art.style.backgroundPosition = (col * 100 / 9).toFixed(2) + "% " + (row * 100 / 9).toFixed(2) + "%";
-    art.style.backgroundRepeat = "no-repeat";
+    art.innerHTML = createMiniSceneHTML(scene, { locked: !scene.unlocked });
   }
 
   function pumpGalleryArt() {
     artRaf = 0;
     const token = artToken;
     let built = 0;
-    const maxPerFrame = window.matchMedia && window.matchMedia("(max-width: 900px)").matches ? 1 : 2;
-    while (artQueue.length && built < maxPerFrame) {
+    while (artQueue.length && built < 2) {
       const item = artQueue.shift();
       if (item && item.isConnected) {
         buildGalleryArt(item);
@@ -400,7 +382,7 @@ export async function render(view, ctx) {
           delete item.dataset.art;
         }
       }
-    }, { rootMargin: window.matchMedia && window.matchMedia("(max-width: 900px)").matches ? "140px 0px" : "320px 0px" });
+    }, { rootMargin: "80px 0px" });
     items.forEach((item) => artObserver.observe(item));
   }
 

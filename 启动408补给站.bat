@@ -32,14 +32,6 @@ if not defined JAR (
   exit /b 1
 )
 
-if exist "%~dp0scripts\start-db.ps1" (
-  echo Starting local MariaDB...
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\start-db.ps1"
-  if errorlevel 1 (
-    echo [WARN] MariaDB failed to start; community features will be unavailable.
-  )
-)
-
 echo.
 echo Starting 408 Study Supply...
 echo URL: http://127.0.0.1:4080

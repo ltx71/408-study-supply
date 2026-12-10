@@ -18,10 +18,6 @@ if not defined JAR (
   for %%f in ("*.jar") do if not defined JAR set "JAR=%%~ff"
 )
 
-if exist "%~dp0scripts\start-db.ps1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\start-db.ps1"
-)
-
 echo URL: http://127.0.0.1:4080
 echo Close this window to stop the server.
 java -Dfile.encoding=UTF-8 -jar "%JAR%"

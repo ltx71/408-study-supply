@@ -1,4 +1,4 @@
-# 408 补给站 · Windows 云服务器一键部署
+﻿# 408 补给站 · Windows 云服务器一键部署
 # 适用：Windows Server 2022 / 2019，管理员 PowerShell
 # 不会重装系统、不会清空系统盘；只使用 C:\dsh408。
 # 需要：阿里云安全组放行 TCP 4080（或 80），服务器可访问 GitHub / aka.ms / mariadb.org。

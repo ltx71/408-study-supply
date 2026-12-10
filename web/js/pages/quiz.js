@@ -6,8 +6,7 @@
 import {
   h, mount, icon, toast, confetti, playTone, formatPercent, formatSeconds,
   confirmDialog, modal, letter, truncate, timeAgo,
-} from "../ui.js?v=20261209d";
-import { communityPanel } from "../community.js?v=20261209d";
+} from "../ui.js?v=20261207f";
 
 const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 
@@ -142,17 +141,7 @@ export async function render(view, ctx) {
         h("b", { text: String(index + 1).padStart(2, "0") }),
         h("span", { text: " / " + String(questions.length).padStart(2, "0") })
       ),
-      q.original
-        ? h("span", { class: "chip chip--coral", text: "真题母题" })
-        : h("button", {
-          class: "chip chip--blue chip--link",
-          type: "button",
-          title: "用同考点再练一组变式",
-          onClick: () => {
-            if (!q.topic) return;
-            location.hash = "#/quiz?topic=" + encodeURIComponent(q.topic) + "&count=4";
-          },
-        }, h("span", { text: "举一反三" }), h("span", { class: "chip__arrow", text: "↗" })),
+      h("span", { class: "chip " + (q.original ? "chip--coral" : "chip--blue"), text: q.original ? "真题母题" : "举一反三" }),
       h("span", { class: "chip", text: q.source || (q.year + " · 408 高频") }),
       h("span", { class: "chip chip--outline", text: "难度 " + "●".repeat(q.difficulty || 3) + "○".repeat(Math.max(0, 5 - (q.difficulty || 3))) }),
       h("span", { class: "chip", text: "建议 " + q.seconds + "s" })
@@ -182,7 +171,6 @@ export async function render(view, ctx) {
       onClick: () => {
         if (submitted || busy) return;
         selected = optionIndex;
-        playTone("click");
         paint();
       },
     },
@@ -278,8 +266,7 @@ export async function render(view, ctx) {
         h("span", { text: busy ? "正在判卷…" : selected === null ? "先选一个答案" : "确认答案" })),
         h("span", { class: "quiz-submit-hint", text: "按 A/B/C/D 选择 · Enter 提交" })
       ) : null,
-      feedbackPanel(),
-      communityPanel(ctx, q.id)
+      feedbackPanel()
     );
   }
 
