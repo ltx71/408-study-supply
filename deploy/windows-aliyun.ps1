@@ -214,7 +214,7 @@ if (Test-Path $AppDir) { Remove-Item $AppDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $AppDir | Out-Null
 $srcJar = Get-ChildItem $proj.FullName -Filter '*.jar' | Where-Object { $_.Name -like '408*' } | Select-Object -First 1
 if (-not $srcJar) { Fail '项目里没有找到 408 补给站.jar' }
-Copy-Item $srcJar.FullName (Join-Path $AppDir '408补给站.jar') -Force
+Copy-Item $srcJar.FullName (Join-Path $AppDir 'app.jar') -Force
 Copy-Item (Join-Path $proj.FullName 'lib') (Join-Path $AppDir 'lib') -Recurse -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $AppDir 'data\bank') | Out-Null
 Copy-Item (Join-Path $proj.FullName 'data\bank\*.json') (Join-Path $AppDir 'data\bank') -Force
@@ -231,7 +231,7 @@ set "DSH408_DB_URL=$dbUrl"
 set "DSH408_DB_USER=$DbUser"
 set "DSH408_DB_PASS=$DbPass"
 set "DSH408_ADMIN_TOKEN=$AdminToken"
-"$Java" -Xms128m -Xmx512m -Dfile.encoding=UTF-8 -jar "$AppDir\408补给站.jar" --host=0.0.0.0 --port=$SitePort
+"$Java" -Xms128m -Xmx512m -Dfile.encoding=UTF-8 -jar "$AppDir\app.jar" --host=0.0.0.0 --port=$SitePort
 "@
 Set-Content $envFile $bat -Encoding ASCII
 
