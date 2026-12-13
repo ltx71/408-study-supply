@@ -1,10 +1,10 @@
-# 408 补给站
+# 补给宇宙 SupplyVerse
 
-> 把枯燥的 408，做成每天想打开的补给站。  
+> 把想学的，做成一座可以探索的宇宙。  
 > **本产品全部代码、文案、题目与视觉设计版权归 罗天祥 所有。**
 >
 > GitHub：<https://github.com/ltx71/408-study-supply>  
-> 项目说明：[说明.md](说明.md) · 本机 WSL2：[docs/wsl-local.md](docs/wsl-local.md) · 云服务器部署：[docs/deploy-cloud.md](docs/deploy-cloud.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
+> 项目说明：[说明.md](说明.md) · 本机 WSL2：[docs/wsl-local.md](docs/wsl-local.md) · 云服务器部署：[docs/deploy-cloud.md](docs/deploy-cloud.md) · 域名与 HTTPS：[docs/https-domain.md](docs/https-domain.md) · 开源许可：[MIT](LICENSE) · [COPYRIGHT.md](COPYRIGHT.md) · [第三方组件](THIRD-PARTY-NOTICES.md)
 >
 > [![CI](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml/badge.svg)](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml)
 
@@ -14,12 +14,15 @@
 
 ---
 
-## v1.3 新增
+## v1.4 新增
 
+- **多空间大厅**：先选区域（考研 / 游戏 / 通识），再选空间；408、数学、英语、政治、王者、LOL、原神、鸣潮、三角洲、电脑急诊室共 10 个空间。
+- **空间独立玩法**：每个空间有自己的签到图鉴、段位、XP 和练习方式；408 原有服务器题库、错题和讨论区保持不变。
+- **桌面液态胶囊**：主导航也有会滑动、拉伸的玻璃胶囊；移动端保留 Dock。
 - **编辑字体**：Bodoni / 宋体 / 楷体 / Avenir / 等宽混排；题号、题干、栏目、诗句各有自己的字体和字距。
-- **液态 Dock**：一个会滑动的玻璃胶囊，切换页面时伸缩、图标回弹、带触感反馈。
 - **边刷边听**：内置 Web Audio 现场生成的氛围音乐；支持导入自己合法拥有的本地音频、导入 `.m3u/.json` 歌单；邓紫棋/林俊杰/周杰伦等热歌只做索引，点击去 QQ 音乐搜索，不抓取/不下载受版权保护的音频。
 - **讨论区/热点**：评论、表情、图片、点赞、收藏、举报，今日热点；网址/二维码/广告/辱骂会被折叠或转人工复核。
+- **HTTPS 工具**：`deploy/enable-https.ps1` 用 Caddy 自动申请证书；需要域名、DNS 与 ICP 备案。
 - **性能**：图鉴精灵图、卡片分批、讨论区懒加载、手机端关闭实时模糊和全屏环境漂移。
 
 ---

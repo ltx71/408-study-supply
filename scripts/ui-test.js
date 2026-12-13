@@ -290,8 +290,10 @@ async function main() {
   await fill("#loginCode", ACCESS_CODE);
   await evaluate("document.querySelector('.login-form .btn[type=submit]').click()");
   await sleep(2600);
-  check("昵称 + 访问码可以进入签到页", await waitFor("!!document.querySelector('.signin-page')"));
+  check("昵称 + 访问码可以进入补给宇宙", await waitFor("!!document.querySelector('.hub-page')"));
   check("顶栏显示当前昵称", (await text("#userName")) === TEST_NICKNAME);
+  check("补给宇宙显示 10 个空间", (await count(".space-card")) === 10);
+  check("补给宇宙有 4 个分类", (await count(".space-tab")) === 4);
   AUTH_COOKIE = await loginAs(TEST_NICKNAME);
 
   /* ---------- 一、签到页 ---------- */
@@ -345,11 +347,9 @@ async function main() {
   check("4 个科目卡片", (await count(".subject-card")) === 4);
   check("考点图谱统计为 160 题", (await text(".study-hero__stats")).includes("160"));
   await fill("#topicSearch", "KMP");
-  await sleep(650);
-  check("搜索 KMP 能筛出对应考点", (await count(".topic-card")) === 1);
+  check("搜索 KMP 能筛出对应考点", await waitFor("document.querySelectorAll('.topic-card').length === 1", 4500));
   await fill("#topicSearch", "");
-  await sleep(650);
-  check("清空搜索恢复 40 个考点", (await count(".topic-card")) === 40);
+  check("清空搜索恢复 40 个考点", await waitFor("document.querySelectorAll('.topic-card').length === 40", 4500));
   check("主题筛选按钮存在", (await count(".filter-pill")) >= 5);
 
   /* ---------- 三、答题页 ---------- */
@@ -436,7 +436,21 @@ async function main() {
   check("关于作品声明版权归罗天祥", (await text(".modal-card")).includes("罗天祥"));
   await click(".modal-close");
 
-  /* ---------- 六、移动端 ---------- */
+  /* ---------- 六、补给宇宙 ---------- */
+  console.log("\n【六】补给宇宙与多空间");
+  await goto("/#/hub");
+  check("补给宇宙大厅正常渲染", await waitFor("!!document.querySelector('.hub-page')"));
+  check("大厅包含 10 个空间卡", (await count(".space-card")) === 10);
+  await click('a[href*="kaoyan-math"]');
+  await sleep(1200);
+  check("数学空间正常打开", await waitFor("!!document.querySelector('.space-mode-formula')"));
+  check("数学空间有 4 个选项", (await count(".space-option")) === 4);
+  await click(".space-option");
+  await sleep(400);
+  check("数学空间答完出现题解", (await count(".space-explain")) === 1);
+  check("数学空间有今日签按钮", (await count(".space-signin .btn")) >= 1);
+
+  /* ---------- 七、移动端 ---------- */
   console.log("\n【六】移动端布局");
   await cdp.send("Emulation.setDeviceMetricsOverride", {
     width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
@@ -450,6 +464,15 @@ async function main() {
   const quizOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端答题页无横向溢出", quizOverflow <= 2, "溢出 " + quizOverflow + "px");
   check("移动端答题选项可见", (await count(".option")) === 4);
+  await goto("/#/hub");
+  const mobileHubOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
+  check("移动端补给宇宙有 10 个空间", (await count(".space-card")) === 10);
+  check("移动端补给宇宙隐藏旧 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) === "none");
+  await goto("/#/space?id=wzry");
+  const mobileSpaceOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
+  check("移动端游戏空间无横向溢出", mobileSpaceOverflow <= 2, "溢出 " + mobileSpaceOverflow + "px");
+  check("移动端游戏空间有 4 个选项", (await count(".space-option")) === 4);
 
   /* ---------- 七、接口与数据 ---------- */
   console.log("\n【七】接口与数据完整性");

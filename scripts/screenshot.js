@@ -223,8 +223,20 @@ async function main() {
   await evaluate("document.querySelector('.login-form .btn[type=submit]').click()");
   await sleep(2800);
 
+  /* 0. 补给宇宙 */
+  console.log("0/11 补给宇宙");
+  await goto("/#/hub");
+  await sleep(400);
+  await cdp.shot(path.join(OUT, "12-补给宇宙.png"), s);
+
+  /* 0.1 王者空间 */
+  console.log("0/11 王者峡谷题库");
+  await click('.space-card[href*="wzry"]');
+  await sleep(900);
+  await cdp.shot(path.join(OUT, "13-王者空间.png"), s);
+
   /* 1. 今日签到 */
-  console.log("1/9 今日签到");
+  console.log("1/11 今日签到");
   await goto("/#/signin");
   await evaluate("window.scrollTo(0,0)");
   await sleep(500);
@@ -281,7 +293,7 @@ async function main() {
   await click(".modal-close");
 
   /* 8-9. 移动端 */
-  console.log("8/9 手机端签到");
+  console.log("8/11 手机端签到");
   await cdp.send("Emulation.setDeviceMetricsOverride", {
     width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
   }, s);
@@ -290,9 +302,15 @@ async function main() {
   await sleep(500);
   await cdp.shot(path.join(OUT, "08-手机端签到.png"), s);
 
-  console.log("9/9 手机端答题");
+  console.log("9/11 手机端答题");
   await goto("/#/quiz?qid=ds-03-q1&count=1");
   await cdp.shot(path.join(OUT, "09-手机端答题.png"), s);
+
+  console.log("10/11 手机端补给宇宙");
+  await goto("/#/hub");
+  await evaluate("window.scrollTo(0,0)");
+  await sleep(400);
+  await cdp.shot(path.join(OUT, "14-手机端补给宇宙.png"), s);
 
   if (cdp.errors.length) {
     console.error("\n页面脚本异常 " + cdp.errors.length + " 条：");

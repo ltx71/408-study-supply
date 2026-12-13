@@ -387,6 +387,14 @@ export function confirmDialog(options = {}) {
 // ---------------------------------------------------------------------------
 let confettiRunning = false;
 
+export function clearConfetti() {
+  confettiRunning = false;
+  const canvas = document.getElementById("confettiCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
 export function confetti(count = 90, options = {}) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const canvas = document.getElementById("confettiCanvas");
@@ -425,6 +433,10 @@ export function confetti(count = 90, options = {}) {
   const maxFrames = 110;
 
   function frame() {
+    if (!confettiRunning) {
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
     ctx.clearRect(0, 0, width, height);
     frames++;
     for (const p of pieces) {

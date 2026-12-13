@@ -4,10 +4,10 @@
  */
 
 import api from "./api.js";
-import { mountMusicWidget } from "./music.js?v=20261209d";
+import { mountMusicWidget } from "./music.js?v=20261213a";
 import {
-  h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText,
-} from "./ui.js?v=20261209d";
+  h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText, clearConfetti,
+} from "./ui.js?v=20261213a";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
@@ -18,13 +18,15 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=20261209d";
+const V = "?v=20261213a";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
   quiz: { title: "答题", load: () => import("./pages/quiz.js" + V) },
   wrong: { title: "错题档案", load: () => import("./pages/wrong.js" + V) },
   profile: { title: "学力报告", load: () => import("./pages/profile.js" + V) },
+  hub: { title: "补给宇宙", load: () => import("./pages/hub.js" + V) },
+  space: { title: "空间", load: () => import("./pages/space.js" + V) },
   admin: { title: "审核台", load: () => import("./pages/admin.js" + V) },
 };
 
@@ -55,7 +57,7 @@ const ctx = {
   logout,
 };
 
-let lastHash = "#/signin";
+let lastHash = "#/hub";
 
 // ---------------------------------------------------------------------------
 // 进入空间（昵称 + 访问码）
@@ -82,7 +84,7 @@ function updateUserChip() {
   const chip = document.getElementById("userChip");
   if (avatar) avatar.textContent = name.slice(0, 1);
   if (nameEl) nameEl.textContent = name;
-  if (meta) meta.textContent = "408 在逃考生";
+  if (meta) meta.textContent = "补给宇宙旅人";
   if (chip) chip.title = name + " 的学习档案";
 }
 
@@ -104,7 +106,7 @@ function loginCard() {
   });
   const errorLine = h("p", { class: "login-error", id: "loginError", hidden: true });
   const submit = h("button", { class: "btn btn--primary btn--lg btn--block", type: "submit" },
-    icon("lock"), h("span", { text: "进入 408 空间" }));
+    icon("lock"), h("span", { text: "进入补给宇宙" }));
 
   const form = h("form", {
     class: "login-form",
@@ -129,7 +131,7 @@ function loginCard() {
       } catch (error) {
         showLoginError(error.message || "进入失败，请重试。");
         submit.disabled = false;
-        submit.querySelector("span").textContent = "进入 408 空间";
+        submit.querySelector("span").textContent = "进入补给宇宙";
       }
     },
   },
@@ -155,7 +157,7 @@ function loginCard() {
 }
 
 async function showLogin(message) {
-  document.body.classList.remove("is-authed");
+  document.body.classList.remove("is-authed", "is-hub", "is-space");
   appState.authed = false;
   appState.user = null;
   appState.status = null;
@@ -180,8 +182,8 @@ async function enterSpace() {
   setLocked(false);
   document.body.classList.add("is-authed");
   updateUserChip();
-  if (!location.hash) history.replaceState(null, "", "#/signin");
-  lastHash = location.hash || "#/signin";
+  if (!location.hash) history.replaceState(null, "", "#/hub");
+  lastHash = location.hash || "#/hub";
   if (appState.status) {
     // auth/status 或 auth/enter 已经把签到状态带回来了，直接渲染，profile 后台补。
     refreshProfile();
@@ -211,7 +213,7 @@ async function logout() {
 // 路由
 // ---------------------------------------------------------------------------
 function parseHash() {
-  const raw = location.hash || "#/signin";
+  const raw = location.hash || "#/hub";
   const text = raw.startsWith("#") ? raw.slice(1) : raw;
   const [pathPart, queryPart] = text.split("?");
   const segments = pathPart.split("/").filter(Boolean);
@@ -240,7 +242,7 @@ function setGuard(fn) {
 
 async function handleHashChange() {
   if (!appState.authed) return;
-  const nextHash = location.hash || "#/signin";
+  const nextHash = location.hash || "#/hub";
   if (nextHash === lastHash) return;
   if (appState.guard) {
     const canLeave = await appState.guard();
@@ -263,6 +265,22 @@ function updateNav(name) {
   document.querySelectorAll("[data-nav]").forEach((link) => {
     link.classList.toggle("active", link.dataset.nav === name);
   });
+  syncDesktopNav(name);
+}
+
+function syncDesktopNav(name) {
+  const nav = document.querySelector(".mainnav");
+  const liquid = nav && nav.querySelector(".nav-liquid");
+  if (!nav || !liquid) return;
+  const active = nav.querySelector(".mainnav-link.active");
+  if (!active || name === "hub" || name === "space" || name === "admin") {
+    liquid.style.opacity = "0";
+    liquid.style.width = "0px";
+    return;
+  }
+  liquid.style.opacity = "1";
+  nav.style.setProperty("--nav-x", active.offsetLeft + "px");
+  nav.style.setProperty("--nav-w", active.offsetWidth + "px");
 }
 
 function updateTopbar() {
@@ -341,14 +359,16 @@ async function renderRoute() {
   if (appState.rendering) return;
   appState.rendering = true;
   const route = parseHash();
-  lastHash = route.hash || "#/signin";
+  lastHash = route.hash || "#/hub";
   const view = document.getElementById("view");
   if (!view) {
     appState.rendering = false;
     return;
   }
+  document.body.classList.toggle("is-hub", route.name === "hub");
+  document.body.classList.toggle("is-space", route.name === "space");
   updateNav(route.name);
-  document.title = routeTitle(route.name) + " · 408 补给站";
+  document.title = routeTitle(route.name) + " · 补给宇宙";
 
   if (appState.currentPage && typeof appState.currentPage.destroy === "function") {
     try {
@@ -359,6 +379,7 @@ async function renderRoute() {
   }
   appState.currentPage = null;
   appState.guard = null;
+  clearConfetti();
 
   mount(view, h("div", { class: "boot-screen" },
     h("div", { class: "boot-orbit" }, h("span", { text: "408" })),
@@ -372,10 +393,11 @@ async function renderRoute() {
       route,
     });
     appState.currentPage = page || {};
-    if (page && page.title) document.title = page.title + " · 408 补给站";
+    if (page && page.title) document.title = page.title + " · 补给宇宙";
     const first = view.firstElementChild;
     if (first) first.classList.add("page-enter");
     syncDock(route.name);
+    syncDesktopNav(route.name);
     if (route.name !== "quiz") scrollTop();
   } catch (error) {
     console.error(error);
@@ -390,7 +412,7 @@ async function renderRoute() {
 }
 
 function routeTitle(name) {
-  return ROUTES[name] ? ROUTES[name].title : "408 补给站";
+  return ROUTES[name] ? ROUTES[name].title : "补给宇宙";
 }
 
 function errorView(error, retry) {
@@ -411,20 +433,24 @@ function errorView(error, retry) {
 // ---------------------------------------------------------------------------
 function openAbout() {
   modal({
-    title: "关于「408 补给站」",
-    subtitle: "一份把枯燥 408 做成每天想打开的作品",
+    title: "关于「补给宇宙」",
+    subtitle: "把想学的，做成一座每天想打开的宇宙",
     wide: true,
     content: h("div", { class: "about-copy" },
       h("div", { class: "about-brand" },
-        h("span", { class: "brand-mark" }, h("b", { style: { color: "#fffaf0" }, text: "408" })),
+        h("span", { class: "brand-mark" }, h("b", { style: { color: "#fffaf0" }, text: "∞" })),
         h("div", null,
-          h("h3", { text: "408 补给站" }),
-          h("p", { text: "STUDY SUPPLY · Java Web 课程设计" })
+          h("h3", { text: "补给宇宙 SupplyVerse" }),
+          h("p", { text: "408 补给站 · Java Web 课程设计" })
         )
       ),
       h("p", null,
         h("b", { text: "它是什么：" }),
-        "一个用 Java 8 内置 HttpServer + 原生前端写成的 408 学习补给站。没有第三方依赖，离线可跑，双击即用。"
+        "一个用 Java 8 内置 HttpServer + 原生前端写成的多空间学习宇宙。408 是其中一个空间；数学、英语、政治、游戏机制和电脑急诊室各有独立的签到、段位与练习方式。"
+      ),
+      h("p", null,
+        h("b", { text: "408 空间：" }),
+        "保留 160 道原创改编题、96 种节气签到、错题档案、学力报告和讨论区。"
       ),
       h("p", null,
         h("b", { text: "题库：" }),
@@ -472,6 +498,7 @@ let lastDockIndex = null;
 function syncDock(routeName) {
   const bar = document.querySelector(".mobile-tabbar");
   if (!bar) return;
+  if (document.body.classList.contains("is-hub") || document.body.classList.contains("is-space")) return;
   const links = Array.from(bar.querySelectorAll(".tabbar-link[data-nav]"));
   const index = Math.max(0, links.findIndex((link) =>
     (routeName && link.dataset.nav === routeName) || link.classList.contains("active")));
@@ -487,6 +514,10 @@ function syncDock(routeName) {
 }
 
 function bindShell() {
+  window.addEventListener("resize", () => syncDesktopNav(parseHash().name));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncDesktopNav(parseHash().name)).catch(() => {});
+  }
   const soundButton = document.getElementById("soundToggle");
   if (soundButton) {
     updateSoundButton();
