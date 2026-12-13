@@ -10,9 +10,9 @@ $Jar = Join-Path $App 'app.jar'
 $New = Join-Path $App 'app.jar.new'
 $Bak = Join-Path $App 'app.jar.bak'
 $Urls = @(
-    'https://cdn.jsdelivr.net/gh/ltx71/408-study-supply@v1.8.0/release/app.jar',
-    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v1.8.0/release/app.jar',
-    'https://ghfast.top/https://raw.githubusercontent.com/ltx71/408-study-supply/v1.8.0/release/app.jar'
+    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/releases/download/v1.8.0/408-study-supply-1.8.0.jar',
+    'https://ghfast.top/https://github.com/ltx71/408-study-supply/releases/download/v1.8.0/408-study-supply-1.8.0.jar',
+    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v1.8.0/release/app.jar'
 )
 
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
