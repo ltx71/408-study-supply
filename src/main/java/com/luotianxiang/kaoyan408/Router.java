@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -65,6 +66,7 @@ public final class Router implements HttpHandler {
     private final SceneCatalog scenes;
     private final Path home;
     private final CommunityService community;
+    private final MusicService music;
     private final String version = App.VERSION;
 
     public Router(StoreManager stores, AccessService access, Bank bank, SceneCatalog scenes, Path home) {
@@ -74,6 +76,7 @@ public final class Router implements HttpHandler {
         this.scenes = scenes;
         this.home = home;
         this.community = new CommunityService(home, bank);
+        this.music = new MusicService(home.resolve("data"));
     }
 
     @Override
@@ -301,6 +304,21 @@ public final class Router implements HttpHandler {
                     header(exchange, "X-Admin-Token")));
             return;
         }
+        if ("/api/music/list".equals(path)) {
+            requireMethod(method, "GET");
+            sendOk(exchange, music.listing());
+            return;
+        }
+        if ("/api/music/file".equals(path)) {
+            requireMethod(method, "GET");
+            MusicService.Track track = music.find(query.get("id"));
+            if (track == null) {
+                sendError(exchange, 404, "这首本地音乐不存在");
+                return;
+            }
+            sendAudio(exchange, track);
+            return;
+        }
         if ("/api/quiz".equals(path)) {
             requireMethod(method, "GET");
             String subject = query.get("subject");
@@ -413,6 +431,68 @@ public final class Router implements HttpHandler {
             out.write(bytes);
         } finally {
             out.close();
+        }
+    }
+
+    private void sendAudio(HttpExchange exchange, MusicService.Track track) throws IOException {
+        long total = track.bytes;
+        long start = 0L;
+        long end = total - 1L;
+        boolean partial = false;
+        String range = header(exchange, "Range");
+        if (range != null && range.startsWith("bytes=")) {
+            String spec = range.substring(6).split(",")[0].trim();
+            int dash = spec.indexOf('-');
+            if (dash >= 0) {
+                try {
+                    String a = spec.substring(0, dash).trim();
+                    String b = spec.substring(dash + 1).trim();
+                    if (a.isEmpty()) {
+                        long suffix = Long.parseLong(b);
+                        start = Math.max(0L, total - suffix);
+                    } else {
+                        start = Long.parseLong(a);
+                        if (!b.isEmpty()) end = Math.min(total - 1L, Long.parseLong(b));
+                    }
+                    if (start < 0 || start >= total || end < start) {
+                        exchange.getResponseHeaders().set("Content-Range", "bytes */" + total);
+                        exchange.sendResponseHeaders(416, -1);
+                        return;
+                    }
+                    partial = true;
+                } catch (NumberFormatException ignored) {
+                    start = 0L;
+                    end = total - 1L;
+                    partial = false;
+                }
+            }
+        }
+        long length = end - start + 1L;
+        exchange.getResponseHeaders().set("Content-Type", track.mime);
+        exchange.getResponseHeaders().set("Accept-Ranges", "bytes");
+        exchange.getResponseHeaders().set("Cache-Control", "private, max-age=3600");
+        exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        exchange.getResponseHeaders().set("Content-Disposition", "inline; filename=\"" + track.id + "\"");
+        if (partial) {
+            exchange.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + end + "/" + total);
+            exchange.sendResponseHeaders(206, length);
+        } else {
+            exchange.sendResponseHeaders(200, length);
+        }
+        RandomAccessFile file = new RandomAccessFile(track.path.toFile(), "r");
+        try (OutputStream out = exchange.getResponseBody()) {
+            file.seek(start);
+            byte[] buffer = new byte[16384];
+            long left = length;
+            while (left > 0) {
+                int want = (int) Math.min(buffer.length, left);
+                int read = file.read(buffer, 0, want);
+                if (read < 0) break;
+                out.write(buffer, 0, read);
+                left -= read;
+            }
+        } finally {
+            file.close();
         }
     }
 

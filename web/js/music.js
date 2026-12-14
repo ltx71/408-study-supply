@@ -8,6 +8,7 @@
  * - 其他平台请先导出 .m3u/.json 歌单，本页不接入账号、不绕过 DRM。
  */
 import { h, icon, toast } from "./ui.js?v=20261214a";
+import api from "./api.js";
 
 const STORE_KEY = "dsh408.music.v1";
 const AMBIENT = [
@@ -178,7 +179,9 @@ export function mountMusicWidget() {
   const engine = new AmbientEngine();
   const state = {
     open: false,
-    mode: prefs.mode || "ambient",
+    mode: prefs.mode || "library",
+    library: [],
+    libraryLoaded: false,
     volume: typeof prefs.volume === "number" ? prefs.volume : 0.55,
     local: [],
     imported: [],
@@ -203,6 +206,7 @@ export function mountMusicWidget() {
   host.appendChild(panel);
 
   function currentList() {
+    if (state.mode === "library") return state.library;
     if (state.mode === "ambient") return state.ambient;
     if (state.mode === "local") return state.local;
     if (state.mode === "index") return state.index;
@@ -249,7 +253,7 @@ export function mountMusicWidget() {
       return;
     }
     stopAudio();
-    if (track.id) {
+    if (track.id && !track.src) {
       engine.ensure();
       engine.setVolume(state.volume);
       engine.start(track);
@@ -327,6 +331,26 @@ export function mountMusicWidget() {
     reader.readAsText(file, "utf-8");
   }
 
+  function loadLibrary() {
+    if (!document.body.classList.contains("is-authed")) return;
+    if (state.libraryLoaded || state.libraryLoading) return;
+    state.libraryLoading = true;
+    api.musicList().then((data) => {
+      state.library = (data.tracks || []).map((item) => ({
+        ...item, src: item.url, library: true,
+      }));
+      state.libraryLoaded = true;
+      state.libraryLoading = false;
+      if (!state.library.length && state.mode === "library") state.mode = "ambient";
+      if (state.open) paint();
+    }).catch(() => {
+      state.libraryLoaded = true;
+      state.libraryLoading = false;
+    });
+  }
+
+  document.addEventListener("dsh408:authed", loadLibrary);
+
   function paint() {
     if (panel.hidden) return;
     const list = currentList();
@@ -343,7 +367,7 @@ export function mountMusicWidget() {
       h("div", { class: "music-cover" }, h("span", { text: track ? (track.title || "♪").slice(0, 1) : "♪" })),
       h("div", { class: "music-now__meta" },
         h("b", { text: track ? track.title : "选择一首" }),
-        h("small", { text: track ? track.artist : "氛围 / 本地 / 导入" })
+        h("small", { text: track ? track.artist : "本机曲库 / 氛围 / 导入" })
       )
     ));
     panel.appendChild(h("div", { class: "music-progress" },
@@ -367,14 +391,16 @@ export function mountMusicWidget() {
       })
     ));
     panel.appendChild(h("div", { class: "music-tabs" },
-      ["ambient", "local", "index", "imported"].map((mode) => h("button", {
+      ["library", "ambient", "local", "index", "imported"].map((mode) => h("button", {
         class: "music-tab" + (state.mode === mode ? " is-on" : ""),
         type: "button",
         onClick: () => { state.mode = mode; state.current = 0; save(); paint(); },
-        text: mode === "ambient" ? "氛围" : mode === "local" ? "本地" : mode === "index" ? "热歌索引" : "导入",
+        text: mode === "library" ? "本地曲库" : mode === "ambient" ? "氛围" : mode === "local" ? "本地文件" : mode === "index" ? "热歌" : "导入",
       }))
     ));
-    if (state.mode === "ambient") {
+    if (state.mode === "library") {
+      panel.appendChild(h("p", { class: "music-note", text: state.library.length ? "本机曲库 · " + state.library.length + " 首；音频只从服务器本机读取，登录后才可播放。" : "本机曲库为空：把音乐放入 data/music 并运行 scripts/build-music-index.ps1。" }));
+    } else if (state.mode === "ambient") {
       panel.appendChild(h("p", { class: "music-note", text: "内置为 Web Audio 现场生成氛围，不含第三方录音。" }));
     } else if (state.mode === "local") {
       panel.appendChild(h("p", { class: "music-note", text: "本地音频只在你浏览器内播放，不上传服务器。" }));
@@ -385,7 +411,7 @@ export function mountMusicWidget() {
     }
     const listEl = h("div", { class: "music-list" });
     if (!list.length) {
-      listEl.appendChild(h("p", { class: "music-empty", text: state.mode === "local" ? "还没有本地音乐" : "还没有导入歌单" }));
+      listEl.appendChild(h("p", { class: "music-empty", text: state.mode === "library" ? "本机曲库还是空的" : state.mode === "local" ? "还没有本地文件" : "还没有导入歌单" }));
     } else {
       list.forEach((item, index) => {
         listEl.appendChild(h("button", {
@@ -426,5 +452,6 @@ export function mountMusicWidget() {
     }
   });
 
+  if (document.body.classList.contains("is-authed")) loadLibrary();
   paint();
 }

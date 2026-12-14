@@ -186,8 +186,7 @@
 
 .space-card__top,
 .space-card__body,
-.space-card__foot,
-.space-card__halo {
+.space-card__foot {
   position: relative;
   z-index: 2;
 }
@@ -1874,4 +1873,376 @@
   font-family: var(--font-mono);
   font-size: 7px;
   letter-spacing: 0.02em;
+}
+/* 手机端：分类不吸顶覆盖卡片，四个入口收进一行；封面装饰不参与布局 */
+@media (max-width: 820px) {
+  .space-tabs {
+    position: static;
+    overflow-x: auto;
+    border-radius: 16px;
+  }
+
+  .space-tab {
+    flex: 1 0 25%;
+    min-width: 0;
+    padding: 8px 5px;
+    text-align: center;
+  }
+
+  .space-tab small {
+    display: none;
+  }
+
+  .space-tab span {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .space-tab-liquid {
+    border-radius: 12px;
+  }
+}
+/* --------------------------------------------------------------------------
+   空间动态海报：每个空间的主题画面，人物/物体均为原创 CSS 剪影，
+   不使用任何游戏官方角色图、Logo 或截图。
+   -------------------------------------------------------------------------- */
+.space-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.space-hero__mark,
+.space-hero__copy,
+.space-hero__rank,
+.archipelago-badge {
+  z-index: 2;
+}
+
+.poster-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(90deg, transparent 18%, #000 60%, #000);
+  -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 60%, #000);
+}
+
+.poster-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+  animation: poster-float 9s ease-in-out infinite;
+}
+
+.poster-orb--a {
+  width: 230px;
+  height: 230px;
+  right: 8%;
+  top: -80px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--space) 48%, transparent), transparent 68%);
+}
+
+.poster-orb--b {
+  width: 160px;
+  height: 160px;
+  right: 34%;
+  bottom: -90px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 68%);
+  animation-delay: -4s;
+}
+
+.poster-glyph {
+  position: absolute;
+  right: 5%;
+  bottom: -32px;
+  color: rgba(255, 255, 255, 0.055);
+  font-family: var(--font-display);
+  font-size: clamp(150px, 23vw, 300px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.08em;
+  user-select: none;
+  transform: rotate(-7deg);
+}
+
+.poster-figure {
+  position: absolute;
+  display: none;
+  bottom: -12px;
+  width: 96px;
+  height: 230px;
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.55));
+}
+
+.poster-figure::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(145deg, rgba(255, 252, 240, 0.85), color-mix(in srgb, var(--space) 65%, #fff 15%));
+  border-radius: 50% 50% 46% 46%;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--space) 45%, transparent);
+}
+
+.poster-figure::after {
+  content: "";
+  position: absolute;
+  top: 36px;
+  left: 6px;
+  width: 76px;
+  height: 200px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), color-mix(in srgb, var(--space) 50%, #0b1116 20%));
+  clip-path: polygon(36% 0, 65% 0, 100% 44%, 82% 52%, 76% 100%, 18% 100%, 12% 52%, 0 40%);
+  opacity: 0.86;
+}
+
+.poster-figure--a {
+  right: 18%;
+  transform: rotate(-5deg);
+  animation: poster-breathe 7s ease-in-out infinite;
+}
+
+.poster-figure--b {
+  right: 4%;
+  bottom: -28px;
+  transform: rotate(7deg) scale(0.86);
+  opacity: 0.72;
+  animation: poster-breathe 8s ease-in-out infinite reverse;
+}
+
+.space-poster--arena .poster-figure,
+.space-poster--ops .poster-figure {
+  display: block;
+}
+
+.space-poster--arena .poster-grid,
+.space-poster--ops .poster-grid {
+  background:
+    linear-gradient(30deg, transparent 46%, rgba(255, 255, 255, 0.09) 47% 48%, transparent 49%),
+    linear-gradient(150deg, transparent 46%, rgba(255, 255, 255, 0.07) 47% 48%, transparent 49%);
+  background-size: 150px 110px;
+  mask-image: linear-gradient(90deg, transparent 15%, #000 70%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 15%, #000 70%);
+}
+
+.space-poster--lawn .poster-orb--a {
+  width: 140px;
+  height: 140px;
+  right: 22%;
+  top: 16%;
+  background: radial-gradient(circle, #f6d66f 0 32%, rgba(246, 214, 111, 0.25) 45%, transparent 70%);
+  box-shadow: 0 0 60px rgba(246, 214, 111, 0.35);
+}
+
+.space-poster--lawn .poster-grid {
+  background: repeating-linear-gradient(90deg, rgba(129, 200, 96, 0.15) 0 35px, rgba(40, 90, 40, 0.12) 35px 70px);
+  mask-image: linear-gradient(0deg, #000, transparent 85%);
+  -webkit-mask-image: linear-gradient(0deg, #000, transparent 85%);
+}
+
+.space-poster--blocks .poster-grid {
+  background-image:
+    linear-gradient(30deg, rgba(255, 255, 255, 0.13) 12%, transparent 12.5%, transparent 87%, rgba(255, 255, 255, 0.13) 87.5%, rgba(255, 255, 255, 0.13)),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.13) 12%, transparent 12.5%, transparent 87%, rgba(255, 255, 255, 0.13) 87.5%, rgba(255, 255, 255, 0.13));
+  background-size: 48px 84px;
+  mask-image: linear-gradient(90deg, transparent 35%, #000 85%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 85%);
+}
+
+.space-poster--formula .poster-grid {
+  background-image:
+    linear-gradient(rgba(130, 165, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130, 165, 255, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+  transform: rotate(-6deg) scale(1.15);
+}
+
+.space-poster--island .poster-grid,
+.space-poster--explore .poster-grid,
+.space-poster--tide .poster-grid {
+  background:
+    repeating-radial-gradient(ellipse at 85% 100%, transparent 0 28px, rgba(120, 220, 200, 0.09) 29px 30px),
+    radial-gradient(circle at 80% 18%, rgba(120, 220, 200, 0.22), transparent 30%);
+}
+
+.space-poster--code .poster-grid {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(255, 175, 110, 0.1) 18px 19px),
+    linear-gradient(90deg, transparent 38%, rgba(255, 175, 110, 0.08) 38% 40%, transparent 40%);
+}
+
+.space-poster--terminal .poster-grid {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, rgba(170, 230, 170, 0.1) 14px 15px),
+    radial-gradient(circle at 80% 20%, rgba(120, 210, 140, 0.2), transparent 32%);
+}
+
+.space-poster--graph .poster-grid {
+  background:
+    radial-gradient(circle at 22% 30%, rgba(200, 180, 255, 0.6) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 18%, rgba(200, 180, 255, 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 66%, rgba(200, 180, 255, 0.5) 0 2px, transparent 3px),
+    linear-gradient(24deg, transparent 47%, rgba(200, 180, 255, 0.15) 48% 49%, transparent 50%);
+}
+
+.space-poster--archive .poster-grid {
+  background: repeating-linear-gradient(0deg, transparent 0 20px, rgba(255, 200, 180, 0.1) 21px 22px);
+}
+
+.space-poster--archive .poster-orb--a,
+.space-poster--island .poster-orb--a {
+  opacity: 0.65;
+}
+
+.poster-figure--a::after,
+.poster-figure--b::after {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--space) 20%, transparent);
+}
+
+@keyframes poster-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-14px, 16px, 0) scale(1.06); }
+}
+
+@keyframes poster-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+@media (max-width: 820px) {
+  .poster-figure {
+    width: 68px;
+    height: 170px;
+    opacity: 0.62;
+  }
+
+  .poster-figure::before {
+    left: 16px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .poster-figure::after {
+    top: 28px;
+    left: 4px;
+    width: 58px;
+    height: 150px;
+  }
+
+  .poster-glyph {
+    font-size: 170px;
+    bottom: -20px;
+  }
+
+  .poster-orb--a {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-orb,
+  .poster-figure {
+    animation: none;
+  }
+}
+.login-build {
+  margin-top: 4px;
+  color: rgba(21, 27, 34, 0.34);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+/* 本机海报：用户自己导入的图片只存在浏览器 localStorage */
+.space-card.has-poster .space-card__art {
+  background-image: var(--poster);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.7;
+}
+
+.space-card.has-poster .space-card__art > * {
+  display: none;
+}
+
+.space-card.has-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(8, 15, 21, 0.18), rgba(8, 15, 21, 0.78));
+}
+
+.poster-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.75;
+  animation: poster-drift 18s ease-in-out infinite alternate;
+}
+
+.space-poster.has-photo .poster-figure,
+.space-poster.has-photo .poster-glyph {
+  display: none;
+}
+
+.space-poster.has-photo .poster-grid {
+  opacity: 0.35;
+}
+
+.poster-upload {
+  position: absolute;
+  z-index: 5;
+  right: 14px;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  color: rgba(248, 243, 232, 0.7);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  cursor: pointer;
+}
+
+.poster-upload:hover {
+  color: #fff8e8;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.poster-upload .icon {
+  width: 11px;
+  height: 11px;
+}
+
+@keyframes poster-drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-12px, 8px, 0); }
+}
+
+@media (max-width: 820px) {
+  .poster-upload {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-photo {
+    animation: none;
+  }
 }

@@ -77,6 +77,7 @@ export const api = {
   masterWrong: (id, mastered) => request("/wrongbook/master", { method: "POST", body: { id, mastered } }),
   profile: () => get("/profile"),
   settings: (sound, reduceMotion) => request("/settings", { method: "POST", body: { sound, reduceMotion } }),
+  musicList: () => get("/music/list"),
   communityHot: (limit) => get("/community/hot", { limit: limit || 3 }),
   communityComments: (qid) => get("/community/comments", { qid }),
   communityQuestion: (qid) => get("/community/question", { qid }),

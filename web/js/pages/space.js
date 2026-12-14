@@ -7,6 +7,7 @@ import { h, icon, toast, playTone } from "../ui.js?v=20261214a";
 import { getSpace, categoryName } from "../spaces.js";
 import { SPACE_MODULES, biliSearch } from "../modules.js";
 import { openTool } from "../space-tools.js";
+import { getPoster, choosePoster } from "../posters.js";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -88,6 +89,14 @@ function renderArchipelago(view, space) {
     h("b", { text: space.name })
   ));
   shell.appendChild(h("header", { class: "space-hero archipelago-hero" },
+    h("div", { class: "space-poster space-poster--island", "aria-hidden": "true" },
+      h("span", { class: "poster-orb poster-orb--a" }),
+      h("span", { class: "poster-orb poster-orb--b" }),
+      h("span", { class: "poster-grid" }),
+      h("span", { class: "poster-figure poster-figure--a" }),
+      h("span", { class: "poster-figure poster-figure--b" }),
+      h("span", { class: "poster-glyph", text: space.glyph })
+    ),
     h("div", { class: "space-hero__mark", "aria-hidden": "true" }, h("span", { text: space.glyph }), h("small", { text: space.en })),
     h("div", { class: "space-hero__copy" },
       h("div", { class: "eyebrow", text: "ONE ROUTE · THREE ISLANDS" }),
@@ -613,7 +622,17 @@ export async function render(view, ctx) {
     h("b", { text: space.name })
   ));
 
+  const savedPoster = getPoster(space.id);
   shell.appendChild(h("header", { class: "space-hero" },
+    h("div", { class: "space-poster space-poster--" + (space.cover || "station") + (savedPoster ? " has-photo" : ""), "aria-hidden": "true" },
+      h("span", { class: "poster-photo", style: savedPoster ? { backgroundImage: 'url("' + savedPoster + '")' } : {} }),
+      h("span", { class: "poster-orb poster-orb--a" }),
+      h("span", { class: "poster-orb poster-orb--b" }),
+      h("span", { class: "poster-grid" }),
+      h("span", { class: "poster-figure poster-figure--a" }),
+      h("span", { class: "poster-figure poster-figure--b" }),
+      h("span", { class: "poster-glyph", text: space.glyph })
+    ),
     h("div", { class: "space-hero__mark", "aria-hidden": "true" },
       h("span", { text: space.glyph }),
       h("small", { text: space.en })
@@ -633,7 +652,19 @@ export async function render(view, ctx) {
       rankText,
       rankNext,
       xpText
-    )
+    ),
+    h("button", {
+      class: "poster-upload", type: "button", title: "只保存在本机浏览器，不上传服务器；请使用自有或授权图片",
+      onClick: async () => {
+        const data = await choosePoster(space.id);
+        if (!data) { toast("图片太大或未选择；请换一张小一点的图片。", "info"); return; }
+        const box = shell.querySelector(".space-poster");
+        const photo = box && box.querySelector(".poster-photo");
+        if (photo) photo.style.backgroundImage = 'url("' + data + '")';
+        if (box) box.classList.add("has-photo");
+        toast("本机海报已更换；只保存在当前浏览器。", "success");
+      },
+    }, icon("image"), h("span", { text: "本机海报" }))
   ));
 
   shell.appendChild(h("div", { class: "space-layout" },

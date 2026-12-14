@@ -152,7 +152,8 @@ function loginCard() {
     form,
     isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
     h("p", { class: "login-hint", text: "访问码由站长提供：查看服务启动窗口里的「空间访问码」，或打开项目里的 data/access-code.txt。" }),
-    h("p", { class: "login-foot", text: "数据只保存在站长的电脑上，不上传、不联网。© 2026 罗天祥 版权所有" })
+    h("p", { class: "login-foot", text: "数据只保存在站长的电脑上，不上传、不联网。© 2026 罗天祥 版权所有" }),
+    h("p", { class: "login-build", text: "BUILD 1.9.0 · 2026-12-14 · SupplyVerse" })
   );
 }
 
@@ -181,6 +182,7 @@ async function showLogin(message) {
 async function enterSpace() {
   setLocked(false);
   document.body.classList.add("is-authed");
+  document.dispatchEvent(new CustomEvent("dsh408:authed"));
   updateUserChip();
   if (!location.hash) history.replaceState(null, "", "#/hub");
   lastHash = location.hash || "#/hub";

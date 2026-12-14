@@ -4,6 +4,7 @@
  */
 import { h, icon, toast, playTone } from "../ui.js?v=20261214a";
 import { SPACES, ALL_SPACES, CATEGORIES, spacesByCategory } from "../spaces.js";
+import { getPoster } from "../posters.js";
 
 const LAST_SPACE = "dsh408.lastSpace";
 const CATEGORY_KEY = "dsh408.hubCategory";
@@ -123,14 +124,16 @@ export async function render(view) {
     grid.innerHTML = "";
     list.forEach((space, index) => {
       const last = localStorage.getItem(LAST_SPACE) === space.id;
+      const poster = getPoster(space.id);
       const href = space.href || ("#/space?id=" + encodeURIComponent(space.id));
       const card = h("a", {
-        class: "space-card space-card--" + (space.cover || "station") + (space.id === "kaoyan408" ? " space-card--main" : "") + (last ? " is-last" : ""),
+        class: "space-card space-card--" + (space.cover || "station") + (space.id === "kaoyan408" ? " space-card--main" : "") + (last ? " is-last" : "") + (poster ? " has-poster" : ""),
         href,
         style: {
           "--space": space.accent,
           "--space-deep": space.accent2,
           "--delay": (index * 35) + "ms",
+          "--poster": poster ? 'url("' + poster + '")' : "none",
         },
         onClick: () => {
           localStorage.setItem(LAST_SPACE, space.id);
