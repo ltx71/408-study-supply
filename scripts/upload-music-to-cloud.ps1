@@ -10,8 +10,11 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $Source)) { throw "找不到音乐目录：$Source" }
 $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+# Windows PowerShell 5.1 默认会用本地代码页编码字符串；这里显式发送 UTF-8，避免中文昵称变成问号。
+$loginJson = @{ nickname = $Nickname; code = $Code } | ConvertTo-Json -Compress
+$loginBytes = [Text.Encoding]::UTF8.GetBytes($loginJson)
 $login = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/auth/enter') -Method Post `
-    -ContentType 'application/json' -Body (@{ nickname = $Nickname; code = $Code } | ConvertTo-Json) -WebSession $session
+    -ContentType 'application/json; charset=utf-8' -Body $loginBytes -WebSession $session
 if (-not $login.ok) { throw '登录失败：请检查访问码或服务器地址。' }
 Write-Host "已登录 $Server，开始检查曲库..."
 
