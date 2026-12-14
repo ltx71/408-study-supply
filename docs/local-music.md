@@ -25,6 +25,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-music-index.
 
 脚本会跳过小于 300KB 的损坏/占位文件，复制有效音频到 `data/music/files/`，并生成索引。
 
+## 上传到云站（手机也能听）
+
+云站更新到 1.9.1 后，在**本机**运行：
+
+```powershell
+cd G:\新答题系统\新多功能答题v1.5.1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upload-music-to-cloud.ps1
+```
+
+默认服务器 `http://47.96.38.196:4080`、访问码 `FPLN3Y`；已有曲目会跳过。  
+上传的是你合法拥有的音频；云站有访问码，但仍请不要公开传播版权音乐。
+
 ## 播放
 
 登录网站后点右下角音乐按钮 → **本地曲库**。  

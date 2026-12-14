@@ -10,9 +10,9 @@ $Jar = Join-Path $App 'app.jar'
 $New = Join-Path $App 'app.jar.new'
 $Bak = Join-Path $App 'app.jar.bak'
 $Urls = @(
-    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/releases/download/v1.9.0/408-study-supply-1.9.0.jar',
-    'https://ghfast.top/https://github.com/ltx71/408-study-supply/releases/download/v1.9.0/408-study-supply-1.9.0.jar',
-    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v1.9.0/release/app.jar'
+    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/releases/download/v1.9.1/408-study-supply-1.9.1.jar',
+    'https://ghfast.top/https://github.com/ltx71/408-study-supply/releases/download/v1.9.1/408-study-supply-1.9.1.jar',
+    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v1.9.1/release/app.jar'
 )
 
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -22,7 +22,7 @@ if (-not (Get-Service -Name DSH408 -ErrorAction SilentlyContinue)) {
     throw '没有找到 DSH408 服务，请先完成云服务器首次部署。'
 }
 
-Write-Host '下载 v1.9.0 app.jar...' -ForegroundColor Cyan
+Write-Host '下载 v1.9.1 app.jar...' -ForegroundColor Cyan
 $downloaded = $false
 foreach ($Url in $Urls) {
     & curl.exe -L --ssl-no-revoke --retry 4 --retry-delay 3 -o $New $Url

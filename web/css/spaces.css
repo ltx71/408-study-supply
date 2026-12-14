@@ -52,9 +52,10 @@
   box-shadow: none;
 }
 
-body.is-hub .mobile-tabbar,
-body.is-space .mobile-tabbar {
-  display: none !important;
+/* 大厅与空间页也保留液态玻璃 Dock；app.js 会按页面切换 4 个入口。 */
+body.is-hub .view,
+body.is-space .view {
+  padding-bottom: 92px;
 }
 
 body.is-hub .view,

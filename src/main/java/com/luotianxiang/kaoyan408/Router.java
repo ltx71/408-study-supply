@@ -319,6 +319,12 @@ public final class Router implements HttpHandler {
             sendAudio(exchange, track);
             return;
         }
+        if ("/api/music/upload".equals(path)) {
+            requireMethod(method, "POST");
+            byte[] bytes = readBody(exchange, 60 * 1024 * 1024);
+            sendOk(exchange, music.importTrack(bytes, query.get("name")));
+            return;
+        }
         if ("/api/quiz".equals(path)) {
             requireMethod(method, "GET");
             String subject = query.get("subject");
@@ -567,14 +573,18 @@ public final class Router implements HttpHandler {
     }
 
     private byte[] readBody(HttpExchange exchange) throws IOException {
+        return readBody(exchange, MAX_BODY);
+    }
+
+    private byte[] readBody(HttpExchange exchange, int limit) throws IOException {
         InputStream in = exchange.getRequestBody();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buffer = new byte[4096];
+        byte[] buffer = new byte[16384];
         int total = 0;
         int read;
         while ((read = in.read(buffer)) != -1) {
             total += read;
-            if (total > MAX_BODY) {
+            if (total > limit) {
                 throw new IllegalArgumentException("请求体过大");
             }
             out.write(buffer, 0, read);

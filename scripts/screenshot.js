@@ -261,6 +261,19 @@ async function main() {
   await sleep(400);
   await cdp.shot(path.join(OUT, "18-Java工坊.png"), s);
 
+  /* 0.5 大厅卡片墙与训练舱 */
+  console.log("0/11 大厅卡片墙");
+  await goto("/#/hub");
+  await evaluate("document.querySelector('.hub-browser')?.scrollIntoView({block:'start'}); window.scrollBy(0,-70)");
+  await sleep(700);
+  await cdp.shot(path.join(OUT, "20-大厅门扉.png"), s);
+
+  console.log("0/11 峡谷训练舱");
+  await goto("/#/space?id=wzry");
+  await evaluate("document.querySelector('.space-modules')?.scrollIntoView({block:'start'}); window.scrollBy(0,-80)");
+  await sleep(700);
+  await cdp.shot(path.join(OUT, "21-峡谷训练舱.png"), s);
+
   /* 1. 今日签到 */
   console.log("1/11 今日签到");
   await goto("/#/signin");

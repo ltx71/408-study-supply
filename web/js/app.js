@@ -143,17 +143,17 @@ function loginCard() {
 
   return h("div", { class: "card login-card" },
     h("div", { class: "login-brand" },
-      h("span", { class: "avatar", text: "408" }),
+      h("span", { class: "avatar", text: "∞" }),
       h("div", null,
-        h("h1", { class: "login-title", text: "进入 408 空间" }),
-        h("p", { class: "login-sub", text: "用昵称 + 访问码进入。同一个昵称配同一个访问码，会回到同一份学习档案。" })
+        h("h1", { class: "login-title", text: "进入补给宇宙" }),
+        h("p", { class: "login-sub", text: "用昵称 + 访问码进入。同一个昵称配同一个访问码，会回到同一份补给档案。" })
       )
     ),
     form,
     isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
-    h("p", { class: "login-hint", text: "访问码由站长提供：查看服务启动窗口里的「空间访问码」，或打开项目里的 data/access-code.txt。" }),
-    h("p", { class: "login-foot", text: "数据只保存在站长的电脑上，不上传、不联网。© 2026 罗天祥 版权所有" }),
-    h("p", { class: "login-build", text: "BUILD 1.9.0 · 2026-12-14 · SupplyVerse" })
+    h("p", { class: "login-hint", text: "访问码由站长提供：向站长获取；本地启动窗口或 data/access-code.txt 也能查到。" }),
+    h("p", { class: "login-foot", text: "档案保存在你进入的这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有" }),
+    h("p", { class: "login-build", text: "BUILD 1.9.1 · 2026-12-14 · SupplyVerse" })
   );
 }
 
@@ -500,10 +500,56 @@ let lastDockIndex = null;
 function syncDock(routeName) {
   const bar = document.querySelector(".mobile-tabbar");
   if (!bar) return;
-  if (document.body.classList.contains("is-hub") || document.body.classList.contains("is-space")) return;
   const links = Array.from(bar.querySelectorAll(".tabbar-link[data-nav]"));
+  const iconFor = (nav) => ({
+    signin: "#i-spark", hub: "#i-grid", study: "#i-grid", space: "#i-spark",
+    wrong: "#i-notebook", profile: "#i-trophy",
+  }[nav] || "#i-spark");
+  const setItem = (link, nav, href, label) => {
+    link.dataset.nav = nav;
+    link.setAttribute("href", href);
+    link.classList.toggle("active", String(nav) === String(currentDockNav));
+    const use = link.querySelector("use");
+    if (use) {
+      use.setAttribute("href", iconFor(nav));
+      use.setAttribute("xlink:href", iconFor(nav));
+    }
+    const text = link.querySelector("span");
+    if (text) text.textContent = label;
+  };
+  let items;
+  let currentDockNav;
+  if (routeName === "hub") {
+    currentDockNav = "hub";
+    items = [
+      ["hub", "#/hub", "大厅"],
+      ["signin", "#/signin", "今日"],
+      ["wrong", "#/wrong", "错题"],
+      ["profile", "#/profile", "报告"],
+    ];
+  } else if (routeName === "space") {
+    currentDockNav = "space";
+    items = [
+      ["hub", "#/hub", "大厅"],
+      ["space", location.hash || "#/hub", "本空间"],
+      ["study", "#/study", "408题库"],
+      ["profile", "#/profile", "报告"],
+    ];
+  } else {
+    currentDockNav = routeName;
+    items = [
+      ["signin", "#/signin", "今日"],
+      ["study", "#/study", "考点"],
+      ["wrong", "#/wrong", "错题"],
+      ["profile", "#/profile", "报告"],
+    ];
+  }
+  links.forEach((link, i) => {
+    const item = items[i];
+    if (item) setItem(link, item[0], item[1], item[2]);
+  });
   const index = Math.max(0, links.findIndex((link) =>
-    (routeName && link.dataset.nav === routeName) || link.classList.contains("active")));
+    (routeName && link.dataset.nav === currentDockNav) || link.classList.contains("active")));
   bar.style.setProperty("--dock-index", String(index));
   const liquid = bar.querySelector(".dock-liquid");
   if (liquid && lastDockIndex !== null && lastDockIndex !== index) {

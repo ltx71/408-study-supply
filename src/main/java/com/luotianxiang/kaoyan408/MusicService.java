@@ -111,6 +111,90 @@ public final class MusicService {
         return null;
     }
 
+    /**
+     * 上传一首本机合法拥有的音频：只接受音频扩展名，写入 data/music/files 并更新索引。
+     * 调用方需先通过访问码登录；不抓取网络音频。
+     */
+    public synchronized Map<String, Object> importTrack(byte[] data, String originalName) {
+        if (data == null || data.length < 300000) {
+            throw new IllegalArgumentException("音频文件太小或为空（至少 300KB）");
+        }
+        if (data.length > 60 * 1024 * 1024) {
+            throw new IllegalArgumentException("单首音频请控制在 60MB 以内");
+        }
+        String base = originalName == null ? "" : originalName.replace('\\', '/');
+        int slash = base.lastIndexOf('/');
+        if (slash >= 0) base = base.substring(slash + 1);
+        base = base.trim();
+        int dot = base.lastIndexOf('.');
+        String ext = dot >= 0 ? base.substring(dot).toLowerCase(Locale.ROOT) : "";
+        if (!".mp3".equals(ext) && !".m4a".equals(ext) && !".aac".equals(ext)
+                && !".ogg".equals(ext) && !".wav".equals(ext) && !".flac".equals(ext)) {
+            throw new IllegalArgumentException("只支持 mp3 / m4a / aac / ogg / wav / flac 音频");
+        }
+        String rawName = dot >= 0 ? base.substring(0, dot) : base;
+        if (rawName.trim().isEmpty()) rawName = "本地音乐";
+        int max = 0;
+        List<Track> current = load();
+        for (Track track : current) {
+            try {
+                max = Math.max(max, Integer.parseInt(track.id.substring(1)));
+            } catch (RuntimeException ignored) {
+                // 忽略异常 ID，继续寻找最大编号
+            }
+        }
+        String id = String.format(Locale.ROOT, "m%03d", max + 1);
+        String file = id + ext;
+        try {
+            Path filesDir = dir.resolve("files");
+            Files.createDirectories(filesDir);
+            Path target = filesDir.resolve(file);
+            Files.write(target, data);
+            Map<String, Object> root = new LinkedHashMap<String, Object>();
+            Path index = dir.resolve("index.json");
+            if (Files.isRegularFile(index)) {
+                try {
+                    root = Json.parseObject(new String(Files.readAllBytes(index), StandardCharsets.UTF_8));
+                } catch (RuntimeException ignored) {
+                    root = new LinkedHashMap<String, Object>();
+                }
+            }
+            Object existing = root.get("tracks");
+            List<Object> tracks = new ArrayList<Object>();
+            if (existing instanceof List) {
+                for (Object item : (List<?>) existing) tracks.add(item);
+            }
+            String[] meta = splitName(rawName);
+            Map<String, Object> item = new LinkedHashMap<String, Object>();
+            item.put("id", id);
+            item.put("title", meta[1]);
+            item.put("artist", meta[0]);
+            item.put("file", file);
+            item.put("mime", mimeFor(file));
+            item.put("bytes", data.length);
+            tracks.add(item);
+            root.put("generatedAt", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date()));
+            root.put("note", "本地个人音乐，版权归各权利人；仅本机/私有站点播放，不提交 GitHub。");
+            root.put("tracks", tracks);
+            Files.write(index, Json.pretty(root).getBytes(StandardCharsets.UTF_8));
+            Map<String, Object> out = new LinkedHashMap<String, Object>();
+            out.put("id", id);
+            out.put("title", meta[1]);
+            out.put("artist", meta[0]);
+            out.put("bytes", data.length);
+            out.put("url", "/api/music/file?id=" + id);
+            return out;
+        } catch (IOException e) {
+            throw new IllegalStateException("保存音乐失败：" + e.getMessage());
+        }
+    }
+
+    private static String[] splitName(String rawName) {
+        String[] parts = rawName.split("\\s+-\\s+", 2);
+        if (parts.length > 1) return new String[]{parts[0].trim(), parts[1].trim()};
+        return new String[]{"本地音乐", rawName.trim()};
+    }
+
     private static String string(Object value) {
         return value == null ? "" : String.valueOf(value).trim();
     }

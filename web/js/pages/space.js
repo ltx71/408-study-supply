@@ -124,7 +124,7 @@ function renderArchipelago(view, space) {
         h("p", { text: child.tagline }),
         h("div", { class: "island-card__meta" },
           h("span", { text: child.badge }),
-          h("span", { text: "8 个词" }),
+          h("span", { text: (child.questions || []).length + " 个词" }),
           h("span", { text: "5 张签到" })
         ),
         h("div", { class: "island-card__foot" }, h("span", { text: "登岛" }), icon("arrow-right"))

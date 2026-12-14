@@ -6,6 +6,8 @@
  * 不使用任何游戏官方图片、Logo 或原文。游戏版本会变化，以游戏内为准。
  */
 
+import { EXTRA_QUESTIONS } from "./extra-questions.js";
+
 export const CATEGORIES = [
   { id: "all", name: "全部入口", en: "ALL ISLES" },
   { id: "kaoyan", name: "考研", en: "GRAD SCHOOL" },
@@ -194,8 +196,8 @@ export const SPACES = [
     mode: "archipelago",
     cover: "island",
     signStyle: "stamp",
-    badge: "3 座岛 · 24 个核心词",
-    stats: ["3 座岛", "24 词", "本地练习"],
+    badge: "3 座岛 · 42 个核心词",
+    stats: ["3 座岛", "42 词", "本地练习"],
     children: ENGLISH_ISLANDS,
   },
   {
@@ -571,6 +573,18 @@ export const SPACES = [
     ],
   },
 ];
+
+// 把补充题库并进各空间：每个非 408 空间从 8 题扩充到 14 题。
+SPACES.forEach((space) => {
+  if (space.questions && EXTRA_QUESTIONS[space.id]) {
+    space.questions.push(...EXTRA_QUESTIONS[space.id]);
+  }
+  (space.children || []).forEach((child) => {
+    if (child.questions && EXTRA_QUESTIONS[child.id]) {
+      child.questions.push(...EXTRA_QUESTIONS[child.id]);
+    }
+  });
+});
 
 // 把英语三岛挂到父空间下面，getSpace 会递归查找。
 export const ALL_SPACES = SPACES.flatMap((space) => space.children ? [space, ...space.children] : [space]);

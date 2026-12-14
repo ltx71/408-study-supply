@@ -482,11 +482,14 @@ async function main() {
   const mobileHubOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
   check("移动端答案群岛有 14 个入口", (await count(".space-card")) === 14);
-  check("移动端补给宇宙隐藏旧 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) === "none");
+  check("移动端补给宇宙显示液态 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) !== "none");
+  check("移动端大厅 Dock 有大厅入口", (await text(".mobile-tabbar")).includes("大厅"));
   await goto("/#/space?id=wzry");
   const mobileSpaceOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端游戏空间无横向溢出", mobileSpaceOverflow <= 2, "溢出 " + mobileSpaceOverflow + "px");
   check("移动端游戏空间有 4 个选项", (await count(".space-option")) === 4);
+  check("移动端游戏空间也显示液态 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) !== "none");
+  check("移动端游戏空间 Dock 有本空间入口", (await text(".mobile-tabbar")).includes("本空间"));
 
   /* ---------- 七、接口与数据 ---------- */
   console.log("\n【七】接口与数据完整性");

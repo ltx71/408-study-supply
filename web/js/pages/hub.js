@@ -10,6 +10,8 @@ const LAST_SPACE = "dsh408.lastSpace";
 const CATEGORY_KEY = "dsh408.hubCategory";
 
 export async function render(view) {
+  const hour = new Date().getHours();
+  const greeting = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
   let category = localStorage.getItem(CATEGORY_KEY) || "all";
   if (!CATEGORIES.some((item) => item.id === category)) category = "all";
 
@@ -20,12 +22,15 @@ export async function render(view) {
   const root = h("div", { class: "hub-page" },
     h("section", { class: "hub-hero" },
       h("div", { class: "hub-hero__copy" },
-        h("div", { class: "eyebrow", text: "SUPPLYVERSE · 2026" }),
+        h("div", { class: "hub-kicker" },
+          h("span", { class: "eyebrow", text: "SUPPLYVERSE / 补给宇宙 · 2026" }),
+          h("span", { class: "hub-seal", text: "补给" })
+        ),
         h("h1", { class: "hub-title" },
           h("span", { text: "把想学的，" }),
           h("em", { text: "做成一座宇宙。" })
         ),
-        h("p", { class: "hub-sub", text: "先选一片区域，再挑一个空间。这里有 408、三座英语岛、零点旅店、Java 工坊、离散迷宫、六座游戏实验室和电脑急诊室；每个入口都有自己的签到、段位和练习节奏。" }),
+        h("p", { class: "hub-sub", text: greeting + "。把今天最想弄懂的那一题，先带回家。这里有 408、三座英语岛、零点旅店、Java 工坊、离散迷宫、六座游戏实验室和电脑急诊室；每个入口都有自己的签到、段位和练习节奏。" }),
         h("div", { class: "hub-tags" },
           h("span", { text: "14 个入口" }),
           h("span", { text: "17 座岛屿" }),
@@ -44,13 +49,21 @@ export async function render(view) {
           h("span", null, h("b", { text: "∞" }), " 种打开方式")
         )
       ),
-      h("div", { class: "hub-orbit", "aria-hidden": "true" },
+      h("div", { class: "hub-orbit" },
         h("div", { class: "hub-orbit__ring hub-orbit__ring--a" }),
         h("div", { class: "hub-orbit__ring hub-orbit__ring--b" }),
         h("div", { class: "hub-orbit__core" }, h("span", { text: "∞" })),
         h("span", { class: "hub-orbit__label hub-orbit__label--a", text: "STUDY" }),
         h("span", { class: "hub-orbit__label hub-orbit__label--b", text: "PLAY" }),
-        h("span", { class: "hub-orbit__label hub-orbit__label--c", text: "EXPLORE" })
+        h("span", { class: "hub-orbit__label hub-orbit__label--c", text: "EXPLORE" }),
+        ...SPACES.map((item, i) => h("a", {
+          class: "hub-orbit__node",
+          href: item.href || ("#/space?id=" + encodeURIComponent(item.id)),
+          style: { "--angle": (i * (360 / SPACES.length)) + "deg" },
+          title: item.name,
+          "aria-label": item.name,
+          onClick: () => { localStorage.setItem(LAST_SPACE, item.id); playTone("page"); },
+        }, h("span", { text: item.glyph })))
       )
     ),
     h("section", { class: "hub-feature" },
@@ -62,7 +75,7 @@ export async function render(view) {
       h("div", { class: "hub-feature__jump" },
         h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=kaoyan-math" }, h("span", { text: "∑" }), h("b", { text: "零点旅店" })),
         h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=plants-vs-zombies" }, h("span", { text: "☀" }), h("b", { text: "草坪" })),
-        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=english" }, h("span", { text: "Aa" }), h("b", { text: "英语三岛" })),
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=kaoyan-english" }, h("span", { text: "Aa" }), h("b", { text: "英语三岛" })),
         h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=java" }, h("span", { text: "☕" }), h("b", { text: "Java" }))
       )
     ),
@@ -127,7 +140,7 @@ export async function render(view) {
       const poster = getPoster(space.id);
       const href = space.href || ("#/space?id=" + encodeURIComponent(space.id));
       const card = h("a", {
-        class: "space-card space-card--" + (space.cover || "station") + (space.id === "kaoyan408" ? " space-card--main" : "") + (last ? " is-last" : "") + (poster ? " has-poster" : ""),
+        class: "space-card space-card--" + (space.cover || "station") + " space-card--cat-" + space.category + (space.id === "kaoyan408" ? " space-card--main" : "") + (last ? " is-last" : "") + (poster ? " has-poster" : ""),
         href,
         style: {
           "--space": space.accent,
@@ -155,7 +168,7 @@ export async function render(view) {
           h("h3", { text: space.name }),
           h("p", { text: space.tagline }),
           h("div", { class: "space-card__stats" },
-            (space.children ? [space.children.length + " 座岛", "24 词", "本地练习"] : (space.stats || [space.mode, "本地练习"])).map((stat) => h("span", { text: stat }))
+            (space.children ? [space.children.length + " 座岛", space.children.reduce((n, c) => n + (c.questions || []).length, 0) + " 词", "本地练习"] : (space.stats || [space.mode, "本地练习"])).map((stat) => h("span", { text: stat }))
           )
         ),
         h("div", { class: "space-card__foot" },
