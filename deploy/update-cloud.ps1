@@ -41,6 +41,8 @@ if (Test-Path $Jar) { Copy-Item $Jar $Bak -Force }
 Stop-Service DSH408 -Force
 Start-Sleep -Seconds 2
 Move-Item $New $Jar -Force
+# 兼容早期部署的启动脚本：同时放一份中文文件名，避免旧 run-server.bat 找不到 jar。
+Copy-Item $Jar (Join-Path $App '408补给站.jar') -Force
 Start-Service DSH408
 Start-Sleep -Seconds 6
 
