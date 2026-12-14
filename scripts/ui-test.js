@@ -292,7 +292,7 @@ async function main() {
   await sleep(2600);
   check("昵称 + 访问码可以进入补给宇宙", await waitFor("!!document.querySelector('.hub-page')"));
   check("顶栏显示当前昵称", (await text("#userName")) === TEST_NICKNAME);
-  check("补给宇宙显示 10 个空间", (await count(".space-card")) === 10);
+  check("答案群岛显示 14 个入口", (await count(".space-card")) === 14);
   check("补给宇宙有 4 个分类", (await count(".space-tab")) === 4);
   AUTH_COOKIE = await loginAs(TEST_NICKNAME);
 
@@ -440,7 +440,7 @@ async function main() {
   console.log("\n【六】补给宇宙与多空间");
   await goto("/#/hub");
   check("补给宇宙大厅正常渲染", await waitFor("!!document.querySelector('.hub-page')"));
-  check("大厅包含 10 个空间卡", (await count(".space-card")) === 10);
+  check("大厅包含 14 个入口卡", (await count(".space-card")) === 14);
   await click('a[href*="kaoyan-math"]');
   await sleep(1200);
   check("数学空间正常打开", await waitFor("!!document.querySelector('.space-mode-formula')"));
@@ -449,6 +449,20 @@ async function main() {
   await sleep(400);
   check("数学空间答完出现题解", (await count(".space-explain")) === 1);
   check("数学空间有今日签按钮", (await count(".space-signin .btn")) >= 1);
+  check("数学舱有科学计算器按钮", (await count(".math-calc-fab")) === 1);
+  await click(".math-calc-fab");
+  check("科学计算器浮窗出现", await waitFor("!!document.querySelector('.tool-calc')"));
+  await fill(".calc-display", "1+2");
+  await click(".calc-key--eq");
+  check("科学计算器可以算 1+2", (await text(".calc-result")) === "3");
+  await click(".tool-calc .tool-close");
+  await goto("/#/hub");
+  await click('a[href*="kaoyan-english"]');
+  check("英语群岛父空间打开", await waitFor("!!document.querySelector('.archipelago-page')"));
+  check("英语群岛有 3 座岛", (await count(".island-card")) === 3);
+  await click('a[href*="english-cet4"]');
+  check("四级岛可以进入", await waitFor("!!document.querySelector('.space-mode-words')"));
+  check("四级岛有 4 个选项", (await count(".space-option")) === 4);
 
   /* ---------- 七、移动端 ---------- */
   console.log("\n【六】移动端布局");
@@ -467,7 +481,7 @@ async function main() {
   await goto("/#/hub");
   const mobileHubOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
-  check("移动端补给宇宙有 10 个空间", (await count(".space-card")) === 10);
+  check("移动端答案群岛有 14 个入口", (await count(".space-card")) === 14);
   check("移动端补给宇宙隐藏旧 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) === "none");
   await goto("/#/space?id=wzry");
   const mobileSpaceOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");

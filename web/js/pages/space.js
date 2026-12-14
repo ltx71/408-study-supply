@@ -1,9 +1,12 @@
+/* 本文件（补给宇宙 / 答案群岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
 /**
  * 补给宇宙 · 通用空间运行时
  * 每个空间有自己的视觉皮肤、签到卡、段位和练习方式；进度只存本地。
  */
-import { h, icon, toast, playTone } from "../ui.js?v=20261213a";
+import { h, icon, toast, playTone } from "../ui.js?v=20261214a";
 import { getSpace, categoryName } from "../spaces.js";
+import { SPACE_MODULES, biliSearch } from "../modules.js";
+import { openTool } from "../space-tools.js";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -15,6 +18,11 @@ const MODE_LABEL = {
   explore: "探索记录",
   ops: "行动简报",
   classic: "经典空间",
+  defense: "草坪演练",
+  blocks: "方块实验",
+  code: "代码工坊",
+  graph: "关系推演",
+  archipelago: "群岛航线",
 };
 
 function todayKey() {
@@ -69,6 +77,170 @@ function sceneFor(space, state) {
   return { ...pool[index], index };
 }
 
+function renderArchipelago(view, space) {
+  const shell = h("div", {
+    class: "space-page archipelago-page space-cover-island",
+    style: { "--space": space.accent, "--space-deep": space.accent2 || "#13202a" },
+  });
+  shell.appendChild(h("div", { class: "space-crumb" },
+    h("a", { href: "#/hub" }, icon("arrow-left"), h("span", { text: "答案群岛" })),
+    h("span", { class: "space-crumb__slash", text: "/" }),
+    h("b", { text: space.name })
+  ));
+  shell.appendChild(h("header", { class: "space-hero archipelago-hero" },
+    h("div", { class: "space-hero__mark", "aria-hidden": "true" }, h("span", { text: space.glyph }), h("small", { text: space.en })),
+    h("div", { class: "space-hero__copy" },
+      h("div", { class: "eyebrow", text: "ONE ROUTE · THREE ISLANDS" }),
+      h("h1", { text: space.name }),
+      h("p", { text: space.desc }),
+      h("div", { class: "space-hero__meta" },
+        h("span", null, icon("star"), h("b", { text: "3" }), " 座岛"),
+        h("span", null, icon("target"), h("b", { text: "24" }), " 个核心词"),
+        h("span", null, icon("spark"), h("b", { text: "∞" }), " 次重来")
+      )
+    ),
+    h("div", { class: "archipelago-badge" }, h("small", { text: "航线" }), h("b", { text: "考研 → 四级 → 六级" }))
+  ));
+  const grid = h("div", { class: "archipelago-grid" });
+  space.children.forEach((child, i) => {
+    grid.appendChild(h("a", {
+      class: "island-card island-card--" + (child.id.split("-").pop()),
+      href: "#/space?id=" + encodeURIComponent(child.id),
+      style: { "--space": child.accent, "--space-deep": child.accent2 },
+    },
+      h("div", { class: "island-card__sea" }, h("span", { text: child.glyph }), h("small", { text: "ISLAND 0" + (i + 1) })),
+      h("div", { class: "island-card__body" },
+        h("small", { text: child.en }),
+        h("h2", { text: child.name }),
+        h("p", { text: child.tagline }),
+        h("div", { class: "island-card__meta" },
+          h("span", { text: child.badge }),
+          h("span", { text: "8 个词" }),
+          h("span", { text: "5 张签到" })
+        ),
+        h("div", { class: "island-card__foot" }, h("span", { text: "登岛" }), icon("arrow-right"))
+      )
+    ));
+  });
+  shell.appendChild(h("section", { class: "archipelago-section" },
+    h("div", { class: "eyebrow", text: "CHOOSE AN ISLAND" }),
+    h("h2", { class: "section-title", text: "三座岛，三种难度，一条航线。" }),
+    h("p", { class: "section-sub", text: "每座岛有自己的签到章、词库和段位；进度独立保存。" }),
+    grid
+  ));
+  shell.appendChild(h("div", { class: "space-bottom-note" },
+    h("span", { text: "英语群岛是空间嵌套：父空间选航线，子空间各自练习。© 2026 罗天祥 版权所有。" }),
+    h("a", { href: "#/hub" }, "换一个入口 ", icon("arrow-right"))
+  ));
+  view.innerHTML = "";
+  view.appendChild(shell);
+  return { title: space.name, destroy() {} };
+}
+
+function moduleBody(mod) {
+  if (mod.type === "video") {
+    const grid = h("div", { class: "media-grid" });
+    mod.items.forEach((item) => {
+      grid.appendChild(h("a", {
+        class: "media-card", href: biliSearch(item.query), target: "_blank", rel: "noopener noreferrer",
+        title: "在 B 站搜索相关视频",
+      },
+        h("div", { class: "media-card__art" },
+          h("span", { text: item.art || "▶" }),
+          h("span", { class: "media-card__play" }, icon("play"))
+        ),
+        h("div", { class: "media-card__body" },
+          h("small", { text: item.meta }),
+          h("b", { text: item.title }),
+          h("span", { text: "去 B 站看 ↗" })
+        )
+      ));
+    });
+    return grid;
+  }
+  if (mod.type === "tips" || mod.type === "steps" || mod.type === "checklist") {
+    const list = h(mod.type === "steps" ? "ol" : "div", { class: "module-list module-list--" + mod.type });
+    mod.items.forEach((item, i) => {
+      list.appendChild(h("li", { class: "module-tip" },
+        h("span", { class: "module-tip__no", text: mod.type === "checklist" ? "✓" : String(i + 1).padStart(2, "0") }),
+        h("div", null,
+          item.title ? h("b", { text: item.title }) : null,
+          h("p", { text: item.text || item })
+        )
+      ));
+    });
+    return list;
+  }
+  if (mod.type === "formula") {
+    const grid = h("div", { class: "formula-grid" });
+    mod.items.forEach((item) => {
+      grid.appendChild(h("div", { class: "formula-card" },
+        h("small", { text: item.label }),
+        h("b", { text: item.formula })
+      ));
+    });
+    return grid;
+  }
+  if (mod.type === "table") {
+    return h("div", { class: "module-table-wrap" },
+      h("table", { class: "module-table" },
+        h("thead", null, h("tr", null, mod.columns.map((col) => h("th", { text: col })))),
+        h("tbody", null, mod.rows.map((row) => h("tr", null, row.map((cell) => h("td", { text: cell })))))
+      )
+    );
+  }
+  if (mod.type === "timeline") {
+    return h("div", { class: "archive-line" },
+      mod.items.map((item) => h("div", { class: "archive-line__item" },
+        h("b", { text: item.year }),
+        h("p", { text: item.text })
+      ))
+    );
+  }
+  if (mod.type === "code") {
+    return h("div", { class: "code-cards" },
+      mod.items.map((item) => h("div", { class: "code-card" },
+        h("div", { class: "code-card__head" }, h("span", { text: item.title }), h("small", { text: "JAVA" })),
+        h("pre", { text: item.code })
+      ))
+    );
+  }
+  if (mod.type === "tool") {
+    return h("button", {
+      class: "tool-launch", type: "button", onClick: () => openTool(mod.action),
+    }, h("span", { class: "tool-launch__icon", text: mod.action === "calculator" ? "∑" : mod.action === "terminal" ? ">_" : mod.action === "lawn" ? "☀" : "⋈" }),
+      h("span", null, h("b", { text: mod.title }), h("small", { text: mod.text })),
+      h("span", { class: "tool-launch__go" }, icon("arrow-right"))
+    );
+  }
+  return null;
+}
+
+function renderModules(space) {
+  const modules = SPACE_MODULES[space.id] || [];
+  if (!modules.length) return null;
+  const section = h("section", { class: "space-modules" },
+    h("div", { class: "space-modules__head" },
+      h("div", null,
+        h("div", { class: "eyebrow", text: "BEYOND THE QUIZ" }),
+        h("h2", { class: "section-title", text: "这个空间的训练舱" })
+      ),
+      h("span", { class: "space-pill", text: modules.length + " 个模块" })
+    ),
+    h("div", { class: "space-modules__grid" },
+      modules.map((mod) => h("section", { class: "space-module space-module--" + mod.type },
+        h("header", { class: "space-module__head" },
+          h("div", null, h("h3", { text: mod.title }), h("p", { text: mod.tag || "原创内容 · 本地可用" })),
+          h("span", { class: "space-module__no", text: mod.type === "video" ? "VIDEO" : mod.type.toUpperCase() })
+        ),
+        moduleBody(mod)
+      ))
+    ),
+    h("p", { class: "space-modules__note", text: "视频卡片只提供 B 站搜索入口，不搬运、不嵌入第三方录像；游戏版本与数值以游戏内为准。" })
+  );
+  return section;
+}
+
 export async function render(view, ctx) {
   const space = getSpace(ctx.route.query.id || "");
   if (!space) {
@@ -79,6 +251,10 @@ export async function render(view, ctx) {
       h("a", { class: "btn btn--primary", href: "#/hub", style: { "margin-top": "18px" } }, "回到大厅")
     ));
     return { title: "未找到空间" };
+  }
+
+  if (space.children && space.children.length) {
+    return renderArchipelago(view, space);
   }
 
   const state = loadState(space);
@@ -92,7 +268,7 @@ export async function render(view, ctx) {
 
   const mode = space.mode || "timeline";
   const shell = h("div", {
-    class: "space-page space-mode-" + mode,
+    class: "space-page space-mode-" + mode + " space-cover-" + (space.cover || "station"),
     style: {
       "--space": space.accent,
       "--space-deep": space.accent2 || "#13202a",
@@ -147,8 +323,9 @@ export async function render(view, ctx) {
   function paintScene() {
     const signed = state.lastSign === todayKey();
     const scene = signScene() || (space.scenes && space.scenes[0]) || { name: "等待开启", line: "签下今天的第一笔。", glyph: space.glyph };
+    const signStyle = space.signStyle || "gallery";
+    sceneCard.className = "space-scene space-scene--" + signStyle + (signed ? " is-signed" : "");
     sceneCard.innerHTML = "";
-    sceneCard.classList.toggle("is-signed", signed);
     sceneCard.appendChild(h("div", { class: "space-scene__sky" },
       h("span", { class: "space-scene__glyph", text: scene.glyph }),
       h("span", { class: "space-scene__no", text: "S" + String((scene.index || 0) + 1).padStart(2, "0") }),
@@ -164,17 +341,118 @@ export async function render(view, ctx) {
     signButton.appendChild(h("span", { text: signed ? "今天已签 · 明天再来" : "抽取今日补给" }));
     signButton.disabled = signed;
 
+    const scenes = space.scenes || [];
+    sceneCollection.className = "space-scenes space-scenes--" + signStyle;
     sceneCollection.innerHTML = "";
-    (space.scenes || []).forEach((item, sceneIndex) => {
+    if (signStyle === "trail") {
+      const trail = h("div", { class: "space-trail" });
+      scenes.forEach((item, sceneIndex) => {
+        const got = state.scenes.includes(sceneIndex);
+        trail.appendChild(h("div", { class: "space-trail__node" + (got ? " is-got" : "") },
+          h("span", { text: got ? item.glyph : "·" }),
+          h("small", { text: got ? item.name : "待点亮" })
+        ));
+      });
+      sceneCollection.appendChild(trail);
+      return;
+    }
+    if (signStyle === "stamp" || signStyle === "archive" || signStyle === "lawn" || signStyle === "blocks" || signStyle === "terminal") {
+      const wrap = h("div", { class: "space-stamps space-stamps--" + signStyle });
+      scenes.forEach((item, sceneIndex) => {
+        const got = state.scenes.includes(sceneIndex);
+        wrap.appendChild(h("div", { class: "space-stamp" + (got ? " is-got" : ""), title: got ? item.line : "未收集" },
+          h("span", { text: got ? item.glyph : "?" }),
+          h("small", { text: got ? item.name : "未收集" })
+        ));
+      });
+      sceneCollection.appendChild(wrap);
+      return;
+    }
+    if (signStyle === "orbit") {
+      const orbit = h("div", { class: "space-orbit-list" });
+      scenes.forEach((item, sceneIndex) => {
+        const got = state.scenes.includes(sceneIndex);
+        orbit.appendChild(h("div", { class: "space-orbit-node" + (got ? " is-got" : "") },
+          h("span", { text: got ? item.glyph : "✧" }),
+          h("small", { text: got ? item.name : "未点亮" })
+        ));
+      });
+      sceneCollection.appendChild(orbit);
+      return;
+    }
+    scenes.forEach((item, sceneIndex) => {
       const got = state.scenes.includes(sceneIndex);
       sceneCollection.appendChild(h("div", {
         class: "space-scene-mini" + (got ? " is-got" : ""),
         title: got ? item.line : "尚未收入图鉴",
-      },
-        h("span", { text: got ? item.glyph : "?" }),
-        h("small", { text: got ? item.name : "未收集" })
-      ));
+      }, h("span", { text: got ? item.glyph : "?" }), h("small", { text: got ? item.name : "未收集" })));
     });
+  }
+
+  function questionVisual(space, q) {
+    const kind = q.visual || space.cover || "station";
+    if (kind === "code") {
+      const code = q.code || (space.id === "java"
+        ? "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"Hello\");\n  }\n}"
+        : "> compile  ->  run");
+      return h("div", { class: "space-visual space-visual--code" },
+        h("div", { class: "space-visual__bar" }, h("span", { text: "JAVA / 只读代码卡" }), h("small", { text: "javac → java" })),
+        h("pre", { text: code })
+      );
+    }
+    if (kind === "graph" || kind === "tree") {
+      const tree = q.visual === "tree";
+      const el = h("div", { class: "space-visual space-visual--graph" });
+      el.innerHTML = tree
+        ? '<svg viewBox="0 0 420 170" aria-label="树结构"><g stroke="#a58bff" fill="none" stroke-width="2"><path d="M210 32 L110 85 M210 32 L310 85 M110 85 L65 140 M110 85 L155 140 M310 85 L265 140 M310 85 L355 140"/></g><g fill="#17132d" stroke="#c9bbff" stroke-width="2"><circle cx="210" cy="32" r="20"/><circle cx="110" cy="85" r="18"/><circle cx="310" cy="85" r="18"/><circle cx="65" cy="140" r="16"/><circle cx="155" cy="140" r="16"/><circle cx="265" cy="140" r="16"/><circle cx="355" cy="140" r="16"/></g><g fill="#f4efe3" font-size="11" font-family="monospace" text-anchor="middle"><text x="210" y="36">1</text><text x="110" y="89">2</text><text x="310" y="89">3</text><text x="65" y="144">4</text><text x="155" y="144">5</text><text x="265" y="144">6</text><text x="355" y="144">7</text></g></svg>'
+        : '<svg viewBox="0 0 420 170" aria-label="关系图"><g stroke="#a58bff" fill="none" stroke-width="2" marker-end="url(#arrow)"><path d="M80 50 L180 40 M180 40 L310 70 M80 50 L130 130 M180 40 L175 130 M310 70 L275 135 M130 130 L275 135"/></g><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#a58bff"/></marker></defs><g fill="#17132d" stroke="#c9bbff" stroke-width="2"><circle cx="80" cy="50" r="18"/><circle cx="180" cy="40" r="18"/><circle cx="310" cy="70" r="18"/><circle cx="130" cy="130" r="18"/><circle cx="175" cy="130" r="18"/><circle cx="275" cy="135" r="18"/></g><g fill="#f4efe3" font-size="11" font-family="monospace" text-anchor="middle"><text x="80" y="54">a</text><text x="180" y="44">b</text><text x="310" y="74">c</text><text x="130" y="134">d</text><text x="175" y="134">e</text><text x="275" y="139">f</text></g></svg>';
+      return el;
+    }
+    if (kind === "lawn") {
+      const grid = h("div", { class: "visual-lawn" });
+      ["☀", "●", "▣", "☀", "●", "❄", "▣", "●", "☀", "●", "▣", "☀", "●", "❄", "▣"].forEach((glyph, i) => {
+        grid.appendChild(h("span", { class: i % 4 === 2 ? "is-wall" : "", text: glyph }));
+      });
+      return h("div", { class: "space-visual space-visual--lawn" }, h("div", { class: "space-visual__bar" }, h("span", { text: "草坪沙盘 · 5 lanes" }), h("small", { text: "阳光经济 / 前排 / 输出" })), grid);
+    }
+    if (kind === "blocks") {
+      return h("div", { class: "space-visual space-visual--blocks" },
+        h("div", { class: "visual-blocks" }, ["木", "石", "铁", "红", "钻", "床"].map((t) => h("span", { text: t })))
+      );
+    }
+    if (kind === "formula") {
+      return h("div", { class: "space-visual space-visual--formula" },
+        h("small", { text: "FORMULA CARD · " + (q.topic || "数学") }),
+        h("b", { text: q.formula || "ƒ(x) = ?" })
+      );
+    }
+    if (kind === "arena" || kind === "ops" || kind === "map") {
+      return h("div", { class: "space-visual space-visual--map" },
+        h("div", { class: "visual-map" },
+          h("span", { class: "map-line map-line--a" }), h("span", { class: "map-line map-line--b" }),
+          h("span", { class: "map-base map-base--blue", text: "我方" }),
+          h("span", { class: "map-base map-base--red", text: "目标" }),
+          h("span", { class: "map-node map-node--a", text: "A" }), h("span", { class: "map-node map-node--b", text: "B" })
+        )
+      );
+    }
+    if (kind === "elements" || kind === "tide") {
+      return h("div", { class: "space-visual space-visual--elements" },
+        h("div", { class: "visual-elements" }, ["火", "水", "冰", "雷", "岩", "风"].map((t) => h("span", { text: t })))
+      );
+    }
+    if (kind === "archive") {
+      return h("div", { class: "space-visual space-visual--archive" },
+        h("div", { class: "visual-archive" }, ["1921", "1949", "1978", "2012", "2021"].map((t) => h("span", { text: t })))
+      );
+    }
+    if (kind === "terminal" || kind === "network" || kind === "binary") {
+      return h("div", { class: "space-visual space-visual--terminal" },
+        h("div", { class: "space-visual__bar" }, h("span", { text: "C:\\first-aid>" }), h("small", { text: "只读诊断" })),
+        h("pre", { text: q.code || (kind === "network" ? "ping 127.0.0.1  ->  OK\nnslookup example.com" : kind === "binary" ? "1010₂ = 10₁₀" : "help / ping / dns / backup") })
+      );
+    }
+    return null;
   }
 
   function optionLetter(i) {
@@ -228,6 +506,8 @@ export async function render(view, ctx) {
         h("small", { text: "排查模式 / 只读" })
       ));
     }
+    const visual = questionVisual(space, q);
+    if (visual) questionBox.appendChild(visual);
     questionBox.appendChild(h("h2", { class: "space-question__stem", text: q.q }));
 
     const options = h("div", { class: "space-options" });
@@ -377,13 +657,22 @@ export async function render(view, ctx) {
     h("section", { class: "space-play panel" }, practice)
   ));
 
+  const modules = renderModules(space);
+  if (modules) shell.appendChild(modules);
+
   shell.appendChild(h("div", { class: "space-bottom-note" },
-    h("span", { text: "本空间为独立玩法；408 的服务器题库、错题和讨论区不受影响。" }),
-    h("a", { href: "#/hub" }, "换一个宇宙 ", icon("arrow-right"))
+    h("span", { text: "本空间为独立玩法；408 的服务器题库、错题和讨论区不受影响。© 2026 罗天祥 版权所有。" }),
+    h("a", { href: "#/hub" }, "换一个入口 ", icon("arrow-right"))
   ));
 
   view.innerHTML = "";
   view.appendChild(shell);
+  if (mode === "formula" || mode === "graph") {
+    view.appendChild(h("button", {
+      class: "math-calc-fab", type: "button", title: "打开科学计算器",
+      onClick: () => openTool("calculator"),
+    }, h("span", { text: "∑" }), h("small", { text: "计算器" })));
+  }
   paint();
 
   return {

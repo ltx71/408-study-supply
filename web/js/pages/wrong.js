@@ -5,7 +5,7 @@
 
 import {
   h, mount, icon, toast, modal, formatPercent, timeAgo, truncate,
-} from "../ui.js?v=20261213a";
+} from "../ui.js?v=20261214a";
 
 export async function render(view, ctx) {
   let status = "all";

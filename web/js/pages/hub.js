@@ -2,8 +2,8 @@
  * 补给宇宙 · 空间选择大厅
  * 先选区域，再进入一个独立世界；每个世界有自己的视觉、签到与练习方式。
  */
-import { h, icon, toast, playTone } from "../ui.js?v=20261213a";
-import { SPACES, CATEGORIES, spacesByCategory } from "../spaces.js";
+import { h, icon, toast, playTone } from "../ui.js?v=20261214a";
+import { SPACES, ALL_SPACES, CATEGORIES, spacesByCategory } from "../spaces.js";
 
 const LAST_SPACE = "dsh408.lastSpace";
 const CATEGORY_KEY = "dsh408.hubCategory";
@@ -24,7 +24,13 @@ export async function render(view) {
           h("span", { text: "把想学的，" }),
           h("em", { text: "做成一座宇宙。" })
         ),
-        h("p", { class: "hub-sub", text: "先选一片区域，再挑一个空间。408、考研、游戏与电脑急诊室，各有自己的签到、段位和练习节奏。" }),
+        h("p", { class: "hub-sub", text: "先选一片区域，再挑一个空间。这里有 408、三座英语岛、零点旅店、Java 工坊、离散迷宫、六座游戏实验室和电脑急诊室；每个入口都有自己的签到、段位和练习节奏。" }),
+        h("div", { class: "hub-tags" },
+          h("span", { text: "14 个入口" }),
+          h("span", { text: "17 座岛屿" }),
+          h("span", { text: "3 座英语岛" }),
+          h("span", { text: "科学计算器" })
+        ),
         h("div", { class: "hub-actions" },
           h("button", {
             class: "btn btn--primary btn--lg", type: "button", onClick: () => randomSpace(),
@@ -32,8 +38,8 @@ export async function render(view) {
           h("a", { class: "btn btn--ghost btn--lg", href: "#/signin" }, icon("arrow-right"), h("span", { text: "直接回到 408" }))
         ),
         h("div", { class: "hub-stats" },
-          h("span", null, h("b", { text: String(SPACES.length) }), " 个空间"),
-          h("span", null, h("b", { text: "04" }), " 个区域"),
+          h("span", null, h("b", { text: String(SPACES.length) }), " 个入口"),
+          h("span", null, h("b", { text: String(ALL_SPACES.length) }), " 座岛屿"),
           h("span", null, h("b", { text: "∞" }), " 种打开方式")
         )
       ),
@@ -44,6 +50,19 @@ export async function render(view) {
         h("span", { class: "hub-orbit__label hub-orbit__label--a", text: "STUDY" }),
         h("span", { class: "hub-orbit__label hub-orbit__label--b", text: "PLAY" }),
         h("span", { class: "hub-orbit__label hub-orbit__label--c", text: "EXPLORE" })
+      )
+    ),
+    h("section", { class: "hub-feature" },
+      h("div", { class: "hub-feature__quote" },
+        h("span", { class: "eyebrow", text: "TODAY'S ROUTE" }),
+        h("b", { text: "今日航线：先解一道极限，再去守一波草坪。" }),
+        h("small", { text: "每个空间都能单独签到；不必按顺序。" })
+      ),
+      h("div", { class: "hub-feature__jump" },
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=kaoyan-math" }, h("span", { text: "∑" }), h("b", { text: "零点旅店" })),
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=plants-vs-zombies" }, h("span", { text: "☀" }), h("b", { text: "草坪" })),
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=english" }, h("span", { text: "Aa" }), h("b", { text: "英语三岛" })),
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=java" }, h("span", { text: "☕" }), h("b", { text: "Java" }))
       )
     ),
     h("section", { class: "hub-browser" },
@@ -58,13 +77,27 @@ export async function render(view) {
       grid
     ),
     h("footer", { class: "hub-note" },
-      h("p", null, h("b", { text: "关于游戏空间：" }), "它们是粉丝向的原创机制练习，不使用官方图片、Logo 或原文；版本数值会变化，答案以题解和游戏内为准。"),
-      h("p", null, h("b", { text: "关于考研空间：" }), "数学/英语/政治是基础热身，不替代完整真题和当年大纲。")
+      h("p", null, h("b", { text: "版权归属：" }), "本产品（补给宇宙 / 答案群岛）的代码、文案、原创题目、游戏机制题、视觉设计、排版、工具和交互，全部版权归 罗天祥 所有。© 2026 罗天祥。"),
+      h("p", null, h("b", { text: "关于游戏空间：" }), "它们是粉丝向的原创机制练习，不使用官方图片、Logo 或原文；游戏名称仅用于说明题材，相关商标归其权利人所有。版本数值会变化，答案以题解和游戏内为准。"),
+      h("p", null, h("b", { text: "关于考研空间：" }), "零点旅店/英语群岛/政治/离散是基础热身，不替代完整真题和当年大纲。"),
+      h("p", { class: "hub-copyright", text: "© 2026 罗天祥 · 全部版权归罗天祥所有 · 未经许可不得转载、搬运或商用。" })
     )
   );
 
+  function syncTabLiquid() {
+    const active = tabs.querySelector(".space-tab.is-on");
+    const liquid = tabs.querySelector(".space-tab-liquid");
+    if (!active || !liquid) return;
+    tabs.style.setProperty("--tab-x", active.offsetLeft + "px");
+    tabs.style.setProperty("--tab-w", active.offsetWidth + "px");
+    liquid.style.opacity = active.offsetWidth > 0 ? "1" : "0";
+    tabs.classList.toggle("has-liquid", active.offsetWidth > 0);
+  }
+
   function paintTabs() {
     tabs.innerHTML = "";
+    const liquid = h("span", { class: "space-tab-liquid", "aria-hidden": "true" });
+    tabs.appendChild(liquid);
     CATEGORIES.forEach((item) => {
       const button = h("button", {
         class: "space-tab" + (item.id === category ? " is-on" : ""),
@@ -81,17 +114,18 @@ export async function render(view) {
       }, h("span", { text: item.name }), h("small", { text: item.en }));
       tabs.appendChild(button);
     });
+    requestAnimationFrame(syncTabLiquid);
   }
 
   function paintGrid() {
     const list = spacesByCategory(category);
-    count.textContent = list.length + " 个空间";
+    count.textContent = list.length + " 个入口";
     grid.innerHTML = "";
     list.forEach((space, index) => {
       const last = localStorage.getItem(LAST_SPACE) === space.id;
       const href = space.href || ("#/space?id=" + encodeURIComponent(space.id));
       const card = h("a", {
-        class: "space-card" + (space.id === "kaoyan408" ? " space-card--main" : "") + (last ? " is-last" : ""),
+        class: "space-card space-card--" + (space.cover || "station") + (space.id === "kaoyan408" ? " space-card--main" : "") + (last ? " is-last" : ""),
         href,
         style: {
           "--space": space.accent,
@@ -104,6 +138,11 @@ export async function render(view) {
         },
       },
         h("div", { class: "space-card__halo", "aria-hidden": "true" }),
+        h("div", { class: "space-card__art", "aria-hidden": "true" },
+          h("span", { class: "space-card__art-grid" }),
+          h("span", { class: "space-card__art-orbit" }),
+          h("span", { class: "space-card__art-glyph", text: space.cover === "lawn" ? "☀" : space.cover === "blocks" ? "▦" : space.cover === "graph" ? "⋈" : space.cover === "code" ? "</>" : space.cover === "archive" ? "史" : space.cover === "formula" ? "∫" : space.cover === "island" ? "≈" : space.glyph })
+        ),
         h("div", { class: "space-card__top" },
           h("span", { class: "space-card__glyph", text: space.glyph }),
           h("span", { class: "space-card__cat", text: space.badge }),
@@ -113,7 +152,7 @@ export async function render(view) {
           h("h3", { text: space.name }),
           h("p", { text: space.tagline }),
           h("div", { class: "space-card__stats" },
-            (space.stats || [space.mode, "本地练习"]).map((stat) => h("span", { text: stat }))
+            (space.children ? [space.children.length + " 座岛", "24 词", "本地练习"] : (space.stats || [space.mode, "本地练习"])).map((stat) => h("span", { text: stat }))
           )
         ),
         h("div", { class: "space-card__foot" },

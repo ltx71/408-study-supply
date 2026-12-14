@@ -1,13 +1,13 @@
-# 408 补给站 · Copyright & License / 版权与许可
+# 补给宇宙 SupplyVerse / 答案群岛 · Copyright & License / 版权与许可
 
 > **Copyright © 2026 罗天祥 (Luo Tianxiang, GitHub [@ltx71](https://github.com/ltx71)).**
 >
 > 本项目以 **MIT License** 公开开源。
 > 你可以在保留版权声明与许可证文本的前提下，自由使用、修改、分发、商用。
 
-- 作品名称：408 补给站（408 Study Supply）
+- 作品名称：补给宇宙 SupplyVerse（含 408 补给站、答案群岛多空间版）
 - 著作权人：罗天祥
-- 作品类型：Java Web 课程设计 / 考研 408 学习工具
+- 作品类型：Java Web 多空间学习 / 答题 / 互动作品
 - 首次完成：2026 年
 - 仓库地址：<https://github.com/ltx71/408-study-supply>
 - 开源许可证：[MIT License](LICENSE)
@@ -44,7 +44,7 @@ licensed to the public under the MIT License.**
 
 如果你在课程、作品集、文章或视频中使用本项目，欢迎注明：
 
-> “408 补给站” · 作者：罗天祥 · <https://github.com/ltx71/408-study-supply>
+> “补给宇宙 SupplyVerse / 408 补给站” · 作者：罗天祥 · <https://github.com/ltx71/408-study-supply>
 
 不强制要求，但保留来源会让这个作品走得更远。
 
@@ -53,6 +53,8 @@ licensed to the public under the MIT License.**
 - 题库中的题目为 2020-2025 年考研 408 真题考点改编与原创延伸变式，
   用于学习交流，不构成对任何真题原文的复制发行；
 - 考研 408 考试大纲、真题及官方材料的解释权归相关命题与考试机构所有；
+- 游戏空间为粉丝向原创机制题，不使用官方图片、Logo 或原文；游戏名称仅用于说明题材，相关商标归其权利人所有；
+- 视频卡只跳转 B 站搜索，不搬运、不嵌入第三方视频；
 - 项目内置的 `tools/ecj.jar` 为 Eclipse Compiler for Java（ECJ），
   遵循 Eclipse Public License 2.0；第三方组件说明见
   [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。

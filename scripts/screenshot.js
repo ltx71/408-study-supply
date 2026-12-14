@@ -235,6 +235,32 @@ async function main() {
   await sleep(900);
   await cdp.shot(path.join(OUT, "13-王者空间.png"), s);
 
+  /* 0.2 数学与计算器 */
+  console.log("0/11 数学演算舱");
+  await goto("/#/space?id=kaoyan-math");
+  await evaluate("window.scrollTo(0,0)");
+  await sleep(400);
+  await cdp.shot(path.join(OUT, "15-数学空间.png"), s);
+  await click(".math-calc-fab");
+  await sleep(500);
+  await cdp.shot(path.join(OUT, "16-科学计算器.png"), s);
+  await click(".tool-calc .tool-close");
+  await sleep(300);
+
+  /* 0.3 英语群岛 */
+  console.log("0/11 英语群岛");
+  await goto("/#/space?id=kaoyan-english");
+  await evaluate("window.scrollTo(0,0)");
+  await sleep(400);
+  await cdp.shot(path.join(OUT, "17-英语群岛.png"), s);
+
+  /* 0.4 Java 工坊 */
+  console.log("0/11 Java 工坊");
+  await goto("/#/space?id=java");
+  await evaluate("window.scrollTo(0,0)");
+  await sleep(400);
+  await cdp.shot(path.join(OUT, "18-Java工坊.png"), s);
+
   /* 1. 今日签到 */
   console.log("1/11 今日签到");
   await goto("/#/signin");
