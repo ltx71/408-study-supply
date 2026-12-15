@@ -33,7 +33,7 @@ nslookup 你的域名
 
 ```powershell
 New-Item -ItemType Directory -Force C:\caddy | Out-Null
-curl.exe -L --ssl-no-revoke -o C:\caddy\enable-https.ps1 https://cdn.jsdelivr.net/gh/ltx71/408-study-supply@main/deploy/enable-https.ps1
+curl.exe -L -o C:\caddy\enable-https.ps1 https://cdn.jsdelivr.net/gh/ltx71/408-study-supply@main/deploy/enable-https.ps1
 powershell -ExecutionPolicy Bypass -File C:\caddy\enable-https.ps1 -Domain 你的域名
 ```
 

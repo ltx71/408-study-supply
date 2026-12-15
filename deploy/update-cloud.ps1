@@ -29,8 +29,22 @@ Write-Host "下载 v$Version app.jar..." -ForegroundColor Cyan
 $downloaded = $false
 foreach ($Url in $Urls) {
     Write-Host "  尝试：$Url" -ForegroundColor DarkGray
-    & curl.exe -L --ssl-no-revoke --retry 4 --retry-delay 3 -o $New $Url
-    if ($LASTEXITCODE -eq 0 -and (Test-Path $New) -and (Get-Item $New).Length -gt 500000) {
+    if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
+    # 旧版 Windows curl 不支持 --ssl-no-revoke，这里只用最基础的 -L -o。
+    $ok = $false
+    try {
+        & curl.exe -L -o $New $Url
+        $ok = ($LASTEXITCODE -eq 0) -and (Test-Path $New) -and ((Get-Item $New).Length -gt 500000)
+    } catch { $ok = $false }
+    if (-not $ok) {
+        Write-Host '  curl 下载失败，改用 PowerShell 下载...' -ForegroundColor DarkGray
+        try {
+            if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
+            Invoke-WebRequest -Uri $Url -OutFile $New -UseBasicParsing -TimeoutSec 180
+            $ok = (Test-Path $New) -and ((Get-Item $New).Length -gt 500000)
+        } catch { $ok = $false }
+    }
+    if ($ok) {
         $sha = (Get-FileHash $New -Algorithm SHA256).Hash.ToLowerInvariant()
         Write-Host "  下载完成：$((Get-Item $New).Length) 字节，SHA256=$sha" -ForegroundColor DarkGray
         if ($sha -eq $ExpectedSha) {
@@ -39,7 +53,7 @@ foreach ($Url in $Urls) {
         }
         Write-Host '  文件哈希不是 v1.9.1，换下一个地址...' -ForegroundColor Yellow
     }
-    if (Test-Path $New) { Remove-Item $New -Force }
+    if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
 }
 if (-not $downloaded) {
     throw "下载失败或文件不是 v$Version；请把上面日志发给站长。可手动把 408-study-supply-1.9.1.jar 复制为 C:\dsh408\app\app.jar 后重启 DSH408。"
