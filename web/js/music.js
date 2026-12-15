@@ -1,5 +1,5 @@
 /**
- * 408 补给站 · 边刷边听
+ * 408 上岸岛 · 岛屿电台
  *
  * 版权边界：
  * - 内置的是 Web Audio 现场生成的氛围音乐，不含任何第三方录音；
@@ -12,9 +12,9 @@ import api from "./api.js";
 
 const STORE_KEY = "dsh408.music.v1";
 const AMBIENT = [
-  { id: "amb-night", title: "夜航 · 星群", artist: "408 Studio", mood: "低音量合成器，适合夜间复盘" },
-  { id: "amb-paper", title: "晨读 · 纸页", artist: "408 Studio", mood: "轻钢琴氛围，适合背诵" },
-  { id: "amb-lofi", title: "慢速 · Lo-fi", artist: "408 Studio", mood: "柔和节拍，适合连续刷题" },
+  { id: "amb-night", title: "夜航 · 星群", artist: "Answer Isles Studio", mood: "低音量合成器，适合夜间复盘" },
+  { id: "amb-paper", title: "晨读 · 纸页", artist: "Answer Isles Studio", mood: "轻钢琴氛围，适合背诵" },
+  { id: "amb-lofi", title: "慢速 · Lo-fi", artist: "Answer Isles Studio", mood: "柔和节拍，适合连续刷题" },
 ];
 
 // 只做“索引”：不包含音频。点击去 QQ 音乐搜索，不绕过平台版权。
@@ -196,14 +196,130 @@ export function mountMusicWidget() {
     audio: null,
   };
 
+  const POS_KEY = "dsh408.music.pos.v2";
+  let drag = null;
+  let justDragged = false;
   const fab = h("button", {
-    class: "music-fab", type: "button", "aria-label": "边刷边听",
-    title: "边刷边听",
-    onClick: () => toggleOpen(),
+    class: "music-fab", type: "button", "aria-label": "岛屿电台（可拖动）",
+    title: "点开音乐；按住可以拖动，松手会贴到左右两边",
+    onClick: (event) => {
+      if (justDragged) {
+        event.preventDefault();
+        event.stopPropagation();
+        justDragged = false;
+        return;
+      }
+      toggleOpen();
+    },
   }, icon("music"), h("span", { class: "music-fab__dot" }));
   const panel = h("section", { class: "music-panel", hidden: true });
   host.appendChild(fab);
   host.appendChild(panel);
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function readPos() {
+    try { return JSON.parse(localStorage.getItem(POS_KEY) || "null"); } catch (e) { return null; }
+  }
+
+  function savePos(side, y) {
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify({
+        side, yRatio: clamp(y / Math.max(1, window.innerHeight), 0, 1),
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function applySide(side) {
+    fab.dataset.side = side;
+    panel.classList.toggle("is-left", side === "left");
+    panel.classList.toggle("is-right", side !== "left");
+  }
+
+  function placeFab(side, y, persist) {
+    const rect = fab.getBoundingClientRect();
+    const width = rect.width || 46;
+    const height = rect.height || 46;
+    const x = side === "left" ? 12 : Math.max(12, window.innerWidth - width - 12);
+    const top = clamp(y, 70, Math.max(78, window.innerHeight - height - 96));
+    fab.style.left = x + "px";
+    fab.style.top = top + "px";
+    fab.style.right = "auto";
+    fab.style.bottom = "auto";
+    applySide(side);
+    if (persist) savePos(side, top);
+    return { x, top, width, height };
+  }
+
+  function restoreFabPos() {
+    const saved = readPos();
+    if (!saved || !saved.side) {
+      applySide("right");
+      return;
+    }
+    const y = clamp((saved.yRatio || 0.72) * window.innerHeight, 70, window.innerHeight - 140);
+    placeFab(saved.side, y, false);
+  }
+
+  fab.addEventListener("pointerdown", (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    const rect = fab.getBoundingClientRect();
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+      moved: false,
+      width: rect.width,
+      height: rect.height,
+    };
+    justDragged = false;
+    try { fab.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+    fab.classList.add("is-dragging");
+    if (state.open) toggleOpen();
+  });
+
+  fab.addEventListener("pointermove", (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    event.preventDefault();
+    const x = clamp(event.clientX - drag.offsetX, 8, window.innerWidth - drag.width - 8);
+    const y = clamp(event.clientY - drag.offsetY, 70, window.innerHeight - drag.height - 92);
+    fab.style.left = x + "px";
+    fab.style.top = y + "px";
+    fab.style.right = "auto";
+    fab.style.bottom = "auto";
+  });
+
+  function finishDrag(event) {
+    if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+    const moved = drag.moved;
+    drag = null;
+    fab.classList.remove("is-dragging");
+    if (!moved) return;
+    justDragged = true;
+    const rect = fab.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const side = center < window.innerWidth / 2 ? "left" : "right";
+    const y = rect.top;
+    // 松手后吸附到最近的左右边缘；竖直位置自由，但不出屏。
+    placeFab(side, y, true);
+    // 拖动结束后浏览器可能补发 click；稍后清掉标记，避免下一次点击被吞。
+    window.setTimeout(() => { justDragged = false; }, 350);
+  }
+
+  fab.addEventListener("pointerup", finishDrag);
+  fab.addEventListener("pointercancel", finishDrag);
+  window.addEventListener("resize", () => {
+    const side = fab.dataset.side || "right";
+    const rect = fab.getBoundingClientRect();
+    if (fab.style.left) placeFab(side, rect.top, false);
+  });
+  restoreFabPos();
 
   function currentList() {
     if (state.mode === "library") return state.library;
@@ -358,8 +474,8 @@ export function mountMusicWidget() {
     panel.innerHTML = "";
     panel.appendChild(h("div", { class: "music-head" },
       h("div", null,
-        h("div", { class: "eyebrow", text: "STUDY RADIO · 408" }),
-        h("h3", { text: "边刷边听" })
+        h("div", { class: "eyebrow", text: "ISLAND RADIO · 答案群岛" }),
+        h("h3", { text: "岛屿电台" })
       ),
       h("button", { class: "music-close", type: "button", "aria-label": "收起", onClick: toggleOpen }, icon("close"))
     ));

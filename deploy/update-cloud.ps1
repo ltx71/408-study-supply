@@ -5,17 +5,17 @@
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$Version = '1.9.1'
-$ExpectedSha = 'e585134283800969c98a4210b3885ee02d6b2635e4ca50afb9914342f67c2778'
+$Version = '2.0.0'
+$ExpectedSha = '75757f544af76b9fe60325436d1e7e047660dda16f648f43ee2ba3d686adf4c3'
 $App = 'C:\dsh408\app'
 $Jar = Join-Path $App 'app.jar'
 $New = Join-Path $App 'app.jar.new'
 $Bak = Join-Path $App 'app.jar.bak'
 $Urls = @(
-    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/releases/download/v1.9.1/408-study-supply-1.9.1.jar',
-    'https://ghfast.top/https://github.com/ltx71/408-study-supply/releases/download/v1.9.1/408-study-supply-1.9.1.jar',
-    'https://github.com/ltx71/408-study-supply/releases/download/v1.9.1/408-study-supply-1.9.1.jar',
-    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v1.9.1/release/app.jar'
+    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/releases/download/v2.0.0/408-study-supply-2.0.0.jar',
+    'https://ghfast.top/https://github.com/ltx71/408-study-supply/releases/download/v2.0.0/408-study-supply-2.0.0.jar',
+    'https://github.com/ltx71/408-study-supply/releases/download/v2.0.0/408-study-supply-2.0.0.jar',
+    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v2.0.0/release/app.jar'
 )
 
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -51,12 +51,12 @@ foreach ($Url in $Urls) {
             $downloaded = $true
             break
         }
-        Write-Host '  文件哈希不是 v1.9.1，换下一个地址...' -ForegroundColor Yellow
+        Write-Host '  文件哈希不是 v2.0.0，换下一个地址...' -ForegroundColor Yellow
     }
     if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
 }
 if (-not $downloaded) {
-    throw "下载失败或文件不是 v$Version；请把上面日志发给站长。可手动把 408-study-supply-1.9.1.jar 复制为 C:\dsh408\app\app.jar 后重启 DSH408。"
+    throw "下载失败或文件不是 v$Version；请把上面日志发给站长。可手动把 408-study-supply-2.0.0.jar 复制为 C:\dsh408\app\app.jar 后重启 DSH408。"
 }
 
 Write-Host '备份旧版本并替换...' -ForegroundColor Cyan

@@ -1,5 +1,5 @@
 /**
- * 补给宇宙 · 空间选择大厅
+ * 答案群岛 · 空间选择大厅
  * 先选区域，再进入一个独立世界；每个世界有自己的视觉、签到与练习方式。
  */
 import { h, icon, toast, playTone } from "../ui.js?v=20261214a";
@@ -23,39 +23,39 @@ export async function render(view) {
     h("section", { class: "hub-hero" },
       h("div", { class: "hub-hero__copy" },
         h("div", { class: "hub-kicker" },
-          h("span", { class: "eyebrow", text: "SUPPLYVERSE / 补给宇宙 · 2026" }),
-          h("span", { class: "hub-seal", text: "补给" })
+          h("span", { class: "eyebrow", text: "ANSWER ISLES / 答案群岛 · 2026" }),
+          h("span", { class: "hub-coord", text: "N 24° · E 118° · 夜航中" })
         ),
         h("h1", { class: "hub-title" },
-          h("span", { text: "把想学的，" }),
-          h("em", { text: "做成一座宇宙。" })
+          h("span", { text: "把想弄懂的，" }),
+          h("em", { text: "放上一座岛。" })
         ),
-        h("p", { class: "hub-sub", text: greeting + "。把今天最想弄懂的那一题，先带回家。这里有 408、三座英语岛、零点旅店、Java 工坊、离散迷宫、六座游戏实验室和电脑急诊室；每个入口都有自己的签到、段位和练习节奏。" }),
+        h("p", { class: "hub-sub", text: greeting + "。挑一座岛，把今天最想弄懂的那一题带上岸。这里有 408 上岸岛、零点旅店、三座词岛、六座游戏岛和电脑急诊室；每座岛都有自己的签到、段位和练习节奏。" }),
         h("div", { class: "hub-tags" },
-          h("span", { text: "14 个入口" }),
+          h("span", { text: "14 座岛" }),
           h("span", { text: "17 座岛屿" }),
-          h("span", { text: "3 座英语岛" }),
+          h("span", { text: "3 座词岛" }),
           h("span", { text: "科学计算器" })
         ),
         h("div", { class: "hub-actions" },
           h("button", {
             class: "btn btn--primary btn--lg", type: "button", onClick: () => randomSpace(),
-          }, icon("spark"), h("span", { text: "随机进入一个宇宙" })),
-          h("a", { class: "btn btn--ghost btn--lg", href: "#/signin" }, icon("arrow-right"), h("span", { text: "直接回到 408" }))
+          }, icon("spark"), h("span", { text: "随机登岛" })),
+          h("a", { class: "btn btn--ghost btn--lg", href: "#/signin" }, icon("arrow-right"), h("span", { text: "去 408 上岸岛" }))
         ),
         h("div", { class: "hub-stats" },
-          h("span", null, h("b", { text: String(SPACES.length) }), " 个入口"),
+          h("span", null, h("b", { text: String(SPACES.length) }), " 座岛"),
           h("span", null, h("b", { text: String(ALL_SPACES.length) }), " 座岛屿"),
-          h("span", null, h("b", { text: "∞" }), " 种打开方式")
+          h("span", null, h("b", { text: "∞" }), " 种航线")
         )
       ),
       h("div", { class: "hub-orbit" },
         h("div", { class: "hub-orbit__ring hub-orbit__ring--a" }),
         h("div", { class: "hub-orbit__ring hub-orbit__ring--b" }),
         h("div", { class: "hub-orbit__core" }, h("span", { text: "∞" })),
-        h("span", { class: "hub-orbit__label hub-orbit__label--a", text: "STUDY" }),
-        h("span", { class: "hub-orbit__label hub-orbit__label--b", text: "PLAY" }),
-        h("span", { class: "hub-orbit__label hub-orbit__label--c", text: "EXPLORE" }),
+        h("span", { class: "hub-orbit__label hub-orbit__label--a", text: "GRAD SEA" }),
+        h("span", { class: "hub-orbit__label hub-orbit__label--b", text: "PLAY SEA" }),
+        h("span", { class: "hub-orbit__label hub-orbit__label--c", text: "GEN SEA" }),
         ...SPACES.map((item, i) => h("a", {
           class: "hub-orbit__node",
           href: item.href || ("#/space?id=" + encodeURIComponent(item.id)),
@@ -69,21 +69,21 @@ export async function render(view) {
     h("section", { class: "hub-feature" },
       h("div", { class: "hub-feature__quote" },
         h("span", { class: "eyebrow", text: "TODAY'S ROUTE" }),
-        h("b", { text: "今日航线：先解一道极限，再去守一波草坪。" }),
-        h("small", { text: "每个空间都能单独签到；不必按顺序。" })
+        h("b", { text: "今晚航线：先解一道极限，再去守一波草坪。" }),
+        h("small", { text: "每座岛都能单独签到；不必按顺序。" })
       ),
       h("div", { class: "hub-feature__jump" },
         h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=kaoyan-math" }, h("span", { text: "∑" }), h("b", { text: "零点旅店" })),
-        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=plants-vs-zombies" }, h("span", { text: "☀" }), h("b", { text: "草坪" })),
-        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=kaoyan-english" }, h("span", { text: "Aa" }), h("b", { text: "英语三岛" })),
-        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=java" }, h("span", { text: "☕" }), h("b", { text: "Java" }))
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=plants-vs-zombies" }, h("span", { text: "☀" }), h("b", { text: "草坪夜班" })),
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=kaoyan-english" }, h("span", { text: "Aa" }), h("b", { text: "词岛奇遇" })),
+        h("button", { class: "feature-chip", type: "button", onClick: () => location.hash = "#/space?id=java" }, h("span", { text: "☕" }), h("b", { text: "字节咖啡屋" }))
       )
     ),
     h("section", { class: "hub-browser" },
       h("div", { class: "hub-browser__head" },
         h("div", null,
           h("div", { class: "eyebrow", text: "CHOOSE YOUR WORLD" }),
-          h("h2", { class: "section-title", text: "今天的补给，从哪个宇宙开始？" })
+          h("h2", { class: "section-title", text: "今晚，先去哪座岛？" })
         ),
         count
       ),
@@ -91,9 +91,9 @@ export async function render(view) {
       grid
     ),
     h("footer", { class: "hub-note" },
-      h("p", null, h("b", { text: "版权归属：" }), "本产品（补给宇宙 / 答案群岛）的代码、文案、原创题目、游戏机制题、视觉设计、排版、工具和交互，全部版权归 罗天祥 所有。© 2026 罗天祥。"),
+      h("p", null, h("b", { text: "版权归属：" }), "本产品（答案群岛 / 408 上岸岛）的代码、文案、原创题目、游戏机制题、视觉设计、排版、工具和交互，全部版权归 罗天祥 所有。© 2026 罗天祥。"),
       h("p", null, h("b", { text: "关于游戏空间：" }), "它们是粉丝向的原创机制练习，不使用官方图片、Logo 或原文；游戏名称仅用于说明题材，相关商标归其权利人所有。版本数值会变化，答案以题解和游戏内为准。"),
-      h("p", null, h("b", { text: "关于考研空间：" }), "零点旅店/英语群岛/政治/离散是基础热身，不替代完整真题和当年大纲。"),
+      h("p", null, h("b", { text: "关于考研空间：" }), "零点旅店 / 词岛奇遇 / 年代广播站 / 关系迷宫是基础热身，不替代完整真题和当年大纲。"),
       h("p", { class: "hub-copyright", text: "© 2026 罗天祥 · 全部版权归罗天祥所有 · 未经许可不得转载、搬运或商用。" })
     )
   );
@@ -133,7 +133,7 @@ export async function render(view) {
 
   function paintGrid() {
     const list = spacesByCategory(category);
-    count.textContent = list.length + " 个入口";
+    count.textContent = list.length + " 座岛";
     grid.innerHTML = "";
     list.forEach((space, index) => {
       const last = localStorage.getItem(LAST_SPACE) === space.id;
@@ -193,8 +193,23 @@ export async function render(view) {
   view.innerHTML = "";
   view.appendChild(root);
 
+  const onHubCat = (event) => {
+    const next = String(event.detail || "all");
+    if (!CATEGORIES.some((item) => item.id === next)) return;
+    category = next;
+    localStorage.setItem(CATEGORY_KEY, category);
+    paintTabs();
+    paintGrid();
+    const browser = document.querySelector(".hub-browser");
+    if (browser) browser.scrollIntoView({ behavior: "smooth", block: "start" });
+    playTone("click");
+  };
+  document.addEventListener("dsh408:hubcat", onHubCat);
+
   return {
-    title: "补给宇宙 · 选择你的空间",
-    destroy() {},
+    title: "答案群岛 · 选择你的岛屿",
+    destroy() {
+      document.removeEventListener("dsh408:hubcat", onHubCat);
+    },
   };
 }

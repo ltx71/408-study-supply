@@ -1,5 +1,5 @@
 /**
- * 408 补给站 · 学力报告 / 408 学力档案
+ * 408 上岸岛 · 学力报告 / 408 学力档案
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
@@ -107,7 +107,7 @@ export async function render(view, ctx) {
             h("button", {
               class: "btn btn--ghost", type: "button",
               onClick: async () => {
-                const ok = await copyText(profile.shareText || "我在 408 补给站学习。");
+                const ok = await copyText(profile.shareText || "我在 408 上岸岛学习。");
                 toast(ok ? "报告摘要已复制。" : "复制失败，请手动选择文本。", ok ? "success" : "error");
               },
             }, icon("share"), h("span", { text: "复制报告摘要" })),
@@ -520,7 +520,7 @@ export async function render(view, ctx) {
       g.fillRect(64, 1340, 952, 2);
       g.font = '500 17px "Microsoft YaHei", sans-serif';
       g.fillStyle = muted;
-      g.fillText("408 补给站 · 把枯燥的 408 做成每天想打开的网页", 64, 1380);
+      g.fillText("408 上岸岛 · 把枯燥的 408 做成每天想打开的网页", 64, 1380);
       g.fillStyle = coral;
       g.font = '900 18px "Microsoft YaHei", sans-serif';
       g.fillText("© 2026 罗天祥 版权所有", 790, 1380);

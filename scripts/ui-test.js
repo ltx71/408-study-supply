@@ -1,5 +1,5 @@
 /**
- * 408 补给站 · 界面交互自动化测试（E2E）
+ * 答案群岛 · 界面交互自动化测试（E2E）
  *
  * 用无头 Edge 真实打开页面、点击、输入，覆盖签到、图鉴、考点、答题、
  * 错题档案、学力报告、关于版权、移动端布局等流程。
@@ -274,7 +274,7 @@ async function main() {
     "setter.call(el," + JSON.stringify(value) + ");el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
 
   console.log("==============================================================");
-  console.log("   408 补给站 · 界面交互自动化测试（E2E）");
+  console.log("   答案群岛 · 界面交互自动化测试（E2E）");
   console.log("   目标：" + BASE);
   console.log("==============================================================\n");
 
@@ -290,10 +290,10 @@ async function main() {
   await fill("#loginCode", ACCESS_CODE);
   await evaluate("document.querySelector('.login-form .btn[type=submit]').click()");
   await sleep(2600);
-  check("昵称 + 访问码可以进入补给宇宙", await waitFor("!!document.querySelector('.hub-page')"));
+  check("昵称 + 访问码可以进入答案群岛", await waitFor("!!document.querySelector('.hub-page')"));
   check("顶栏显示当前昵称", (await text("#userName")) === TEST_NICKNAME);
-  check("答案群岛显示 14 个入口", (await count(".space-card")) === 14);
-  check("补给宇宙有 4 个分类", (await count(".space-tab")) === 4);
+  check("答案群岛显示 14 座岛", (await count(".space-card")) === 14);
+  check("答案群岛有 4 个分类", (await count(".space-tab")) === 4);
   AUTH_COOKIE = await loginAs(TEST_NICKNAME);
 
   /* ---------- 一、签到页 ---------- */
@@ -432,12 +432,12 @@ async function main() {
 
   await click("#aboutBtn");
   await sleep(700);
-  check("关于作品弹层出现", (await text(".modal-card")).includes("408 补给站"));
+  check("关于作品弹层出现", (await text(".modal-card")).includes("408 上岸岛"));
   check("关于作品声明版权归罗天祥", (await text(".modal-card")).includes("罗天祥"));
   await click(".modal-close");
 
   /* ---------- 六、补给宇宙 ---------- */
-  console.log("\n【六】补给宇宙与多空间");
+  console.log("\n【六】答案群岛与多空间");
   await goto("/#/hub");
   check("补给宇宙大厅正常渲染", await waitFor("!!document.querySelector('.hub-page')"));
   check("大厅包含 14 个入口卡", (await count(".space-card")) === 14);
@@ -481,7 +481,7 @@ async function main() {
   await goto("/#/hub");
   const mobileHubOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
-  check("移动端答案群岛有 14 个入口", (await count(".space-card")) === 14);
+  check("移动端答案群岛有 14 座岛", (await count(".space-card")) === 14);
   check("移动端补给宇宙显示液态 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) !== "none");
   check("移动端大厅 Dock 有大厅入口", (await text(".mobile-tabbar")).includes("大厅"));
   await goto("/#/space?id=wzry");

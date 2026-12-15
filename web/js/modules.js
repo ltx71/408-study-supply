@@ -1,4 +1,4 @@
-/* 本文件（补给宇宙 / 答案群岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
+/* 本文件（答案群岛 / 答案群岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
 /**
  * 每个空间的“自己的东西”：视频训练、连招卡、反制表、工具、检查清单。
  * 视频不搬运、不嵌入第三方录像，只提供 B 站搜索入口；缩略图由 CSS 绘制。
@@ -38,7 +38,7 @@ export const SPACE_MODULES = {
       ],
     },
     {
-      type: "tips", title: "词岛航线卡",
+      type: "tips", title: "三岛航线卡",
       items: [
         { title: "熟词僻义", text: "address 不只是“地址”，在阅读里常表示“处理/探讨”。" },
         { title: "同义替换", text: "正确选项往往是原文的同义改写，而不是原词复现。" },
@@ -82,7 +82,7 @@ export const SPACE_MODULES = {
   ],
   "kaoyan-politics": [
     {
-      type: "timeline", title: "时间档案馆",
+      type: "timeline", title: "年代广播站",
       items: [
         { year: "1921", text: "中国共产党成立" },
         { year: "1949", text: "中华人民共和国成立" },
@@ -247,7 +247,7 @@ export const SPACE_MODULES = {
       ],
     },
     {
-      type: "video", title: "提瓦特考察",
+      type: "video", title: "提瓦特漫游",
       items: [
         { title: "元素反应：先懂顺序再谈倍率", meta: "B站搜索 · 10 min", query: "原神 元素反应 顺序 倍率 教学", art: "元" },
         { title: "深渊队伍循环怎么排", meta: "B站搜索 · 12 min", query: "原神 深渊 队伍 循环 教学", art: "深" },
@@ -271,7 +271,7 @@ export const SPACE_MODULES = {
       ],
     },
     {
-      type: "video", title: "声骸观测",
+      type: "video", title: "声骸收集",
       items: [
         { title: "声骸 COST 与套装怎么搭", meta: "B站搜索 · 10 min", query: "鸣潮 声骸 COST 套装 搭配 教学", art: "声" },
         { title: "协奏循环：切人时机", meta: "B站搜索 · 9 min", query: "鸣潮 协奏 循环 切人 教学", art: "鸣" },
@@ -298,7 +298,7 @@ export const SPACE_MODULES = {
       ],
     },
     {
-      type: "video", title: "撤离简报",
+      type: "video", title: "撤离倒计时",
       items: [
         { title: "零号大坝：撤离路线怎么选", meta: "B站搜索 · 12 min", query: "三角洲行动 零号大坝 撤离 路线 教学", art: "坝" },
         { title: "护甲与弹药：穿透怎么算", meta: "B站搜索 · 10 min", query: "三角洲行动 护甲 弹药 穿透 教学", art: "甲" },

@@ -21,8 +21,8 @@ import java.util.concurrent.Executors;
  */
 public final class App {
 
-    public static final String APP_NAME = "补给宇宙 SupplyVerse";
-    public static final String VERSION = "1.9.1";
+    public static final String APP_NAME = "答案群岛 Answer Isles";
+    public static final String VERSION = "2.0.0";
     public static final String COPYRIGHT = "本产品全部版权归 罗天祥 所有";
 
     public static void main(String[] args) {
@@ -136,8 +136,8 @@ public final class App {
         String urlHost = "0.0.0.0".equals(host) ? "127.0.0.1" : host;
         System.out.println();
         System.out.println("==============================================================");
-        System.out.println("   █▀▀ █▀█ █▀▀   补给宇宙 SupplyVerse  v" + VERSION);
-        System.out.println("   █▄█ █▀▄ █▄█   把枯燥的 408，做成每天想打开的补给站");
+        System.out.println("   █▀▀ █▀█ █▀▀   答案群岛 Answer Isles  v" + VERSION);
+        System.out.println("   █▄█ █▀▄ █▄█   每一道题，都是一座岛的入口");
         System.out.println("==============================================================");
         System.out.println("  题库：" + bank.totalTopics() + " 个高频考点 / " + bank.totalQuestions() + " 道题");
         System.out.println("  签到：" + scenes.total() + " 种节气 × 时辰画面");

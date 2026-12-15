@@ -1,6 +1,6 @@
-/* 本文件（补给宇宙 / 答案群岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
+/* 本文件（答案群岛 / 408 上岸岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
 /**
- * 补给宇宙 · 通用空间运行时
+ * 答案群岛 · 通用空间运行时
  * 每个空间有自己的视觉皮肤、签到卡、段位和练习方式；进度只存本地。
  */
 import { h, icon, toast, playTone } from "../ui.js?v=20261214a";
@@ -133,12 +133,12 @@ function renderArchipelago(view, space) {
   });
   shell.appendChild(h("section", { class: "archipelago-section" },
     h("div", { class: "eyebrow", text: "CHOOSE AN ISLAND" }),
-    h("h2", { class: "section-title", text: "三座岛，三种难度，一条航线。" }),
+    h("h2", { class: "section-title", text: "三座词岛，三种难度，一条夜航。" }),
     h("p", { class: "section-sub", text: "每座岛有自己的签到章、词库和段位；进度独立保存。" }),
     grid
   ));
   shell.appendChild(h("div", { class: "space-bottom-note" },
-    h("span", { text: "英语群岛是空间嵌套：父空间选航线，子空间各自练习。© 2026 罗天祥 版权所有。" }),
+    h("span", { text: "词岛奇遇是空间嵌套：父空间选航线，子空间各自练习。© 2026 罗天祥 版权所有。" }),
     h("a", { href: "#/hub" }, "换一个入口 ", icon("arrow-right"))
   ));
   view.innerHTML = "";
@@ -256,7 +256,7 @@ export async function render(view, ctx) {
     view.innerHTML = "";
     view.appendChild(h("div", { class: "card", style: { "max-width": "620px", margin: "60px auto", "text-align": "center" } },
       h("h2", { text: "这个宇宙还没有被点亮" }),
-      h("p", { class: "section-sub", text: "回到补给宇宙，重新选择一个空间。" }),
+      h("p", { class: "section-sub", text: "回到答案群岛，重新选择一个空间。" }),
       h("a", { class: "btn btn--primary", href: "#/hub", style: { "margin-top": "18px" } }, "回到大厅")
     ));
     return { title: "未找到空间" };
@@ -615,7 +615,7 @@ export async function render(view, ctx) {
 
   // 空间头部
   shell.appendChild(h("div", { class: "space-crumb" },
-    h("a", { href: "#/hub" }, icon("arrow-left"), h("span", { text: "补给宇宙" })),
+    h("a", { href: "#/hub" }, icon("arrow-left"), h("span", { text: "答案群岛" })),
     h("span", { class: "space-crumb__slash", text: "/" }),
     h("span", { text: categoryName(space.category) }),
     h("span", { class: "space-crumb__slash", text: "/" }),

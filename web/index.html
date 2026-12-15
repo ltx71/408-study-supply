@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 补给宇宙 SupplyVerse · 代码、文案、题目与视觉设计版权归 罗天祥 所有。 -->
+<!-- 答案群岛 Answer Isles · 代码、文案、题目与视觉设计版权归 罗天祥 所有。 -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -11,15 +11,15 @@
   <meta name="dsh-authed" content="0">
   <meta name="author" content="罗天祥">
   <meta name="copyright" content="本产品全部版权归 罗天祥 所有">
-  <meta name="description" content="补给宇宙 SupplyVerse：408、考研、游戏与电脑通识的多空间学习宇宙。">
-  <title>补给宇宙 SupplyVerse · 把想学的，做成一座宇宙</title>
+  <meta name="description" content="答案群岛 Answer Isles：408 上岸岛、词岛奇遇、零点旅店、六座游戏岛与更多奇遇。">
+  <title>答案群岛 Answer Isles · 每一道题，都是一座岛的入口</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- 放在样式之前：浏览器先并行拉 JS 模块，不被内联 CSS 的解析拖住。 -->
   <link rel="modulepreload" href="/js/api.js">
-  <link rel="modulepreload" href="/js/ui.js?v=20261214a">
-  <link rel="modulepreload" href="/js/scene.js?v=20261214a">
-  <link rel="modulepreload" href="/js/pages/signin.js?v=20261214a">
-  <link rel="stylesheet" href="/css/all.css?v=20261214a">
+  <link rel="modulepreload" href="/js/ui.js?v=20261216a">
+  <link rel="modulepreload" href="/js/scene.js?v=20261216a">
+  <link rel="modulepreload" href="/js/pages/signin.js?v=20261216a">
+  <link rel="stylesheet" href="/css/all.css?v=20261216a">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -29,14 +29,14 @@
   </div>
 
   <header class="topbar">
-    <a class="brand" href="#/hub" aria-label="补给宇宙首页">
+    <a class="brand" href="#/hub" aria-label="答案群岛首页">
       <span class="brand-mark" aria-hidden="true">
         <span class="brand-orbit"></span>
         <b>∞</b>
       </span>
       <span class="brand-text">
-        <strong>补给宇宙</strong>
-        <small>SUPPLYVERSE</small>
+        <strong>答案群岛</strong>
+        <small>ANSWER ISLES</small>
       </span>
     </a>
 
@@ -84,8 +84,8 @@
         <div class="login-brand">
           <span class="avatar">∞</span>
           <div>
-            <h1 class="login-title">进入补给宇宙</h1>
-            <p class="login-sub">用昵称 + 访问码进入。进去后先选区域，再选空间：408、考研、游戏或电脑急诊室。</p>
+            <h1 class="login-title">今晚，去哪座岛？</h1>
+            <p class="login-sub">用昵称 + 访问码登岛。同一张船票，会回到同一份档案。</p>
           </div>
         </div>
         <form class="login-form" method="post" action="/api/auth/enter-form">
@@ -98,11 +98,11 @@
             <label for="loginCode">访问码</label>
             <input class="input" id="loginCode" name="code" type="text" maxlength="32" autocomplete="off" placeholder="服务窗口里显示的访问码">
           </div>
-          <button class="btn btn--primary btn--lg btn--block" type="submit"><span>进入补给宇宙</span></button>
+          <button class="btn btn--primary btn--lg btn--block" type="submit"><span>登岛</span></button>
         </form>
-        <p class="login-hint">访问码由站长提供：向站长获取；本地启动窗口或 data/access-code.txt 也能查到。</p>
-        <p class="login-foot">档案保存在你进入的这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有</p>
-        <p class="login-build">BUILD 1.9.1 · 2026-12-14 · SupplyVerse</p>
+        <p class="login-hint">访问码是船票：向站长要一张；本地启动窗口或 data/access-code.txt 也能查到。</p>
+        <p class="login-foot">答案群岛 · 档案存在这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有</p>
+        <p class="login-build">BUILD 2.0.0 · 2026-12-15 · Answer Isles</p>
       </div>
     </div>
     <div class="boot-screen">
@@ -114,7 +114,7 @@
   <footer class="site-footer">
     <div class="footer-left">
       <span class="footer-dot"></span>
-      <span>补给宇宙 · 把想学的知识做成一座可以探索的宇宙</span>
+      <span>答案群岛 · 每一道题，都是一座岛的入口</span>
     </div>
     <div class="footer-right">
       <button class="link-btn" id="aboutBtn" type="button">关于作品</button>
@@ -189,6 +189,6 @@
     </defs>
   </svg>
 
-  <script type="module" src="/js/app.js?v=20261214a"></script>
+  <script type="module" src="/js/app.js?v=20261216a"></script>
 </body>
 </html>

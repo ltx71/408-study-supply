@@ -1,5 +1,5 @@
 /**
- * 408 补给站 · 讨论区审核台（隐藏路由 #/admin）
+ * 408 上岸岛 · 讨论区审核台（隐藏路由 #/admin）
  * 需要 DSH408_ADMIN_TOKEN，页面只负责展示与操作，不把令牌写入存储。
  */
 import { h, mount, icon, toast } from "../ui.js?v=20261214a";

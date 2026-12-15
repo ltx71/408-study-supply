@@ -1,4 +1,4 @@
-/* 本文件（补给宇宙 / 答案群岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
+/* 本文件（答案群岛 / 答案群岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
 /**
  * 空间专属工具：科学计算器 / 终端 / 草坪沙盘 / 关系图。
  * 全部本地运行，不访问第三方。
@@ -228,7 +228,7 @@ export function openLawn() {
     )
   );
   paint();
-  return overlay("草坪防线沙盘", "tool-lawn", body);
+  return overlay("草坪夜班沙盘", "tool-lawn", body);
 }
 
 export function openGraph() {

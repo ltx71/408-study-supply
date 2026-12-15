@@ -27,10 +27,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-music-index.
 
 ## 上传到云站（手机也能听）
 
-云站更新到 1.9.1 后，在**本机**运行：
+云站更新到 2.0.0 后，在**本机**运行：
 
 ```powershell
-cd G:\新答题系统\新多功能答题v1.5.1
+cd G:\新答题系统\新答题v1.6
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upload-music-to-cloud.ps1
 ```
 

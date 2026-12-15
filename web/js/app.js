@@ -1,13 +1,13 @@
 /**
- * 408 补给站 · 应用壳与路由
+ * 408 上岸岛 · 应用壳与路由
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
  */
 
 import api from "./api.js";
-import { mountMusicWidget } from "./music.js?v=20261214a";
+import { mountMusicWidget } from "./music.js?v=20261216a";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText, clearConfetti,
-} from "./ui.js?v=20261214a";
+} from "./ui.js?v=20261216a";
 
 // 每个页面按需加载：首屏只需要签到页，答题/段位/错题本的代码等点进去再下载。
 // 公网隧道下少几个请求，进入速度会明显不同。
@@ -18,14 +18,14 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=20261214a";
+const V = "?v=20261216a";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
   quiz: { title: "答题", load: () => import("./pages/quiz.js" + V) },
   wrong: { title: "错题档案", load: () => import("./pages/wrong.js" + V) },
   profile: { title: "学力报告", load: () => import("./pages/profile.js" + V) },
-  hub: { title: "补给宇宙", load: () => import("./pages/hub.js" + V) },
+  hub: { title: "答案群岛", load: () => import("./pages/hub.js" + V) },
   space: { title: "空间", load: () => import("./pages/space.js" + V) },
   admin: { title: "审核台", load: () => import("./pages/admin.js" + V) },
 };
@@ -84,7 +84,7 @@ function updateUserChip() {
   const chip = document.getElementById("userChip");
   if (avatar) avatar.textContent = name.slice(0, 1);
   if (nameEl) nameEl.textContent = name;
-  if (meta) meta.textContent = "补给宇宙旅人";
+  if (meta) meta.textContent = "答案群岛旅人";
   if (chip) chip.title = name + " 的学习档案";
 }
 
@@ -106,7 +106,7 @@ function loginCard() {
   });
   const errorLine = h("p", { class: "login-error", id: "loginError", hidden: true });
   const submit = h("button", { class: "btn btn--primary btn--lg btn--block", type: "submit" },
-    icon("lock"), h("span", { text: "进入补给宇宙" }));
+    icon("lock"), h("span", { text: "登岛" }));
 
   const form = h("form", {
     class: "login-form",
@@ -131,7 +131,7 @@ function loginCard() {
       } catch (error) {
         showLoginError(error.message || "进入失败，请重试。");
         submit.disabled = false;
-        submit.querySelector("span").textContent = "进入补给宇宙";
+        submit.querySelector("span").textContent = "登岛";
       }
     },
   },
@@ -145,15 +145,15 @@ function loginCard() {
     h("div", { class: "login-brand" },
       h("span", { class: "avatar", text: "∞" }),
       h("div", null,
-        h("h1", { class: "login-title", text: "进入补给宇宙" }),
-        h("p", { class: "login-sub", text: "用昵称 + 访问码进入。同一个昵称配同一个访问码，会回到同一份补给档案。" })
+        h("h1", { class: "login-title", text: "今晚，去哪座岛？" }),
+        h("p", { class: "login-sub", text: "用昵称 + 访问码登岛。同一张船票，会回到同一份档案。" })
       )
     ),
     form,
     isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
-    h("p", { class: "login-hint", text: "访问码由站长提供：向站长获取；本地启动窗口或 data/access-code.txt 也能查到。" }),
-    h("p", { class: "login-foot", text: "档案保存在你进入的这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有" }),
-    h("p", { class: "login-build", text: "BUILD 1.9.1 · 2026-12-14 · SupplyVerse" })
+    h("p", { class: "login-hint", text: "访问码是船票：向站长要一张；本地启动窗口或 data/access-code.txt 也能查到。" }),
+    h("p", { class: "login-foot", text: "答案群岛 · 档案存在这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有" }),
+    h("p", { class: "login-build", text: "BUILD 2.0.0 · 2026-12-15 · Answer Isles" })
   );
 }
 
@@ -370,7 +370,7 @@ async function renderRoute() {
   document.body.classList.toggle("is-hub", route.name === "hub");
   document.body.classList.toggle("is-space", route.name === "space");
   updateNav(route.name);
-  document.title = routeTitle(route.name) + " · 补给宇宙";
+  document.title = routeTitle(route.name) + " · 答案群岛";
 
   if (appState.currentPage && typeof appState.currentPage.destroy === "function") {
     try {
@@ -395,7 +395,7 @@ async function renderRoute() {
       route,
     });
     appState.currentPage = page || {};
-    if (page && page.title) document.title = page.title + " · 补给宇宙";
+    if (page && page.title) document.title = page.title + " · 答案群岛";
     const first = view.firstElementChild;
     if (first) first.classList.add("page-enter");
     syncDock(route.name);
@@ -414,7 +414,7 @@ async function renderRoute() {
 }
 
 function routeTitle(name) {
-  return ROUTES[name] ? ROUTES[name].title : "补给宇宙";
+  return ROUTES[name] ? ROUTES[name].title : "答案群岛";
 }
 
 function errorView(error, retry) {
@@ -435,15 +435,15 @@ function errorView(error, retry) {
 // ---------------------------------------------------------------------------
 function openAbout() {
   modal({
-    title: "关于「补给宇宙」",
-    subtitle: "把想学的，做成一座每天想打开的宇宙",
+    title: "关于「答案群岛」",
+    subtitle: "每一道题，都是一座岛的入口",
     wide: true,
     content: h("div", { class: "about-copy" },
       h("div", { class: "about-brand" },
         h("span", { class: "brand-mark" }, h("b", { style: { color: "#fffaf0" }, text: "∞" })),
         h("div", null,
-          h("h3", { text: "补给宇宙 SupplyVerse" }),
-          h("p", { text: "408 补给站 · Java Web 课程设计" })
+          h("h3", { text: "答案群岛 Answer Isles" }),
+          h("p", { text: "408 上岸岛 · Java Web 课程设计" })
         )
       ),
       h("p", null,
@@ -484,7 +484,7 @@ function openAbout() {
     ),
     actions: [
       { label: "复制版权声明", class: "btn--ghost", icon: "share", onClick: async () => {
-        const ok = await copyText("「408 补给站」© 2026 罗天祥 · MIT License · https://github.com/ltx71/408-study-supply");
+        const ok = await copyText("「408 上岸岛」© 2026 罗天祥 · MIT License · https://github.com/ltx71/408-study-supply");
         toast(ok ? "版权声明已复制" : "复制失败，请手动选择文本", ok ? "success" : "error");
       } },
       { label: "知道啦", class: "btn--primary", icon: "check" },
@@ -497,59 +497,19 @@ function openAbout() {
 // ---------------------------------------------------------------------------
 let lastDockIndex = null;
 
-function syncDock(routeName) {
+let dockCleanup = null;
+
+const DOCK_ICONS = {
+  signin: "#i-spark", hub: "#i-grid", study: "#i-grid", space: "#i-spark",
+  wrong: "#i-notebook", profile: "#i-trophy",
+  "cat-kaoyan": "#i-spark", "cat-game": "#i-notebook", "cat-general": "#i-trophy",
+  "island-kaoyan": "#i-grid", "island-cet4": "#i-notebook", "island-cet6": "#i-trophy",
+  "space-signin": "#i-grid", "space-play": "#i-notebook", "space-modules": "#i-trophy",
+};
+
+function moveDockLiquid(index) {
   const bar = document.querySelector(".mobile-tabbar");
   if (!bar) return;
-  const links = Array.from(bar.querySelectorAll(".tabbar-link[data-nav]"));
-  const iconFor = (nav) => ({
-    signin: "#i-spark", hub: "#i-grid", study: "#i-grid", space: "#i-spark",
-    wrong: "#i-notebook", profile: "#i-trophy",
-  }[nav] || "#i-spark");
-  const setItem = (link, nav, href, label) => {
-    link.dataset.nav = nav;
-    link.setAttribute("href", href);
-    link.classList.toggle("active", String(nav) === String(currentDockNav));
-    const use = link.querySelector("use");
-    if (use) {
-      use.setAttribute("href", iconFor(nav));
-      use.setAttribute("xlink:href", iconFor(nav));
-    }
-    const text = link.querySelector("span");
-    if (text) text.textContent = label;
-  };
-  let items;
-  let currentDockNav;
-  if (routeName === "hub") {
-    currentDockNav = "hub";
-    items = [
-      ["hub", "#/hub", "大厅"],
-      ["signin", "#/signin", "今日"],
-      ["wrong", "#/wrong", "错题"],
-      ["profile", "#/profile", "报告"],
-    ];
-  } else if (routeName === "space") {
-    currentDockNav = "space";
-    items = [
-      ["hub", "#/hub", "大厅"],
-      ["space", location.hash || "#/hub", "本空间"],
-      ["study", "#/study", "408题库"],
-      ["profile", "#/profile", "报告"],
-    ];
-  } else {
-    currentDockNav = routeName;
-    items = [
-      ["signin", "#/signin", "今日"],
-      ["study", "#/study", "考点"],
-      ["wrong", "#/wrong", "错题"],
-      ["profile", "#/profile", "报告"],
-    ];
-  }
-  links.forEach((link, i) => {
-    const item = items[i];
-    if (item) setItem(link, item[0], item[1], item[2]);
-  });
-  const index = Math.max(0, links.findIndex((link) =>
-    (routeName && link.dataset.nav === currentDockNav) || link.classList.contains("active")));
   bar.style.setProperty("--dock-index", String(index));
   const liquid = bar.querySelector(".dock-liquid");
   if (liquid && lastDockIndex !== null && lastDockIndex !== index) {
@@ -559,6 +519,111 @@ function syncDock(routeName) {
     window.setTimeout(() => liquid.classList.remove("is-moving"), 650);
   }
   lastDockIndex = index;
+}
+
+function activateDock(nav) {
+  const bar = document.querySelector(".mobile-tabbar");
+  if (!bar) return;
+  const links = Array.from(bar.querySelectorAll(".tabbar-link"));
+  let index = 0;
+  links.forEach((link, i) => {
+    const on = link.dataset.nav === nav;
+    link.classList.toggle("active", on);
+    if (on) index = i;
+  });
+  moveDockLiquid(index);
+}
+
+function syncDock(routeName) {
+  const bar = document.querySelector(".mobile-tabbar");
+  if (!bar) return;
+  const links = Array.from(bar.querySelectorAll(".tabbar-link[data-nav]"));
+  const setItem = (link, item, active) => {
+    link.dataset.nav = item.nav;
+    link.setAttribute("href", item.href || "#/hub");
+    link.classList.toggle("active", !!active);
+    if (item.cat) link.dataset.cat = item.cat; else delete link.dataset.cat;
+    if (item.scroll) link.dataset.scroll = item.scroll; else delete link.dataset.scroll;
+    const icon = DOCK_ICONS[item.nav] || "#i-spark";
+    const use = link.querySelector("use");
+    if (use) {
+      use.setAttribute("href", icon);
+      use.setAttribute("xlink:href", icon);
+    }
+    const text = link.querySelector("span");
+    if (text) text.textContent = item.label;
+  };
+
+  let items;
+  let currentDockNav;
+  const spaceHash = location.hash || "#/hub";
+  if (routeName === "hub") {
+    const cat = localStorage.getItem("dsh408.hubCategory") || "all";
+    currentDockNav = cat === "all" ? "hub" : "cat-" + cat;
+    items = [
+      { nav: "hub", cat: "all", href: "#/hub", label: "大厅" },
+      { nav: "cat-kaoyan", cat: "kaoyan", href: "#/hub", label: "考研" },
+      { nav: "cat-game", cat: "game", href: "#/hub", label: "游戏" },
+      { nav: "cat-general", cat: "general", href: "#/hub", label: "通识" },
+    ];
+  } else if (routeName === "space") {
+    const isArchipelago = !!document.querySelector(".archipelago-grid");
+    currentDockNav = "space";
+    if (isArchipelago) {
+      items = [
+        { nav: "space", href: spaceHash, label: "航线", scroll: "top" },
+        { nav: "island-kaoyan", href: "#/space?id=english-kaoyan", label: "考研" },
+        { nav: "island-cet4", href: "#/space?id=english-cet4", label: "四级" },
+        { nav: "island-cet6", href: "#/space?id=english-cet6", label: "六级" },
+      ];
+    } else {
+      items = [
+        { nav: "space", href: spaceHash, label: "本空间", scroll: "top" },
+        { nav: "space-signin", href: spaceHash, label: "签到", scroll: ".space-signin" },
+        { nav: "space-play", href: spaceHash, label: "训练", scroll: ".space-play" },
+        { nav: "space-modules", href: spaceHash, label: "训练舱", scroll: ".space-modules" },
+      ];
+    }
+  } else {
+    currentDockNav = routeName;
+    items = [
+      { nav: "signin", href: "#/signin", label: "今日" },
+      { nav: "study", href: "#/study", label: "考点" },
+      { nav: "wrong", href: "#/wrong", label: "错题" },
+      { nav: "profile", href: "#/profile", label: "报告" },
+    ];
+  }
+  links.forEach((link, i) => {
+    const item = items[i];
+    if (item) setItem(link, item, item.nav === currentDockNav);
+  });
+  const index = Math.max(0, links.findIndex((link) => link.dataset.nav === currentDockNav));
+  moveDockLiquid(index);
+
+  if (dockCleanup) {
+    dockCleanup();
+    dockCleanup = null;
+  }
+  if (routeName === "space" && !document.querySelector(".archipelago-grid")) {
+    const sections = [
+      { nav: "space-signin", el: document.querySelector(".space-signin") },
+      { nav: "space-play", el: document.querySelector(".space-play") },
+      { nav: "space-modules", el: document.querySelector(".space-modules") },
+    ].filter((x) => x.el);
+    if (sections.length) {
+      const onScroll = () => {
+        const line = window.innerHeight * 0.36;
+        let nav = "space";
+        sections.forEach((s) => {
+          if (s.el.getBoundingClientRect().top <= line) nav = s.nav;
+        });
+        activateDock(nav);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      dockCleanup = () => window.removeEventListener("scroll", onScroll);
+      requestAnimationFrame(onScroll);
+    }
+  }
 }
 
 function bindShell() {
@@ -585,6 +650,24 @@ function bindShell() {
       playTone("page");
       if (navigator.vibrate) {
         try { navigator.vibrate(8); } catch (e) { /* ignore */ }
+      }
+      // 大厅底部：切换分类，不离开大厅
+      if (link.dataset.cat) {
+        event.preventDefault();
+        activateDock(link.dataset.nav);
+        document.dispatchEvent(new CustomEvent("dsh408:hubcat", { detail: link.dataset.cat }));
+        return;
+      }
+      // 空间底部：签到 / 训练 / 训练舱 / 本空间，滚动到本空间的内容
+      if (link.dataset.scroll) {
+        event.preventDefault();
+        activateDock(link.dataset.nav);
+        if (link.dataset.scroll === "top") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          const target = document.querySelector(link.dataset.scroll);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
     });
   }
