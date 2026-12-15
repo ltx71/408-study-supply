@@ -789,3 +789,49 @@ body.is-space .space-play,
 body.is-space .space-modules {
   scroll-margin-top: calc(var(--topbar-h, 64px) + 18px);
 }
+/* 提示条：浅色页用深字暖纸，夜潮页用深色玻璃 + 暖沙字，避免白底白字 */
+.toast {
+  color: #142830 !important;
+  background: rgba(250, 247, 240, 0.97) !important;
+  border: 1px solid rgba(20, 40, 48, 0.12) !important;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px -24px rgba(6, 12, 18, 0.45);
+}
+
+.toast .icon {
+  color: #227a6d !important;
+}
+
+body.is-hub .toast,
+body.is-space .toast,
+body.is-locked .toast {
+  color: #f7f1e2 !important;
+  background: rgba(7, 25, 34, 0.96) !important;
+  border: 1px solid rgba(127, 227, 212, 0.34) !important;
+  box-shadow: 0 24px 54px -24px #000, inset 0 1px 0 rgba(193, 255, 245, 0.14);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+body.is-hub .toast .icon,
+body.is-space .toast .icon,
+body.is-locked .toast .icon {
+  color: #7fe3d4 !important;
+}
+
+body.is-hub .toast--success,
+body.is-space .toast--success {
+  background: rgba(8, 43, 43, 0.97) !important;
+  border-color: rgba(127, 227, 212, 0.5) !important;
+}
+
+body.is-hub .toast--error,
+body.is-space .toast--error {
+  background: rgba(54, 22, 22, 0.97) !important;
+  border-color: rgba(255, 122, 104, 0.55) !important;
+}
+
+body.is-hub .toast--error .icon,
+body.is-space .toast--error .icon {
+  color: #ff9c88 !important;
+}

@@ -6,7 +6,7 @@
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Version = '2.0.0'
-$ExpectedSha = '75757f544af76b9fe60325436d1e7e047660dda16f648f43ee2ba3d686adf4c3'
+$ExpectedSha = '576b25da4f740e901e73cab4e624e37035af7eb06d904eb60b84289c53ac826d'
 $App = 'C:\dsh408\app'
 $Jar = Join-Path $App 'app.jar'
 $New = Join-Path $App 'app.jar.new'
