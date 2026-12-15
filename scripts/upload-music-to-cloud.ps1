@@ -9,13 +9,17 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $Source)) { throw "找不到音乐目录：$Source" }
-$session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 # Windows PowerShell 5.1 默认会用本地代码页编码字符串；这里显式发送 UTF-8，避免中文昵称变成问号。
-$loginJson = @{ nickname = $Nickname; code = $Code } | ConvertTo-Json -Compress
-$loginBytes = [Text.Encoding]::UTF8.GetBytes($loginJson)
-$login = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/auth/enter') -Method Post `
-    -ContentType 'application/json; charset=utf-8' -Body $loginBytes -WebSession $session
-if (-not $login.ok) { throw '登录失败：请检查访问码或服务器地址。' }
+function Connect-Server {
+    $s = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    $loginJson = @{ nickname = $Nickname; code = $Code } | ConvertTo-Json -Compress
+    $loginBytes = [Text.Encoding]::UTF8.GetBytes($loginJson)
+    $login = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/auth/enter') -Method Post `
+        -ContentType 'application/json; charset=utf-8' -Body $loginBytes -WebSession $s
+    if (-not $login.ok) { throw '登录失败：请检查访问码或服务器地址。' }
+    return $s
+}
+$session = Connect-Server
 Write-Host "已登录 $Server，开始检查曲库..."
 
 $existing = @()
@@ -38,6 +42,8 @@ foreach ($file in $files) {
         $skipped++
         continue
     }
+    # 每首上传前刷新登录会话，避免一次上传很多首时中途过期。
+    $session = Connect-Server
     try {
         $name = [uri]::EscapeDataString($file.Name)
         $url = $Server.TrimEnd('/') + '/api/music/upload?name=' + $name

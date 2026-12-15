@@ -74,8 +74,11 @@ Get-Service DSH408, MariaDB408 | Format-Table -AutoSize
 try {
     $h = Invoke-RestMethod 'http://127.0.0.1:4080/api/health' -TimeoutSec 10
     Write-Host ('健康检查：' + ($h | ConvertTo-Json -Compress)) -ForegroundColor Green
-    if ($h.version -ne $Version) {
-        Write-Host "警告：健康检查版本是 $($h.version)，不是 $Version。请检查 DSH408 是否仍在运行旧进程。" -ForegroundColor Red
+    $healthVersion = ''
+    if ($h.version) { $healthVersion = [string]$h.version }
+    elseif ($h.data -and $h.data.version) { $healthVersion = [string]$h.data.version }
+    if ($healthVersion -ne $Version) {
+        Write-Host "警告：健康检查版本是 $healthVersion，不是 $Version。请检查 DSH408 是否仍在运行旧进程。" -ForegroundColor Red
         Write-Host '可回滚：Stop-Service DSH408; Move-Item C:\dsh408\app\app.jar.bak C:\dsh408\app\app.jar -Force; Start-Service DSH408' -ForegroundColor Yellow
     }
 } catch {
