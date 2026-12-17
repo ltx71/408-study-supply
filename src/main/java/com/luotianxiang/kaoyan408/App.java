@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 public final class App {
 
     public static final String APP_NAME = "答案群岛 Answer Isles";
-    public static final String VERSION = "2.0.0";
+    public static final String VERSION = "2.1.0";
     public static final String COPYRIGHT = "本产品全部版权归 罗天祥 所有";
 
     public static void main(String[] args) {
@@ -120,7 +120,22 @@ public final class App {
 
     private static HttpServer createServer(String host, int port) throws IOException {
         InetSocketAddress address = new InetSocketAddress(host, port);
-        return HttpServer.create(address, 0);
+        String pass = System.getenv("ISLES_TLS_PASS");
+        if (pass == null) return HttpServer.create(address, 0);
+        try (java.io.InputStream in = new java.io.FileInputStream(".tls/localhost.p12")) {
+            java.security.KeyStore store = java.security.KeyStore.getInstance("PKCS12");
+            store.load(in, pass.toCharArray());
+            javax.net.ssl.KeyManagerFactory keys = javax.net.ssl.KeyManagerFactory.getInstance(
+                javax.net.ssl.KeyManagerFactory.getDefaultAlgorithm());
+            keys.init(store, pass.toCharArray());
+            javax.net.ssl.SSLContext context = javax.net.ssl.SSLContext.getInstance("TLS");
+            context.init(keys.getKeyManagers(), null, null);
+            com.sun.net.httpserver.HttpsServer https = com.sun.net.httpserver.HttpsServer.create(address, 0);
+            https.setHttpsConfigurator(new com.sun.net.httpserver.HttpsConfigurator(context));
+            return https;
+        } catch (java.security.GeneralSecurityException e) {
+            throw new IOException("HTTPS certificate error", e);
+        }
     }
 
     private static Path resolveHome() {
@@ -141,7 +156,7 @@ public final class App {
         System.out.println("==============================================================");
         System.out.println("  题库：" + bank.totalTopics() + " 个高频考点 / " + bank.totalQuestions() + " 道题");
         System.out.println("  签到：" + scenes.total() + " 种节气 × 时辰画面");
-        System.out.println("  地址：http://" + urlHost + ":" + port);
+        System.out.println("  地址：" + (System.getenv("ISLES_TLS_PASS") == null ? "http://" : "https://") + urlHost + ":" + port);
         System.out.println("  数据：" + home.resolve("data") + "（每个昵称一份独立档案）");
         System.out.println();
         System.out.println("  ======================== 访 问 码 ========================");

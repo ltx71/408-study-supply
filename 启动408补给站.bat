@@ -42,11 +42,11 @@ if exist "%~dp0scripts\start-db.ps1" (
 
 echo.
 echo Starting 408 Study Supply...
-echo URL: http://127.0.0.1:4080
+echo URL: https://localhost:4443
 echo Close this window to stop the server.
 echo.
-start "" /b cmd /c "timeout /t 2 >nul & start http://127.0.0.1:4080"
-java -Dfile.encoding=UTF-8 -jar "%JAR%"
+start "" /b cmd /c "timeout /t 2 >nul & start https://localhost:4443"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0https.ps1"
 echo.
 echo Server stopped.
 pause

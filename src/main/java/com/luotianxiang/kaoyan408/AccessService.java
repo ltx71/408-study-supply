@@ -282,7 +282,7 @@ public final class AccessService {
         cookie.append(COOKIE_NAME).append('=').append(token)
                 .append("; Path=/; HttpOnly; SameSite=Lax; Max-Age=").append(maxAgeSeconds);
         String proto = exchange.getRequestHeaders().getFirst("X-Forwarded-Proto");
-        if ("https".equalsIgnoreCase(proto)) {
+        if (exchange instanceof com.sun.net.httpserver.HttpsExchange || "https".equalsIgnoreCase(proto)) {
             cookie.append("; Secure");
         }
         exchange.getResponseHeaders().add("Set-Cookie", cookie.toString());
@@ -292,7 +292,7 @@ public final class AccessService {
         StringBuilder cookie = new StringBuilder();
         cookie.append(COOKIE_NAME).append("=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
         String proto = exchange.getRequestHeaders().getFirst("X-Forwarded-Proto");
-        if ("https".equalsIgnoreCase(proto)) {
+        if (exchange instanceof com.sun.net.httpserver.HttpsExchange || "https".equalsIgnoreCase(proto)) {
             cookie.append("; Secure");
         }
         exchange.getResponseHeaders().add("Set-Cookie", cookie.toString());

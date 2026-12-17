@@ -18,7 +18,7 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=20261216a";
+const V = "?v=17";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
@@ -153,7 +153,7 @@ function loginCard() {
     isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
     h("p", { class: "login-hint", text: "访问码是船票：向站长要一张；本地启动窗口或 data/access-code.txt 也能查到。" }),
     h("p", { class: "login-foot", text: "答案群岛 · 档案存在这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有" }),
-    h("p", { class: "login-build", text: "BUILD 2.0.0 · 2026-12-15 · Answer Isles" })
+    h("p", { class: "login-build", text: "v1.7 · BUILD 2.1.0 · 2026-12-17 · Answer Isles" })
   );
 }
 
@@ -569,7 +569,9 @@ function syncDock(routeName) {
   } else if (routeName === "space") {
     const isArchipelago = !!document.querySelector(".archipelago-grid");
     currentDockNav = "space";
-    if (isArchipelago) {
+    if (document.querySelector(".lab17")) {
+      items = [{nav:"hub",href:"#/hub",label:"大厅"},{nav:"space",href:spaceHash,label:"社团",scroll:"top"}];
+    } else if (isArchipelago) {
       items = [
         { nav: "space", href: spaceHash, label: "航线", scroll: "top" },
         { nav: "island-kaoyan", href: "#/space?id=english-kaoyan", label: "考研" },

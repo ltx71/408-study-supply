@@ -1,3 +1,4 @@
+import {atlas} from '../lab.js?v=17';
 /**
  * 答案群岛 · 空间选择大厅
  * 先选区域，再进入一个独立世界；每个世界有自己的视觉、签到与练习方式。
@@ -30,9 +31,9 @@ export async function render(view) {
           h("span", { text: "把想弄懂的，" }),
           h("em", { text: "放上一座岛。" })
         ),
-        h("p", { class: "hub-sub", text: greeting + "。挑一座岛，把今天最想弄懂的那一题带上岸。这里有 408 上岸岛、零点旅店、三座词岛、六座游戏岛和电脑急诊室；每座岛都有自己的签到、段位和练习节奏。" }),
+        h("p", { class: "hub-sub", text: greeting + "。挑一座岛，把今天最想弄懂的那一题带上岸。这里有 408 上岸岛、零点旅店、三座词岛、七座游戏岛和电脑急诊室；每座岛都有自己的签到、段位和练习节奏。" }),
         h("div", { class: "hub-tags" },
-          h("span", { text: "14 座岛" }),
+          h("span", { text: "9 间新社团" }),
           h("span", { text: "17 座岛屿" }),
           h("span", { text: "3 座词岛" }),
           h("span", { text: "科学计算器" })
@@ -191,6 +192,7 @@ export async function render(view) {
   paintTabs();
   paintGrid();
   view.innerHTML = "";
+  root.querySelector(".hub-browser").before(atlas());
   view.appendChild(root);
 
   const onHubCat = (event) => {

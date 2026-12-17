@@ -304,6 +304,45 @@ public final class Router implements HttpHandler {
                     header(exchange, "X-Admin-Token")));
             return;
         }
+        if ("/api/lesson".equals(path)) {
+            String island = query.get("id");
+            if (island == null || !island.matches("plants-vs-zombies|minecraft|wzry|lol|genshin|wuthering|delta"))
+                throw new IllegalArgumentException("未知游戏空间");
+            Path dir = home.resolve("data/videos");
+            Path file = dir.resolve(island + ".mp4");
+            if ("POST".equals(method)) {
+                if (!isAdmin(exchange)) { sendError(exchange, 403, "需要管理员权限"); return; }
+                long size = Long.parseLong(header(exchange, "Content-Length"));
+                if (size < 16 || size > 524288000L) throw new IllegalArgumentException("仅支持 500 MB 内的 MP4");
+                Files.createDirectories(dir);
+                Path temp = Files.createTempFile(dir, "lesson", ".part");
+                try {
+                    try (java.io.DataInputStream in = new java.io.DataInputStream(exchange.getRequestBody());
+                         OutputStream out = Files.newOutputStream(temp)) {
+                        byte[] buffer = new byte[65536];
+                        in.readFully(buffer, 0, 12);
+                        if (!"ftyp".equals(new String(buffer, 4, 4, StandardCharsets.US_ASCII)))
+                            throw new IllegalArgumentException("无法识别 MP4 文件");
+                        out.write(buffer, 0, 12);
+                        for (long n = size - 12; n > 0;) {
+                            int count = in.read(buffer, 0, (int)Math.min(n, buffer.length));
+                            if (count < 0) throw new IOException("Incomplete video");
+                            out.write(buffer, 0, count);
+                            n -= count;
+                        }
+                    }
+                    Files.move(temp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } finally { Files.deleteIfExists(temp); }
+                sendOk(exchange, true);
+                return;
+            }
+            requireMethod(method, "GET");
+            if (query.containsKey("status")) { sendOk(exchange, Files.isRegularFile(file)); return; }
+            if (!Files.isRegularFile(file)) { sendError(exchange, 404, "尚未上传"); return; }
+            sendAudio(exchange, new MusicService.Track(island, island, "", island+".mp4",
+                    "video/mp4", Files.size(file), file));
+            return;
+        }
         if ("/api/music/list".equals(path)) {
             requireMethod(method, "GET");
             sendOk(exchange, music.listing());
@@ -701,7 +740,7 @@ public final class Router implements HttpHandler {
         if (html) {
             exchange.getResponseHeaders().set("Content-Security-Policy",
                     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                            + "script-src 'self'; connect-src 'self'; font-src 'self'; "
+                            + "script-src 'self'; connect-src 'self'; font-src 'self'; media-src 'self' blob:; "
                             + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
         }
 

@@ -389,10 +389,11 @@ export async function render(view, ctx) {
       lastResult = result;
       if (result.correct) {
         combo++;
+        window.dispatchEvent(new Event("isles-correct"));
         maxCombo = Math.max(maxCombo, combo);
         playTone("correct");
         const rect = view.querySelector(".option.is-selected")?.getBoundingClientRect();
-        confetti(42, rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : {});
+        if (!document.documentElement.hasAttribute("data-eco")) confetti(42, rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : {});
       } else {
         combo = 0;
         playTone("wrong");
@@ -525,6 +526,7 @@ export async function render(view, ctx) {
   }
 
   function onKey(event) {
+    if (document.querySelector("#tide[open]")) return;
     if (destroyed) return;
     const tag = event.target && event.target.tagName;
     if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;

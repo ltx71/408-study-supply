@@ -1,3 +1,4 @@
+import {lesson} from '../lesson.js?v=17';
 /* 本文件（答案群岛 / 408 上岸岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
 /**
  * 答案群岛 · 通用空间运行时
@@ -251,6 +252,7 @@ function renderModules(space) {
 }
 
 export async function render(view, ctx) {
+  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=17")).lab(view,Number(ctx.route.query.id.slice(4)));
   const space = getSpace(ctx.route.query.id || "");
   if (!space) {
     view.innerHTML = "";
@@ -565,7 +567,7 @@ export async function render(view, ctx) {
     const correct = i === q.answer;
     sessionCount++;
     if (correct) {
-      sessionCorrect++;
+      sessionCorrect++; window.dispatchEvent(new Event("isles-water"));
       combo++;
       const gain = 10 + Math.min(10, combo * 2);
       state.xp = (state.xp || 0) + gain;
@@ -667,6 +669,7 @@ export async function render(view, ctx) {
     }, icon("image"), h("span", { text: "本机海报" }))
   ));
 
+  const cleanup = space.category==="game" ? lesson(shell,space.id) : null;
   shell.appendChild(h("div", { class: "space-layout" },
     h("section", { class: "space-signin panel" },
       h("div", { class: "space-panel-head" },
@@ -708,6 +711,6 @@ export async function render(view, ctx) {
 
   return {
     title: space.name,
-    destroy() {},
+    destroy() { cleanup?.(); },
   };
 }
