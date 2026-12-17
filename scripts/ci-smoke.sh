@@ -71,6 +71,8 @@ kill "$PID"
 wait "$PID" || true
 PID=""
 cd "$WORK"
+cp -R "$ROOT/lib" .
+cp "$ROOT/release/app.jar" ./app.jar
 mkdir -p .tls
 export ISLES_TLS_PASS="$(openssl rand -hex 20)"
 keytool -genkeypair -alias localhost -keyalg RSA -keysize 2048 -validity 1 \
@@ -79,11 +81,11 @@ keytool -genkeypair -alias localhost -keyalg RSA -keysize 2048 -validity 1 \
 keytool -exportcert -alias localhost -rfc -keystore .tls/localhost.p12 \
   -storepass:env ISLES_TLS_PASS -file .tls/server.pem
 java -Dfile.encoding=UTF-8 -Ddsh408.testMode=true -Dapp.home="$WORK" \
-  -jar "$ROOT/release/app.jar" --host=127.0.0.1 --port="$PORT" >tls.log 2>&1 &
+  -jar ./app.jar --host=127.0.0.1 --port="$PORT" >tls.log 2>&1 &
 PID=$!
 base="https://127.0.0.1:$PORT"
 curl -fsS --cacert .tls/server.pem --retry 8 --retry-connrefused --retry-delay 1 \
-  "$base/api/health" >tls-health.json
+  "$base/api/health" >tls-health.json || { grep -E "Exception|Error|Caused by" tls.log || true; exit 1; }
 grep -q '"version":"2.1.0"' tls-health.json
 curl -fsS --cacert .tls/server.pem "$base/" -o tls-index.html
 grep -q 'v1.7 · BUILD 2.1.0' tls-index.html
