@@ -6,7 +6,7 @@
 
 1. 在云服务器安全组允许 TCP 80 和 443。原有 TCP 4080 只用于兼容跳转。不要对公网开放 4082。
 2. 使用稳定公网 IPv4 或已指向该服务器的域名。域名需满足当地接入要求。80 和 443 必须由此站点独占。
-3. 从 [v1.7 云端升级包](https://github.com/ltx71/408-study-supply/releases/download/v2.1.0/isles.zip) 下载完整压缩包，核对发布页 SHA256 后解压。包内只有迁移工具、Caddy 官方发行压缩包和本站应用，不含数据库、证书或站点访问码。
+3. 从 [v1.7 云端升级包](https://github.com/ltx71/408-study-supply/releases/latest/download/isles.zip) 下载完整压缩包，核对发布页 SHA256 后解压。包内只有迁移工具、Caddy 官方发行压缩包和本站应用，不含数据库、证书或站点访问码。
 4. 以管理员身份在解压目录执行。将示例地址换成自己的公网地址。
 
 ```powershell

@@ -806,6 +806,11 @@ public final class Router implements HttpHandler {
             text = text.replace("<body>", "<body class=\"is-authed\">");
             raw = text.getBytes(StandardCharsets.UTF_8);
         }
+        if (!community.available()) {
+            raw = new String(raw, StandardCharsets.UTF_8)
+                    .replace("<head>", "<head><meta name=\"community\" content=\"offline\">")
+                    .getBytes(StandardCharsets.UTF_8);
+        }
         // 把合并后的 CSS 内联进 HTML：公网高延迟下少一个渲染阻塞请求，
         // 大约能省掉一次完整 RTT。CSS 本身由 loadAllCss 从分文件拼出。
         byte[] css = loadAllCss();

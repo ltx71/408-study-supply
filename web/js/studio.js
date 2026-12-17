@@ -92,8 +92,10 @@
     const left=Math.ceil((end-Date.now())/1000);
     if(end && left<=0){end=0; save('end',0); announce('专注完成，休息一下吧 ☕')}
     const time=end?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'';
-    dock.textContent=themes[selected][4]+' '+(time||'主题 · 花圃');
-    dock.setAttribute('aria-label','主题与挑战 '+time);
+    dock.textContent=time||'主题';
+    dock.title='主题、花圃与每日挑战';
+    dock.dataset.icon=themes[selected][4];
+    dock.setAttribute('aria-label','主题、花圃与每日挑战 '+time);
     get('#focus').textContent=end?'结束 '+time:'专注 25 分钟';
     if(end && !document.hidden) timer=setTimeout(tick,1000);
   }

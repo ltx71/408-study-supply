@@ -74,7 +74,7 @@ html[data-eco] body *,html[data-eco] body *::before,html[data-eco] body *::after
 @media(pointer:coarse){
 body :is(.option,.btn,.mobile-tabbar button,.mobile-tabbar a,.hub-tab,.space-option,.lab17 button){min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body :is(.option,.btn,.mobile-tabbar button,.mobile-tabbar a,.hub-tab,.space-option,.lab17 button,.atlas17 a):active{background-image:linear-gradient(#72d1fd33,#72d1fd33);outline:2px solid #69cbcf}
-#tideDock{position:relative;float:right;right:0;bottom:auto;margin:6px 12px;z-index:5}
+
 .atlas17>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .atlas17 a{padding:14px 9px;font-size:15px}
 .atlas17 i{font-size:30px;top:26%;opacity:.35}
@@ -85,3 +85,22 @@ html:not([data-eco]) :is(.atlas17 a,.lab17 button,.lesson17 button):active{scale
 html:not([data-eco]) :is(.lab17 section h2,#garden17 span){animation:tideRise .3s ease-out}
 html:not([data-eco]) .atlas17 a:hover{box-shadow:inset 0 0 0 2px var(--lab)}
 }
+/* Keep controls in the header row so the profile and sound controls remain reachable. */
+body>#tideDock{position:absolute;top:max(10px,env(safe-area-inset-top));bottom:auto}
+#tideDock:before{content:attr(data-icon);margin-right:.4em}
+body>#tideDock:after{content:" · 花圃"}
+.top-actions #tideDock{position:static;min-width:52px;min-height:44px;padding:5px 11px;box-shadow:none;white-space:nowrap}
+@media(max-width:1100px){
+  .topbar .top-actions{gap:6px}
+  .top-actions #tideDock:before{display:none}
+  .topbar .top-actions :is(#soundToggle,#userChip){min-width:44px;min-height:44px}
+}
+@media(max-width:470px){
+  body .topbar{padding-inline:9px;gap:6px}
+  .topbar .top-actions{gap:4px}
+  .top-actions #tideDock{padding-inline:8px}
+  .topbar .brand{gap:5px}
+  .topbar .brand-text strong{font-size:15px}
+}
+@media(max-width:374px){.topbar .brand-text{display:none}}
+@media(max-width:319px){.topbar .streak-chip{display:none}}

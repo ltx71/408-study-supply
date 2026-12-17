@@ -121,6 +121,9 @@ function commentItem(comment, state, reload) {
 }
 
 export function communityPanel(ctx, qid) {
+  if (document.querySelector('meta[name="community"][content="offline"]')) {
+    return h("p", {class:"community-empty", text:"讨论区尚未连接。答题、解析与错题复习照常可用。"});
+  }
   const state = {
     api: ctx.api,
     user: ctx.state.user,
@@ -309,6 +312,7 @@ export function communityPanel(ctx, qid) {
 }
 
 export function hotSection(ctx) {
+  if (document.querySelector('meta[name="community"][content="offline"]')) return document.createDocumentFragment();
   const root = h("section", { class: "hot-section" },
     h("div", { class: "hot-head" },
       h("div", null,

@@ -4,7 +4,7 @@
  */
 
 import { h, mount, icon, toast, formatPercent, debounce } from "../ui.js?v=20261214a";
-import { hotSection } from "../community.js?v=20261214a";
+import { hotSection } from "../community.js?v=17b";
 
 export async function render(view, ctx) {
   // 进入空间时不再预取 meta；从别的页面回来时也尽量复用缓存，

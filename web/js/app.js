@@ -18,7 +18,7 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=17";
+const V = "?v=17b";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
@@ -73,6 +73,11 @@ function isWeChat() {
 
 function setLocked(locked) {
   document.body.classList.toggle("is-locked", locked);
+  const themeButton = document.getElementById("tideDock");
+  if (themeButton) {
+    if (locked) document.body.prepend(themeButton);
+    else document.querySelector(".top-actions").prepend(themeButton);
+  }
 }
 
 function updateUserChip() {
@@ -500,7 +505,7 @@ let lastDockIndex = null;
 let dockCleanup = null;
 
 const DOCK_ICONS = {
-  signin: "#i-spark", hub: "#i-grid", study: "#i-grid", space: "#i-spark",
+  quiz: "#i-target", signin: "#i-spark", hub: "#i-grid", study: "#i-grid", space: "#i-spark",
   wrong: "#i-notebook", profile: "#i-trophy",
   "cat-kaoyan": "#i-spark", "cat-game": "#i-notebook", "cat-general": "#i-trophy",
   "island-kaoyan": "#i-grid", "island-cet4": "#i-notebook", "island-cet6": "#i-trophy",
@@ -570,7 +575,12 @@ function syncDock(routeName) {
     const isArchipelago = !!document.querySelector(".archipelago-grid");
     currentDockNav = "space";
     if (document.querySelector(".lab17")) {
-      items = [{nav:"hub",href:"#/hub",label:"大厅"},{nav:"space",href:spaceHash,label:"社团",scroll:"top"}];
+      items = [
+        {nav:"hub",href:"#/hub",label:"大厅"},
+        {nav:"space",href:spaceHash,label:"社团",scroll:"top"},
+        {nav:"quiz",href:"#/quiz?count=5",label:"408 快练"},
+        {nav:"profile",href:"#/profile",label:"报告"}
+      ];
     } else if (isArchipelago) {
       items = [
         { nav: "space", href: spaceHash, label: "航线", scroll: "top" },
