@@ -1,107 +1,139 @@
-﻿# 补给宇宙 · Windows 云服务器 HTTPS（Caddy 自动证书）
-# 用法（管理员 PowerShell）：
-#   .\enable-https.ps1 -Domain your-domain.com
-# 前置：
-#   1. 域名 A 记录已指向服务器公网 IP；
-#   2. 阿里云安全组放行 TCP 80、443；
-#   3. 杭州/大陆节点已 ICP 备案（否则域名访问会被拦截）。
-# 不重装系统，不改数据库；Caddy 只做 80/443 -> 127.0.0.1:4080 反向代理。
-
+﻿# 答案群岛 v1.7 · 原 Windows 云服务器迁移，支持公网 IPv4 和域名。
+[CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$Domain,
-    [string]$PublicIp = '47.96.38.196'
+    [Parameter(Mandatory)][Alias('Domain')][string]$Site,
+    [switch]$CheckOnly
 )
-
 $ErrorActionPreference = 'Stop'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$Root = 'C:\caddy'
-$Zip = Join-Path $Root 'caddy.zip'
-$Exe = Join-Path $Root 'caddy.exe'
-$Config = Join-Path $Root 'Caddyfile'
-$Nssm = 'C:\dsh408\nssm\nssm.exe'
-$Domain = $Domain.Trim().TrimEnd('.')
-if ($Domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') { throw '域名格式不正确。' }
-
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    throw '请以管理员身份运行 PowerShell。'
+. (Join-Path $PSScriptRoot 'site-config.ps1')
+$Site = $Site.Trim().TrimEnd('.').ToLowerInvariant()
+$stage = New-IslesCaddyfile -Site $Site -Prepare
+$final = New-IslesCaddyfile -Site $Site
+$root = 'C:\dsh408'
+$app = Join-Path $root 'app'
+$jar = Join-Path $app 'app.jar'
+$run = Join-Path $app 'run-server.bat'
+$nssm = Join-Path $root 'nssm\nssm.exe'
+$homeDir = Join-Path $root 'IslesHttps'
+$backup = Join-Path $homeDir 'before'
+$service = 'DSH408Https'
+$config = Join-Path $homeDir 'Caddyfile'
+$bin = Join-Path $homeDir 'caddy.exe'
+$archive = Join-Path $PSScriptRoot 'caddy_2.11.9_windows_amd64.zip'
+$sha = 'AD93112D335EE687100C4C9F11BCED16CA590377976B7FE7883882B9E797E472'
+$release = Join-Path $PSScriptRoot '..\release\app.jar'
+& (Join-Path $PSScriptRoot 'update-cloud.ps1') -CheckOnly -Jar $release
+if (!(Test-Path $archive) -or (Get-FileHash $archive).Hash -ne $sha) {
+    throw '请使用包含官方 Caddy 压缩包的完整云端升级包。'
 }
-
-New-Item -ItemType Directory -Force -Path $Root | Out-Null
-
-Write-Host '检查 DNS...' -ForegroundColor Cyan
-try {
-    $dns = Resolve-DnsName $Domain -Type A -ErrorAction Stop | Where-Object { $_.IPAddress } | Select-Object -First 1
-    if ($dns -and $dns.IPAddress -ne $PublicIp) {
-        Write-Host "警告：$Domain 当前解析到 $($dns.IPAddress)，不是 $PublicIp；证书申请可能失败。" -ForegroundColor Yellow
-    } elseif ($dns) {
-        Write-Host "DNS OK -> $($dns.IPAddress)" -ForegroundColor Green
+$check = Join-Path ([IO.Path]::GetTempPath()) ('isles-' + [guid]::NewGuid().ToString('N'))
+Expand-Archive -LiteralPath $archive -DestinationPath $check
+foreach ($text in @($stage, $final)) {
+    $candidate = Join-Path $check 'Caddyfile'
+    Set-Content $candidate $text -Encoding ascii
+    & (Join-Path $check 'caddy.exe') adapt --config $candidate --adapter caddyfile --validate | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Caddy 配置未通过校验。' }
+}
+if ($CheckOnly) { Write-Host "配置校验通过 $Site"; return }
+if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw '需要在目标云服务器上以管理员身份执行。'
+}
+foreach ($file in @($jar,$run,$nssm)) {
+    if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "没有找到原站文件 $file" }
+}
+if ((Get-Service DSH408).Status -ne 'Running') { throw 'DSH408 服务未运行。' }
+if (Get-Service $service -ErrorAction SilentlyContinue) {
+    if ((Test-Path $config) -and (Get-Content $config -Raw).Contains("https://$Site {")) {
+        & (Join-Path $PSScriptRoot 'update-cloud.ps1') -Jar $release
+        return
     }
-} catch {
-    Write-Host 'DNS 查询失败或尚未生效；如果刚添加 A 记录，请等 10 分钟再试。' -ForegroundColor Yellow
+    throw '已存在其他站点的 DSH408Https 服务，请检查配置。'
 }
-
-if (-not (Test-Path $Exe)) {
-    Write-Host '下载 Caddy...' -ForegroundColor Cyan
-    $urls = @(
-        'https://ghproxy.net/https://github.com/caddyserver/caddy/releases/download/v2.8.4/caddy_2.8.4_windows_amd64.zip',
-        'https://ghfast.top/https://github.com/caddyserver/caddy/releases/download/v2.8.4/caddy_2.8.4_windows_amd64.zip'
-    )
-    $ok = $false
-    foreach ($url in $urls) {
+if (Test-Path $backup) { throw "上一次备份仍在 $backup，请检查后再部署。" }
+if (Get-NetTCPConnection -LocalPort 80,443,4082 -State Listen -ErrorAction SilentlyContinue) {
+    throw '80、443 或 4082 已被其他服务使用。原站未改动。'
+}
+$old = Invoke-RestMethod 'http://127.0.0.1:4080/api/health' -TimeoutSec 8
+if (!$old.ok -or !$old.data.version) { throw '原站健康检查失败。' }
+$latin = [Text.Encoding]::GetEncoding(28591)
+$source = [IO.File]::ReadAllText($run,$latin)
+if (!$source.Contains('--host=0.0.0.0 --port=4080') -or !$source.Contains('\app.jar"')) {
+    throw '启动文件与标准部署不符。原站未改动。'
+}
+$changed = $source.Replace('--host=0.0.0.0 --port=4080','--host=127.0.0.1 --port=4082')
+function Invoke-IslesService {
+    & $nssm @args | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'NSSM 服务操作失败。' }
+}
+function Wait-IslesHttps([string]$version,[int]$seconds) {
+    $limit = [DateTime]::UtcNow.AddSeconds($seconds)
+    do {
+        Start-Sleep 3
         try {
-            & curl.exe -L --ssl-no-revoke -o $Zip $url
-            if ((Test-Path $Zip) -and (Get-Item $Zip).Length -gt 1000000) { $ok = $true; break }
-        } catch { }
-    }
-    if (-not $ok) { throw 'Caddy 下载失败。' }
-    Expand-Archive $Zip -DestinationPath $Root -Force
-    Remove-Item $Zip -Force
+            # 连接本机的 Caddy，按公网地址验证证书和站点内容，避免公网 IP 回环依赖。
+            $client = [Net.Sockets.TcpClient]::new('127.0.0.1',443)
+            try {
+                $client.ReceiveTimeout = 6000
+                $client.SendTimeout = 6000
+                $tls = [Net.Security.SslStream]::new($client.GetStream(),$false)
+                $tls.AuthenticateAsClient($Site,$null,[Security.Authentication.SslProtocols]::Tls12,$false)
+                $msg = [Text.Encoding]::ASCII.GetBytes("GET /api/health HTTP/1.1`r`nHost: $Site`r`nConnection: close`r`n`r`n")
+                $tls.Write($msg,0,$msg.Length)
+                $reader = [IO.StreamReader]::new($tls)
+                $reply = $reader.ReadToEnd()
+                if ($reply -match '^HTTP/1.1 200 ' -and $reply.Contains('"version":"' + $version + '"')) { return }
+            } finally { $client.Dispose() }
+        } catch { $failure = $_.Exception.Message }
+    } while ([DateTime]::UtcNow -lt $limit)
+    throw "HTTPS 未通过版本或证书检查。$failure 查看 $homeDir\caddy.err.log"
 }
-if (-not (Test-Path $Exe)) { throw 'Caddy 解压后没有找到 caddy.exe' }
-
-$configText = @"
-$Domain {
-    encode zstd gzip
-    reverse_proxy 127.0.0.1:4080
-}
-"@
-Set-Content $Config $configText -Encoding UTF8
-
-if (-not (Get-NetFirewallRule -DisplayName 'Caddy HTTPS 80' -ErrorAction SilentlyContinue)) {
-    New-NetFirewallRule -DisplayName 'Caddy HTTPS 80' -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow | Out-Null
-}
-if (-not (Get-NetFirewallRule -DisplayName 'Caddy HTTPS 443' -ErrorAction SilentlyContinue)) {
-    New-NetFirewallRule -DisplayName 'Caddy HTTPS 443' -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow | Out-Null
-}
-
-if (Test-Path $Nssm) {
-    & cmd.exe /c "sc stop Caddy >nul 2>&1" | Out-Null
-    Start-Sleep -Seconds 2
-    & cmd.exe /c "sc delete Caddy >nul 2>&1" | Out-Null
-    Start-Sleep -Seconds 2
-    & $Nssm install Caddy $Exe | Out-Null
-    & $Nssm set Caddy AppParameters "run --config $Config" | Out-Null
-    & $Nssm set Caddy AppDirectory $Root | Out-Null
-    & $Nssm set Caddy AppStdout (Join-Path $Root 'caddy.log') | Out-Null
-    & $Nssm set Caddy AppStderr (Join-Path $Root 'caddy.err.log') | Out-Null
-    & $Nssm set Caddy Start SERVICE_AUTO_START | Out-Null
-    & $Nssm start Caddy | Out-Null
-    Start-Sleep -Seconds 8
-} else {
-    throw '没有找到 NSSM，请先完成 C:\dsh408 的部署。'
-}
-
-Write-Host ''
-Write-Host 'HTTPS 服务已启动。' -ForegroundColor Green
-Write-Host "地址：https://$Domain" -ForegroundColor Yellow
-Write-Host '首次申请证书可能需要 10-30 秒；如果失败，查看 C:\caddy\caddy.err.log。' -ForegroundColor DarkYellow
-Write-Host ''
+New-Item -ItemType Directory -Path $homeDir -Force | Out-Null
+Copy-Item (Join-Path $check 'caddy.exe') $bin -Force
+Set-Content $config $stage -Encoding ascii
+$installed = $false
+$switched = $false
+$rules = @()
 try {
-    $health = Invoke-RestMethod -Uri "https://$Domain/api/health" -TimeoutSec 20
-    Write-Host ('健康检查：' + ($health | ConvertTo-Json -Compress)) -ForegroundColor Green
+    foreach ($port in 80,443) {
+        $rule = "DSH408Https-$port"
+        if (!(Get-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue)) {
+            New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort $port -Action Allow | Out-Null
+            $rules += $rule
+        }
+    }
+    Invoke-IslesService install $service $bin
+    $installed = $true
+    Invoke-IslesService set $service AppDirectory $homeDir
+    Invoke-IslesService set $service AppParameters "run --config $config --adapter caddyfile"
+    Invoke-IslesService set $service AppStdout (Join-Path $homeDir 'caddy.log')
+    Invoke-IslesService set $service AppStderr (Join-Path $homeDir 'caddy.err.log')
+    Invoke-IslesService set $service Start SERVICE_AUTO_START
+    Start-Service $service
+    Write-Host "正在验证 https://$Site/，旧站仍可用。"
+    Wait-IslesHttps $old.data.version 150
+    New-Item -ItemType Directory -Path $backup | Out-Null
+    Copy-Item -LiteralPath $jar,$run -Destination $backup
+    Stop-Service $service
+    $switched = $true
+    Stop-Service DSH408
+    Copy-Item -LiteralPath $release -Destination $jar -Force
+    [IO.File]::WriteAllText($run,$changed,$latin)
+    Set-Content $config $final -Encoding ascii
+    Start-Service DSH408
+    Start-Service $service
+    Wait-IslesHttps '2.1.0' 50
+    Write-Host "v1.7 HTTPS 迁移完成 https://$Site/  备份位于 $backup"
 } catch {
-    Write-Host ('HTTPS 检查暂未通过：' + $_.Exception.Message) -ForegroundColor Yellow
+    $failureMessage = $_.Exception.Message
+    if ($installed) { Stop-Service $service -ErrorAction SilentlyContinue }
+    if ($switched) {
+        Stop-Service DSH408 -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $backup 'app.jar') $jar -Force
+        Copy-Item (Join-Path $backup 'run-server.bat') $run -Force
+        Start-Service DSH408
+        Write-Warning '已恢复旧站应用和启动文件。'
+    }
+    if ($installed) { Invoke-IslesService remove $service confirm }
+    foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule }
+    throw $failureMessage
 }
-Write-Host ''
-Write-Host '别忘了：阿里云安全组放行 TCP 80 和 443；大陆节点还需要 ICP 备案。' -ForegroundColor Red

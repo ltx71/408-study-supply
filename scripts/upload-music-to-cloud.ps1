@@ -1,8 +1,8 @@
 ﻿# 把本机合法拥有的音乐上传到你的 SupplyVerse 云站（需先登录访问码）。
 # 只上传音频，不抓取网络音乐；上传后云站「本地曲库」可见，手机也能播放。
 param(
-    [string]$Server = 'http://47.96.38.196:4080',
-    [string]$Code = 'FPLN3Y',
+    [Parameter(Mandatory=$true)][string]$Server,
+    [string]$Code = $env:DSH408_ACCESS_CODE,
     [string]$Nickname = '站长',
     [string]$Source = 'D:\视频存放架\音频存放区'
 )
@@ -10,11 +10,20 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $Source)) { throw "找不到音乐目录：$Source" }
 # Windows PowerShell 5.1 默认会用本地代码页编码字符串；这里显式发送 UTF-8，避免中文昵称变成问号。
+$endpoint = [uri]$Server
+if (!$endpoint.IsAbsoluteUri -or $endpoint.Scheme -ne 'https' -or $endpoint.UserInfo -or $endpoint.Query -or $endpoint.Fragment) {
+    throw '请指定可信的 HTTPS 站点地址。'
+}
+if (!$Code) {
+    $typed = Read-Host '请输入站点访问码' -AsSecureString
+    $Code = [Net.NetworkCredential]::new('', $typed).Password
+}
+if (!$Code) { throw '未输入站点访问码。' }
 function Connect-Server {
     $s = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $loginJson = @{ nickname = $Nickname; code = $Code } | ConvertTo-Json -Compress
     $loginBytes = [Text.Encoding]::UTF8.GetBytes($loginJson)
-    $login = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/auth/enter') -Method Post `
+    $login = Invoke-RestMethod -MaximumRedirection 0 -Uri ($Server.TrimEnd('/') + '/api/auth/enter') -Method Post `
         -ContentType 'application/json; charset=utf-8' -Body $loginBytes -WebSession $s
     if (-not $login.ok) { throw '登录失败：请检查访问码或服务器地址。' }
     return $s
@@ -24,7 +33,7 @@ Write-Host "已登录 $Server，开始检查曲库..."
 
 $existing = @()
 try {
-    $list = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/music/list') -WebSession $session
+    $list = Invoke-RestMethod -MaximumRedirection 0 -Uri ($Server.TrimEnd('/') + '/api/music/list') -WebSession $session
     if ($list.ok -and $list.data.tracks) { $existing = @($list.data.tracks) }
 } catch { }
 
@@ -48,7 +57,7 @@ foreach ($file in $files) {
         $name = [uri]::EscapeDataString($file.Name)
         $url = $Server.TrimEnd('/') + '/api/music/upload?name=' + $name
         Write-Host "上传：$($file.Name) ($([math]::Round($file.Length / 1MB, 1))MB)..."
-        $r = Invoke-RestMethod -Uri $url -Method Post -InFile $file.FullName -ContentType 'audio/mpeg' -WebSession $session -TimeoutSec 600
+        $r = Invoke-RestMethod -MaximumRedirection 0 -Uri $url -Method Post -InFile $file.FullName -ContentType 'audio/mpeg' -WebSession $session -TimeoutSec 600
         if ($r.ok) {
             $added++
             $existing += $r.data

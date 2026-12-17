@@ -37,10 +37,10 @@
 - 新增脚本：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upload-music-to-cloud.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upload-music-to-cloud.ps1 -Server https://study.example.org
 ```
 
-- 默认连接 `http://47.96.38.196:4080`，访问码 `FPLN3Y`，源目录 `D:\视频存放架\音频存放区`；已有曲目自动跳过。
+请使用当前站点 HTTPS 地址。上传工具将提示输入访问码，已有曲目自动跳过。
 - 上传成功后手机/电脑登录云站，音乐 → 本地曲库即可播放。
 - 仅上传你合法拥有的音频；云站虽有访问码，仍请不要公开传播受版权保护的音乐。
 

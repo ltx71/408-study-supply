@@ -1,87 +1,48 @@
-﻿# 补给宇宙 · 云服务器增量更新（只替换 app.jar，不动数据库和系统）
-# 用法（管理员 PowerShell）：
-#   .\update-cloud.ps1
-# 前置：C:\dsh408\app 已存在，DSH408 服务已注册。
-
-$ErrorActionPreference = 'Stop'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$Version = '2.0.0'
-$ExpectedSha = '576b25da4f740e901e73cab4e624e37035af7eb06d904eb60b84289c53ac826d'
-$App = 'C:\dsh408\app'
-$Jar = Join-Path $App 'app.jar'
-$New = Join-Path $App 'app.jar.new'
-$Bak = Join-Path $App 'app.jar.bak'
-$Urls = @(
-    'https://ghproxy.net/https://github.com/ltx71/408-study-supply/releases/download/v2.0.0/408-study-supply-2.0.0.jar',
-    'https://ghfast.top/https://github.com/ltx71/408-study-supply/releases/download/v2.0.0/408-study-supply-2.0.0.jar',
-    'https://github.com/ltx71/408-study-supply/releases/download/v2.0.0/408-study-supply-2.0.0.jar',
-    'https://ghproxy.net/https://raw.githubusercontent.com/ltx71/408-study-supply/v2.0.0/release/app.jar'
+﻿# 适用于原 Windows 部署。只更新应用文件，要求启动命令已经限制到本机。
+[CmdletBinding()]
+param(
+    [string]$Jar = (Join-Path $PSScriptRoot '..\release\app.jar'),
+    [switch]$CheckOnly
 )
-
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    throw '请以管理员身份运行 PowerShell。'
+$ErrorActionPreference = 'Stop'
+$App = 'C:\dsh408\app'
+$Version = '2.1.0'
+$Expected = '8AE28AC2E6F644B61F106AC43221085E65AC15F3503257D760F18BD0E3815B51'
+if (!(Test-Path -LiteralPath $Jar -PathType Leaf) -or (Get-FileHash -LiteralPath $Jar).Hash -ne $Expected) {
+    throw '请使用同一发行包里的 release\app.jar，校验未通过。'
 }
-if (-not (Get-Service -Name DSH408 -ErrorAction SilentlyContinue)) {
-    throw '没有找到 DSH408 服务，请先完成云服务器首次部署。'
+if ($CheckOnly) { Write-Output "app.jar $Version SHA256 OK"; return }
+$runningJar = Join-Path $App 'app.jar'
+$launcher = Join-Path $App 'run-server.bat'
+if (!(Test-Path $runningJar) -or !(Test-Path $launcher) -or
+    !([IO.File]::ReadAllText($launcher).Contains('--host=127.0.0.1 --port=4082'))) {
+    throw '请先运行 enable-https.ps1 完成 HTTPS 迁移。'
 }
-
-Write-Host "下载 v$Version app.jar..." -ForegroundColor Cyan
-$downloaded = $false
-foreach ($Url in $Urls) {
-    Write-Host "  尝试：$Url" -ForegroundColor DarkGray
-    if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
-    # 旧版 Windows curl 不支持 --ssl-no-revoke，这里只用最基础的 -L -o。
-    $ok = $false
-    try {
-        & curl.exe -L -o $New $Url
-        $ok = ($LASTEXITCODE -eq 0) -and (Test-Path $New) -and ((Get-Item $New).Length -gt 500000)
-    } catch { $ok = $false }
-    if (-not $ok) {
-        Write-Host '  curl 下载失败，改用 PowerShell 下载...' -ForegroundColor DarkGray
-        try {
-            if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
-            Invoke-WebRequest -Uri $Url -OutFile $New -UseBasicParsing -TimeoutSec 180
-            $ok = (Test-Path $New) -and ((Get-Item $New).Length -gt 500000)
-        } catch { $ok = $false }
-    }
-    if ($ok) {
-        $sha = (Get-FileHash $New -Algorithm SHA256).Hash.ToLowerInvariant()
-        Write-Host "  下载完成：$((Get-Item $New).Length) 字节，SHA256=$sha" -ForegroundColor DarkGray
-        if ($sha -eq $ExpectedSha) {
-            $downloaded = $true
-            break
-        }
-        Write-Host '  文件哈希不是 v2.0.0，换下一个地址...' -ForegroundColor Yellow
-    }
-    if (Test-Path $New) { Remove-Item $New -Force -ErrorAction SilentlyContinue }
+if ((Get-Service DSH408).Status -ne 'Running') { throw 'DSH408 当前未运行。' }
+if ((Get-FileHash $runningJar).Hash -eq $Expected) {
+    $health = Invoke-RestMethod 'http://127.0.0.1:4082/api/health' -TimeoutSec 5
+    if ($health.data.version -ne $Version) { throw '请检查正在运行的进程和版本。' }
+    Write-Host '服务器已经是当前构建。'
+    return
 }
-if (-not $downloaded) {
-    throw "下载失败或文件不是 v$Version；请把上面日志发给站长。可手动把 408-study-supply-2.0.0.jar 复制为 C:\dsh408\app\app.jar 后重启 DSH408。"
-}
-
-Write-Host '备份旧版本并替换...' -ForegroundColor Cyan
-if (Test-Path $Jar) { Copy-Item $Jar $Bak -Force }
-Stop-Service DSH408 -Force
-Start-Sleep -Seconds 2
-Move-Item $New $Jar -Force
-# 兼容早期部署的启动脚本：同时放一份中文文件名，避免旧 run-server.bat 找不到 jar。
-Copy-Item $Jar (Join-Path $App '408补给站.jar') -Force
-Start-Service DSH408
-Start-Sleep -Seconds 7
-
-Write-Host '检查服务...' -ForegroundColor Cyan
-Get-Service DSH408, MariaDB408 | Format-Table -AutoSize
+$backup = Join-Path $App ('app.jar.' + (Get-Date -Format 'yyyyMMddHHmmss') + '.bak')
+Copy-Item -LiteralPath $runningJar -Destination $backup -ErrorAction Stop
+Stop-Service DSH408
 try {
-    $h = Invoke-RestMethod 'http://127.0.0.1:4080/api/health' -TimeoutSec 10
-    Write-Host ('健康检查：' + ($h | ConvertTo-Json -Compress)) -ForegroundColor Green
-    $healthVersion = ''
-    if ($h.version) { $healthVersion = [string]$h.version }
-    elseif ($h.data -and $h.data.version) { $healthVersion = [string]$h.data.version }
-    if ($healthVersion -ne $Version) {
-        Write-Host "警告：健康检查版本是 $healthVersion，不是 $Version。请检查 DSH408 是否仍在运行旧进程。" -ForegroundColor Red
-        Write-Host '可回滚：Stop-Service DSH408; Move-Item C:\dsh408\app\app.jar.bak C:\dsh408\app\app.jar -Force; Start-Service DSH408' -ForegroundColor Yellow
+    Copy-Item -LiteralPath $Jar -Destination $runningJar -Force
+    Start-Service DSH408
+    foreach ($i in 1..30) {
+        Start-Sleep 1
+        try { $health = Invoke-RestMethod 'http://127.0.0.1:4082/api/health' -TimeoutSec 3 } catch { continue }
+        if ($health.ok -and $health.data.version -eq $Version) {
+            Write-Host "应用更新成功，原文件位于 $backup"
+            return
+        }
     }
+    throw '新版未通过健康检查。'
 } catch {
-    Write-Host ('健康检查失败：' + $_.Exception.Message) -ForegroundColor Red
-    Write-Host '可回滚：Stop-Service DSH408; Move-Item C:\dsh408\app\app.jar.bak C:\dsh408\app\app.jar -Force; Start-Service DSH408' -ForegroundColor Yellow
+    Stop-Service DSH408 -ErrorAction SilentlyContinue
+    Copy-Item -LiteralPath $backup -Destination $runningJar -Force
+    Start-Service DSH408
+    throw
 }

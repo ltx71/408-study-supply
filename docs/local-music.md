@@ -30,11 +30,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-music-index.
 云站更新到 2.0.0 后，在**本机**运行：
 
 ```powershell
-cd G:\新答题系统\新答题v1.6
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upload-music-to-cloud.ps1
+cd G:\新答题系统\v1.6
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upload-music-to-cloud.ps1 -Server https://study.example.org
 ```
 
-默认服务器 `http://47.96.38.196:4080`、访问码 `FPLN3Y`；已有曲目会跳过。  
+请使用当前站点 HTTPS 地址。上传工具将提示输入访问码，已有曲目自动跳过。
 上传的是你合法拥有的音频；云站有访问码，但仍请不要公开传播版权音乐。
 
 ## 播放
