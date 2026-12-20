@@ -28,7 +28,8 @@
 - **性能与兼容**：Three.js 仅进入实验室时加载；WebGL 失败自动降级；页面不可见 / 划出屏幕暂停；手机 DPR 上限 1.5、关闭重模糊、仅显示当前标注、390px 无横向溢出、底部学科胶片可横滑。
 - **工程修复**：主题切换的 View Transition 在页面隐藏时被中止会产生未处理 Promise 拒绝，已安全吞掉；顶部导航从 4 项扩展为 5 项并更新测试；旧版 `00-分类导航.md` 重写。
 - 公网 HTTPS：Let's Encrypt 短期 IP 证书由 Caddy 自动续期；旧 HTTP 80 / 4080 返回 308；应用仅监听 `127.0.0.1:4082`。
-- 测试：E2E 覆盖登录、408 主线、多空间、实验室 3D 引擎、21 个主题、Na/Cl、进度、图解讲义翻页、物理切换、羊年主题、手机端；见 `docs/test-report.md`。
+- 测试：E2E **145 通过 / 0 失败**，覆盖登录、408 主线、多空间、实验室 3D 引擎、21 个主题、Na/Cl、进度、图解讲义翻页、数据结构、物理切换、羊年主题、手机端；见 `docs/test-report.md`。GitHub Actions CI（含发布 JAR + TLS + 3D 静态资源冒烟）通过。
+- 参考核对：2026 秋《数据结构》复习题多份参考答案、西安交大 863 考试大纲、*A Gentle Introduction to the Art of Mathematics*、高数 127 个积分公式推导；用于知识框架与术语核对，不复制原文或官方素材。详见 [docs/reference-notes.md](docs/reference-notes.md)。
 
 ![原理实验室 · 化学](docs/screenshots/22-原理实验室化学.png)
 

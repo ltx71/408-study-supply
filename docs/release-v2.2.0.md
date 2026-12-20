@@ -38,5 +38,7 @@
 - 版本：`2.2.0`（v1.7）；文件夹：`G:\新答题系统\v1.7`
 - GitHub：`ltx71/408-study-supply`
 - 云站：`https://47.96.38.196/`
-- 测试：`docs/test-report.md`
+- 测试：E2E **145 通过 / 0 失败**（`docs/test-report.md`）；GitHub Actions CI 通过（构建 + API 冒烟 + 发布 JAR 的 TLS 登录 + 3D 实验室静态资源）。
+- 发布资产：`408-study-supply-2.2.0.jar`（1,341,518 字节；SHA-256 `CB0AAAC9DE352445C57AE4BE6AD9E16AB079ECD06DE9E45D7B83553998C661CB`）、`update-cloud-2.2.0.ps1`。
+- 参考核对：2026 秋数据结构复习题参考答案、西交大 863 考试大纲、*A Gentle Introduction to the Art of Mathematics*、高数 127 个积分公式推导；详见 `docs/reference-notes.md`。
 - 版权：代码、文案、原创题、3D 场景、图解全部归罗天祥所有。© 2026 罗天祥。
