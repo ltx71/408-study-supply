@@ -116,5 +116,6 @@ curl -fsS --cacert .tls/server.pem "$base/js/principles-data.js" -o principles-d
 grep -q 'PRINCIPLES' principles-data.js
 curl -fsS --cacert .tls/server.pem "$base/vendor/three.module.min.js" -o three.module.min.js
 test -s three.module.min.js
-curl -fsS --cacert .tls/server.pem "$base/css/all.css" | grep -q 'hub-prism'
+curl -fsS --cacert .tls/server.pem "$base/css/all.css" -o tls-all.css
+grep -q 'hub-prism' tls-all.css
 echo "TLS smoke test passed: release JAR + certificate + login cookie + 3D lab assets"
