@@ -51,7 +51,9 @@
     const tile = document.createElement('button');
     tile.style.setProperty('--sea',dark);
     tile.style.setProperty('--foam',light);
-    tile.innerHTML = `<i>${icon}</i><small>${label}</small>${name}`;
+    tile.innerHTML = i === 6
+      ? `<i>${icon}</i><small>${label}</small><span class="sheep-name">${name}</span><span class="sheep-note">丁未羊年 · 羊毛暖金限定</span>`
+      : `<i>${icon}</i><small>${label}</small>${name}`;
     tile.onclick = () => {
       selected = i; save('skin', i);
       if (document.startViewTransition && !root.hasAttribute("data-eco") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -39,6 +39,12 @@
 - GitHub：`ltx71/408-study-supply`
 - 云站：`https://47.96.38.196/`
 - 测试：E2E **145 通过 / 0 失败**（`docs/test-report.md`）；GitHub Actions CI 通过（构建 + API 冒烟 + 发布 JAR 的 TLS 登录 + 3D 实验室静态资源）。
-- 发布资产：`408-study-supply-2.2.0.jar`（1,341,518 字节；SHA-256 `CB0AAAC9DE352445C57AE4BE6AD9E16AB079ECD06DE9E45D7B83553998C661CB`）、`update-cloud-2.2.0.ps1`。
+- 发布资产：`408-study-supply-2.2.0.jar`（1,341,744 字节；SHA-256 `13811D50BAFC31EC57DE2265B8B530EF8ED1A42E51948BFD2BA0C227B4505A60`）、`update-cloud-2.2.0.ps1`。
 - 参考核对：2026 秋数据结构复习题参考答案、西交大 863 考试大纲、*A Gentle Introduction to the Art of Mathematics*、高数 127 个积分公式推导；详见 `docs/reference-notes.md`。
 - 版权：代码、文案、原创题、3D 场景、图解全部归罗天祥所有。© 2026 罗天祥。
+
+## 同版修订（不升版本，仍为 v1.7 / 2.2.0）
+
+- 修整「羊年限定」主题卡片：去掉叠加的绝对定位说明，改为「2027 未羊 / 羊年限定 / 丁未羊年 · 羊毛暖金限定」三层独立排版，桌面与手机均不重叠。
+- 主题提示文案合入正式排版，不再使用覆盖式伪元素；studio.css / studio.js 缓存参数更新。
+- 本修订只替换 2.2.0 的构建物与云端 jar；不新增版本号、标签或目录，服务器地址与访问码不变。

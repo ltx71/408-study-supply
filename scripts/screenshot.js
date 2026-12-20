@@ -229,6 +229,16 @@ async function main() {
   await goto("/#/hub");
   await sleep(400);
   await cdp.shot(path.join(OUT, "12-补给宇宙.png"), s);
+  await click("#tideDock");
+  await sleep(700);
+  await cdp.shot(path.join(OUT, "25-主题面板羊年限定.png"), s);
+  await click("#skins button:last-child");
+  await sleep(900);
+  await cdp.shot(path.join(OUT, "26-羊年限定主题.png"), s);
+  await click("#skins button:first-child");
+  await sleep(700);
+  await click("#leave");
+  await sleep(300);
 
   /* 0.1 王者空间 */
   console.log("0/11 王者峡谷题库");
