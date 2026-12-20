@@ -5,7 +5,8 @@
     ['薄荷森林','自然','#07372e','#adeda1','♧'],
     ['蜜橘星球','趣味','#492332','#ffca78','☀'],
     ['极光雪境','冬季纪念','#152b59','#9feaff','❄'],
-    ['星鲸之夜','今日限定','#271556','#d3bdff','✦']
+    ['星鲸之夜','今日限定','#271556','#d3bdff','✦'],
+    ['羊年限定','2027 未羊','#3b1e17','#ffd9a0','羊']
   ];
   const root = document.documentElement;
   const read = k => {try {return localStorage.getItem('isles17:'+k)} catch {}};
@@ -51,7 +52,19 @@
     tile.style.setProperty('--sea',dark);
     tile.style.setProperty('--foam',light);
     tile.innerHTML = `<i>${icon}</i><small>${label}</small>${name}`;
-    tile.onclick = () => {selected=i; save('skin',i); if(document.startViewTransition && !root.hasAttribute("data-eco") && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(render); else render()};
+    tile.onclick = () => {
+      selected = i; save('skin', i);
+      if (document.startViewTransition && !root.hasAttribute("data-eco") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        try {
+          const vt = document.startViewTransition(render);
+          if (vt) {
+            if (vt.finished && vt.finished.catch) vt.finished.catch(() => {});
+            if (vt.ready && vt.ready.catch) vt.ready.catch(() => {});
+            if (vt.updateCallbackDone && vt.updateCallbackDone.catch) vt.updateCallbackDone.catch(() => {});
+          }
+        } catch (e) { render(); }
+      } else render();
+    };
     get('#skins').append(tile);
     return tile;
   });
@@ -61,6 +74,7 @@
     root.style.setProperty('--sea',dark);
     root.style.setProperty('--foam',light);
     root.toggleAttribute('data-island',selected!==0);
+    root.dataset.skin = selected===6 ? 'sheep' : '';
     tiles.forEach((t,i) => {
       t.disabled = i===5 && score<10;
       t.setAttribute('aria-pressed',i===selected);

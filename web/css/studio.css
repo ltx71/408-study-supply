@@ -104,3 +104,49 @@ body>#tideDock:after{content:" · 花圃"}
 }
 @media(max-width:374px){.topbar .brand-text{display:none}}
 @media(max-width:319px){.topbar .streak-chip{display:none}}
+
+/* 2027 未羊年限定主题 · 暖红、羊毛与香槟金 */
+#skins button:last-child {
+  grid-column: 1 / -1;
+  background:
+    radial-gradient(circle at 8px 8px, #fff4dc33 3px, transparent 3.5px) 0 0 / 19px 19px,
+    radial-gradient(ellipse at 95% 0%, #ffd9a055, transparent 58%),
+    linear-gradient(125deg, #4b271b, #7b3a23) !important;
+  border-color: #ffd9a077 !important;
+}
+#skins button:last-child::after {
+  content: "2027 丁未羊年 · 羊毛暖金限定";
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  color: #ffe7bd;
+  font: 600 11px/1.2 system-ui;
+  letter-spacing: .04em;
+}
+html[data-skin="sheep"] body {
+  --sv-gold: #ffd18a;
+  --sv-ink: #3b1e17;
+  --accent: #e9674e;
+}
+html[data-skin="sheep"] body:is(.is-locked,.is-hub,.is-space),
+html[data-skin="sheep"] body :is(.login-card,.hub-hero,.space-card,.space-hero,.login-screen) {
+  background:
+    radial-gradient(circle at 8px 8px, rgba(255, 244, 220, .13) 2.6px, transparent 3.1px) 0 0 / 21px 21px,
+    radial-gradient(ellipse at 90% 0%, rgba(255, 217, 160, .34), transparent 56%),
+    linear-gradient(145deg, #4b271b, #2a1510) !important;
+  border-color: rgba(255, 217, 160, .5) !important;
+}
+html[data-skin="sheep"] body :is(.login-title,.hub-title em,.login-build) { color: #ffe4b8 !important; }
+html[data-skin="sheep"] body .btn.btn--primary {
+  background: linear-gradient(120deg, #ffd9a0, #ffad8e) !important;
+  color: #3b1e17 !important;
+  border-color: transparent !important;
+}
+html[data-skin="sheep"] #tideDock,
+html[data-skin="sheep"] #tide button {
+  color: #3b1e17;
+  background: linear-gradient(120deg, #ffe4b8, #ffb79d);
+  border-color: #ffe4b8;
+}
+html[data-skin="sheep"] #tideDock { box-shadow: 0 0 0 3px #e9674e33, 0 8px 26px #0004; }
+html[data-skin="sheep"] #tideDock::before { content: "羊年限定 · "; font-weight: 700; }

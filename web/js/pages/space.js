@@ -9,6 +9,7 @@ import { getSpace, categoryName } from "../spaces.js";
 import { SPACE_MODULES, biliSearch } from "../modules.js";
 import { openTool } from "../space-tools.js";
 import { getPoster, choosePoster } from "../posters.js";
+import { principleForSpace } from "../principles-data.js?v=17c";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -647,7 +648,8 @@ export async function render(view, ctx) {
         h("span", null, icon("star"), h("b", { text: String(state.xp || 0) }), " XP"),
         h("span", null, icon("flame"), h("b", { text: String(state.streak || 0) }), " 天"),
         h("span", null, icon("target"), h("b", { text: String(state.correct || 0) }), " 题答对")
-      )
+      ),
+      h("a", { class: "space-principle-link", href: "#/principles?id=" + principleForSpace(space.id) + "&from=space:" + encodeURIComponent(space.id) }, "进入 3D 原理实验室 →")
     ),
     h("div", { class: "space-hero__rank" },
       h("small", { text: "当前阶位" }),

@@ -161,7 +161,8 @@ async function main() {
   await ensureDemoData(bank);
 
   const edge = spawn(EDGE, [
-    "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+    "--headless=new", "--hide-scrollbars", "--no-first-run", "--enable-webgl",
+    "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
     "--no-default-browser-check", "--remote-allow-origins=*",
     "--force-device-scale-factor=1", "--window-size=1440,1000",
     "--remote-debugging-port=" + PORT, "--user-data-dir=" + PROFILE, "about:blank",
@@ -273,6 +274,20 @@ async function main() {
   await evaluate("document.querySelector('.space-modules')?.scrollIntoView({block:'start'}); window.scrollBy(0,-80)");
   await sleep(700);
   await cdp.shot(path.join(OUT, "21-峡谷训练舱.png"), s);
+
+  /* 0.6 原理实验室 3D */
+  console.log("0/11 原理实验室 · 化学");
+  await goto("/#/principles");
+  await sleep(4200);
+  await cdp.shot(path.join(OUT, "22-原理实验室化学.png"), s);
+  await click('.prism-tabs [data-tab="basic"]');
+  await sleep(900);
+  await cdp.shot(path.join(OUT, "23-原理实验室概念.png"), s);
+
+  console.log("0/11 原理实验室 · 物理");
+  await goto("/#/principles?id=physics");
+  await sleep(3600);
+  await cdp.shot(path.join(OUT, "24-原理实验室物理.png"), s);
 
   /* 1. 今日签到 */
   console.log("1/11 今日签到");

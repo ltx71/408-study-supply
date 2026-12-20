@@ -1,4 +1,5 @@
 import {atlas} from '../lab.js?v=17';
+import {labBand} from '../principles-band.js?v=17c';
 /**
  * 答案群岛 · 空间选择大厅
  * 先选区域，再进入一个独立世界；每个世界有自己的视觉、签到与练习方式。
@@ -192,7 +193,7 @@ export async function render(view) {
   paintTabs();
   paintGrid();
   view.innerHTML = "";
-  root.querySelector(".hub-browser").before(atlas());
+  root.querySelector(".hub-browser").before(labBand(), atlas());
   view.appendChild(root);
 
   const onHubCat = (event) => {

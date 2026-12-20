@@ -1,4 +1,5 @@
 import {islands} from './islands.js?v=17';
+import {principleForLab} from './principles-data.js?v=17c';
 function mix(items){
   const a=[...items];
   for(let i=a.length-1;i>0;i--){
@@ -19,7 +20,7 @@ export function lab(view,index){
   const el=document.createElement('article');
   el.className='lab17 '+pattern;
   el.style.setProperty('--lab',hue);
-  el.innerHTML=`<a href="#/hub">‹ 返回群岛</a><header><i>${mark}</i><small>AFTER SCHOOL　/　${subject}</small><h1>${title}</h1><p>${intro}</p></header>
+  el.innerHTML=`<a href="#/hub">‹ 返回群岛</a><header><i>${mark}</i><small>AFTER SCHOOL　/　${subject}</small><h1>${title}</h1><p>${intro}</p><a class="lab17__principle" href="#/principles?id=${principleForLab(index)}&from=lab:${index}">进入 3D 原理实验室 →</a></header>
   <nav><button>判断快答</button><button>翻卡自测</button><button>记忆配对</button></nav>
   <section aria-live="polite"></section><p class="record"></p>`;
   view.replaceChildren(el);
