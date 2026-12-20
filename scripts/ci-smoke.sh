@@ -70,6 +70,7 @@ echo "CI smoke test passed: health + static login form + gzip CSS"
 kill "$PID"
 wait "$PID" || true
 PID=""
+sleep 0.5
 cd "$WORK"
 cp -R "$ROOT/lib" .
 cp "$ROOT/release/app.jar" ./app.jar
@@ -84,12 +85,36 @@ java -Dfile.encoding=UTF-8 -Ddsh408.testMode=true -Dapp.home="$WORK" \
   -jar ./app.jar --host=127.0.0.1 --port="$PORT" >tls.log 2>&1 &
 PID=$!
 base="https://127.0.0.1:$PORT"
-curl -fsS --cacert .tls/server.pem --retry 8 --retry-connrefused --retry-delay 1 \
-  "$base/api/health" >tls-health.json || { grep -E "Exception|Error|Caused by" tls.log || true; exit 1; }
-grep -q '"version":"2.1.0"' tls-health.json
+# 冷启动 + TLS 握手可能比第一个 HTTP 进程慢；做有界重试，失败时打印 tls.log 方便诊断。
+TLS_OK=0
+for _ in $(seq 1 60); do
+  if curl -fsS --connect-timeout 2 --max-time 4 --cacert .tls/server.pem \
+    "$base/api/health" >tls-health.json 2>/dev/null; then
+    TLS_OK=1
+    break
+  fi
+  if ! kill -0 "$PID" 2>/dev/null; then
+    echo "TLS release server exited early:"
+    cat tls.log || true
+    exit 1
+  fi
+  sleep 0.5
+done
+if [ "$TLS_OK" -ne 1 ]; then
+  echo "TLS release server did not become ready:"
+  cat tls.log || true
+  exit 1
+fi
+grep -q '"version":"2.2.0"' tls-health.json
 curl -fsS --cacert .tls/server.pem "$base/" -o tls-index.html
-grep -q 'v1.7 · BUILD 2.1.0' tls-index.html
+grep -q 'v1.7 · BUILD 2.2.0' tls-index.html
 curl -fsS --cacert .tls/server.pem -d 'nickname=ci_test&code=TEST408' \
   -D tls.headers -o /dev/null "$base/api/auth/enter-form"
 grep -qi '^set-cookie: DSH408USER=.*HttpOnly.*Secure' tls.headers
-echo "TLS smoke test passed: release JAR + certificate + login cookie"
+# 新实验室的静态资源必须随发行包发出，且 Three.js 为本地内置。
+curl -fsS --cacert .tls/server.pem "$base/js/principles-data.js" -o principles-data.js
+grep -q 'PRINCIPLES' principles-data.js
+curl -fsS --cacert .tls/server.pem "$base/vendor/three.module.min.js" -o three.module.min.js
+test -s three.module.min.js
+curl -fsS --cacert .tls/server.pem "$base/css/all.css" | grep -q 'hub-prism'
+echo "TLS smoke test passed: release JAR + certificate + login cookie + 3D lab assets"
