@@ -1,6 +1,6 @@
-# 答案群岛 v1.8 · 公网 HTTPS
+# 答案群岛 v1.8.1 · 公网 HTTPS
 
-已有 HTTPS 的服务器请直接按 [2.3.0 升级步骤](release-v2.3.0.md) 更新。以下流程仅用于首次迁移。
+已有 HTTPS 的 Windows 服务器可下载[构建 2.3.1 的更新包](https://github.com/ltx71/408-study-supply/releases/download/v2.3.1/lab181.zip)，将压缩包与发布页上的 SHA-256 核对后，解压到新目录。在该目录的管理员 PowerShell 中运行 `.\deploy\update-cloud.ps1 -CheckOnly`，确认通过后再运行 `.\deploy\update-cloud.ps1`。更新脚本会备份旧应用，替换应用文件，然后检查健康接口。请保留原有的数据、证书和数据库。以下流程仅用于首次迁移。
 
 适用于原有 Windows x64 部署，要求已有 C:\dsh408\app、DSH408 服务、run-server.bat 和 NSSM。不要为了更新重装系统、运行首次建站脚本或重新创建数据库。
 

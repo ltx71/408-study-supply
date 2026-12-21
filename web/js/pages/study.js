@@ -1,4 +1,5 @@
-import {tracks,trackNav} from "../paths.js";
+import {href} from "../journey.js";
+import {tracks,trackNav} from "../paths.js?v=181";
 /**
  * 408 上岸岛 · 考点图谱
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
@@ -18,8 +19,8 @@ export async function render(view, ctx) {
   }
 
   let subjectFilter = Object.hasOwn(tracks,ctx.route.query?.subject) ? ctx.route.query.subject : "all";
-  let search = "";
-  let sortByFrequency = true;
+  let search = ctx.route.query.q||"";
+  let sortByFrequency = ctx.route.query.order!=="default";
   let destroyed = false;
 
   const subjects = meta.subjects || [];
@@ -28,27 +29,12 @@ export async function render(view, ctx) {
   );
 
   function startQuiz(options) {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({back:currentUrl()});
     if(subjectFilter !== "all") params.set("subject",subjectFilter);
     Object.entries(options).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
     });
     location.hash = "#/quiz?" + params.toString();
-  }
-
-  function pageHead() {
-    return h("div", { class: "page-head" },
-      h("div", null,
-        h("div", { class: "eyebrow", text: "KNOWLEDGE ATLAS" }),
-        h("h1", { class: "page-head__title" }, "408 考点图谱"),
-        h("p", { class: "page-head__sub", text: "按 2020-2025 年 408 高频考点组织为 40 个专题，每个专题含 1 道真题母题与 3 道变式，配标准解析、命题陷阱与知识要点。" })
-      ),
-      h("div", { class: "page-head__actions" },
-        h("span", { class: "sticker", text: "160 道题 · 本地题库" }),
-        h("button", { class: "btn btn--sm btn--ghost", type: "button", onClick: () => startQuiz({ mode: "weak", count: 8 }) },
-          icon("target"), h("span", { text: "弱项强化" }))
-      )
-    );
   }
 
   function hero() {
@@ -57,13 +43,13 @@ export async function render(view, ctx) {
     return h("section", { class: "study-hero" },
       h("div", { class: "study-hero__main" },
         h("span", { class: "eyebrow", text: "408 STUDY ATLAS" }),
-        h("h2", { class: "study-hero__title" }, "把 408 拆成", h("br"), h("em", { text: "可复习的专题" })),
-        h("p", { class: "study-hero__sub", text: "从高频考点进入，按专题完成母题与变式。每题提供标准解析、命题陷阱、解题步骤与知识要点，便于逐项核对。" }),
+        h("h2", { class: "study-hero__title" }, "四科综合练习"),
+        h("p", { class: "study-hero__sub", text: "挑一个考点练四道题，或者从四科里随机抽八道。" }),
         h("div", { class: "study-hero__actions" },
           h("button", { class: "btn btn--yellow", type: "button", onClick: () => startQuiz({ mode: "random", count: 8 }) },
             icon("zap"), h("span", { text: "随机练习 8 题" })),
           h("button", { class: "btn btn--ghost", type: "button", onClick: () => startQuiz({ mode: "weak", count: 8 }) },
-            icon("target"), h("span", { text: "弱项强化" }))
+            icon("target"), h("span", { text: "再练薄弱题" }))
         )
       ),
       h("div", { class: "study-hero__stats" },
@@ -71,35 +57,6 @@ export async function render(view, ctx) {
         h("div", { class: "hero-stat" }, h("b", { text: String(meta.totalQuestions) }), h("small", { text: "题目总数" })),
         h("div", { class: "hero-stat" }, h("b", { text: String(answered) }), h("small", { text: "累计作答" })),
         h("div", { class: "hero-stat" }, h("b", { text: formatPercent(accuracy) }), h("small", { text: "当前正确率" }))
-      )
-    );
-  }
-
-  function subjectCards() {
-    return h("div", { class: "subject-strip" },
-      subjects.map((subject) =>
-        h("button", {
-          class: "subject-card" + (subjectFilter === subject.code ? " is-active" : ""),
-          type: "button",
-          style: { "--subj": subject.color },
-          onClick: () => {
-            subjectFilter = subjectFilter === subject.code ? "all" : subject.code;
-            updateAll();
-          },
-        },
-          h("div", { class: "subject-card__top" },
-            h("span", { class: "subject-card__code", text: subject.code }),
-            h("span", { class: "subject-card__count", text: (subject.questionCount || 0) + " 题" })
-          ),
-          h("b", { text: subject.name }),
-          h("div", { class: "subject-card__meta" },
-            h("span", { text: subject.topicCount + " 个考点" }),
-            h("span", { text: (subject.answered || 0) + " 次作答" })
-          ),
-          h("div", { class: "progress" },
-            h("div", { class: "progress__bar", style: { width: (subject.progress || 0) + "%" } })
-          )
-        )
       )
     );
   }
@@ -153,7 +110,7 @@ export async function render(view, ctx) {
           h("div", { class: "progress" },
             h("div", { class: "progress__bar", style: { width: (topic.progress || 0) + "%" } })
           ),
-          h("small", { text: topic.answered ? "已作答 " + topic.answered + " 次 · 正确率 " + formatPercent(topic.accuracy) : "还没开荒 · 4 道题等你" })
+          h("small", { text: topic.answered ? "已作答 " + topic.answered + " 次 · 正确率 " + formatPercent(topic.accuracy) : "4 道题 · 未练习" })
         )
       ),
       h("div", { class: "topic-card__bottom" },
@@ -174,7 +131,7 @@ export async function render(view, ctx) {
     if (!list.length) {
       return h("div", { class: "empty-state" },
         h("div", { class: "empty-state__icon", text: "🔍" }),
-        h("h3", { text: "这个关键词暂时没埋伏到考点" }),
+        h("h3", { text: "没找到匹配的考点" }),
         h("p", { text: "换个词试试，比如“Cache”“PV”“TCP”“KMP”。" }),
         h("button", { class: "btn btn--primary", type: "button", onClick: () => {
           search = "";
@@ -208,7 +165,9 @@ export async function render(view, ctx) {
             value: search,
             "aria-label": "搜索考点",
             onInput: debounce((event) => {
+              if(destroyed)return;
               search = event.target.value;
+              ctx.replaceRoute(currentUrl());
               updateTopicsHost();
             }, 160),
           })
@@ -245,15 +204,16 @@ export async function render(view, ctx) {
   }
 
   function updateSubjectsHost() {
-    const host = document.getElementById("subjectStripHost");
-    if (host) mount(host, subjectCards());
     syncFilterPills();
   }
 
+  function currentUrl(){
+    return href("study",{subject:subjectFilter==="all"?null:subjectFilter,q:search,order:sortByFrequency?null:"default"});
+  }
   function updateAll() {
     if (destroyed) return;
     // 只更新受影响的区域，避免每次筛选/排序都把 40 张考点卡整页重建。
-    history.replaceState(null,"",subjectFilter==="all"?"#/study":"#/study?subject="+subjectFilter);
+    ctx.replaceRoute(currentUrl());
     mount(view.querySelector("#pathHost"),subjectFilter==="all"?hero():trackNav(h,subjectFilter));
     updateSubjectsHost();
     updateTopicsHost();
@@ -261,9 +221,9 @@ export async function render(view, ctx) {
 
   function body() {
     return h("div", { class: "study-page" },
-      pageHead(),
+      h("a",{class:"trail",href:"#/signin",text:"← 计算机 408"}),
       h("div",{id:"pathHost"}, subjectFilter === "all" ? hero() : trackNav(h,subjectFilter)),
-      h("div", { id: "subjectStripHost" }, subjectCards()),
+
       h("div", { class: "section-head", style: { "margin-bottom": "0" } },
         h("div", null,
           h("div", { class: "eyebrow", text: "ALL TOPICS" }),

@@ -6,8 +6,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $App = 'C:\dsh408\app'
-$Version = '2.3.0'
-$Expected = 'B7F81414A5B1E5A4067339F1D3194951A48E356B45CC75890BDD37C2B4AC2DC0'
+$Version = '2.3.1'
+$Expected = '07459B0F3603CB092F8F7B2CC2FCA958A27BB6F056ABCE7A673D4282FFBD66C2'
 if (!(Test-Path -LiteralPath $Jar -PathType Leaf) -or (Get-FileHash -LiteralPath $Jar).Hash -ne $Expected) {
     throw '请使用同一发行包里的 release\app.jar，校验未通过。'
 }

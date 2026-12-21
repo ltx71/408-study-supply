@@ -111,7 +111,7 @@ export async function render(view, ctx) {
                 toast(ok ? "报告摘要已复制。" : "复制失败，请手动选择文本。", ok ? "success" : "error");
               },
             }, icon("share"), h("span", { text: "复制报告摘要" })),
-            h("a", { class: "btn btn--ghost", href: "#/quiz?mode=weak&count=8" },
+            h("a", { class: "btn btn--ghost", href: "#/quiz?mode=weak&count=8&back=%23%2Fprofile" },
               icon("zap"), h("span", { text: "查看提升建议" }))
           )
         )
@@ -222,7 +222,7 @@ export async function render(view, ctx) {
             h("div", { class: "subject-bar__head" },
               h("i"),
               h("span", { text: subject.name }),
-              h("em", { text: subject.answered ? subject.correct + "/" + subject.answered + " · " + formatPercent(subject.accuracy) : "未开荒" })
+              h("em", { text: subject.answered ? subject.correct + "/" + subject.answered + " · " + formatPercent(subject.accuracy) : "还没练过" })
             ),
             h("div", { class: "progress" },
               h("div", { class: "progress__bar", style: { width: (subject.answered ? subject.accuracy : 0) + "%" } })
@@ -310,7 +310,7 @@ export async function render(view, ctx) {
         h("div", { style: { display: "flex", "flex-direction": "column", gap: "6px", "margin-top": "7px" } },
           weak.map((topic) =>
             h("a", {
-              href: "#/quiz?topic=" + encodeURIComponent(topic.id) + "&count=4",
+              href: "#/quiz?topic=" + encodeURIComponent(topic.id) + "&count=4&back=%23%2Fprofile",
               style: { display: "flex", "align-items": "center", gap: "8px", padding: "7px 9px", background: "var(--paper)", "border-radius": "9px", "font-size": "10.5px" },
             },
               h("span", { style: { width: "6px", height: "6px", "border-radius": "50%", background: "var(--coral)" } }),
@@ -343,11 +343,12 @@ export async function render(view, ctx) {
 
   function page() {
     return h("div", { class: "profile-page" },
+      h("a",{class:"trail",href:"#/progress",text:"← 学习记录"}),
       h("div", { class: "page-head" },
         h("div", null,
           h("div", { class: "eyebrow", text: "MY PROFILE · 408" }),
           h("h1", { class: "page-head__title" }, "408 ", h("span", { class: "highlight", text: "学力报告" })),
-          h("p", { class: "page-head__sub", text: "基于作答记录生成的学习画像：能力结构、阶段定位与下一步建议。" })
+          h("p", { class: "page-head__sub", text: "看看哪科进步了，哪几道题还值得再练。" })
         ),
         h("div", { class: "page-head__actions" },
           h("button", { class: "btn btn--sm btn--ghost", type: "button", onClick: async () => {

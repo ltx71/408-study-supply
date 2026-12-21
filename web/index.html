@@ -11,17 +11,20 @@
   <meta name="dsh-authed" content="0">
   <meta name="author" content="罗天祥">
   <meta name="copyright" content="本产品全部版权归 罗天祥 所有">
-  <meta name="description" content="答案群岛 Answer Isles：408 上岸岛、词岛奇遇、零点旅店、六座游戏岛与更多奇遇。">
-  <title>答案群岛 Answer Isles · 每一道题，都是一座岛的入口</title>
+  <meta name="description" content="答案群岛 Answer Isles：走进海边藏书阁，挑一门课、转动 3D 模型，或复习昨天的错题。">
+  <title>答案群岛 · 海边藏书阁</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- 放在样式之前：浏览器先并行拉 JS 模块，不被内联 CSS 的解析拖住。 -->
   <link rel="modulepreload" href="/js/api.js">
   <link rel="modulepreload" href="/js/ui.js?v=20261216a">
   <link rel="modulepreload" href="/js/scene.js?v=20261216a">
   <link rel="modulepreload" href="/js/pages/signin.js?v=20261216a">
-  <link rel="stylesheet" href="/css/all.css?v=18a">
-<link rel="stylesheet" href="/css/studio.css?v=18a"><script defer src="/js/studio.js?v=18a"></script><link rel="stylesheet" href="/css/paths.css?v=18a"></head>
-<body>
+  <link rel="stylesheet" href="/css/all.css?v=181">
+<link rel="stylesheet" href="/css/studio.css?v=181"><script defer src="/js/studio.js?v=181"></script><link rel="stylesheet" href="/css/paths.css?v=181">
+  <link rel="stylesheet" href="/css/harbor.css?v=181">
+  <link rel="prefetch" href="/img/observatory.jpg">
+</head>
+<body class="is-locked" id="isles">
   <div class="ambient" aria-hidden="true">
     <span class="ambient-blob ambient-blob--1"></span>
     <span class="ambient-blob ambient-blob--2"></span>
@@ -30,41 +33,14 @@
 
   <header class="topbar">
     <a class="brand" href="#/hub" aria-label="答案群岛首页">
-      <span class="brand-mark" aria-hidden="true">
-        <span class="brand-orbit"></span>
-        <b>∞</b>
-      </span>
+      <svg class="isle-emblem" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#087c87"/><path d="M21 8v18H8zM24 12l11 14H24Z" fill="#e5ffff"/><path d="M8 31q4-3 9 0t10 0 9 0" fill="none" stroke="#98ffee" stroke-width="2.6" stroke-linecap="round"/><circle fill="#ffcc77" cx="31" cy="11" r="3.5"/></svg>
       <span class="brand-text">
         <strong>答案群岛</strong>
         <small>ANSWER ISLES</small>
       </span>
     </a>
 
-    <nav class="mainnav" aria-label="主导航">
-      <span class="nav-liquid" aria-hidden="true"></span>
-      <a class="mainnav-link" data-nav="signin" href="#/signin">
-        <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
-        <span>今日</span>
-      </a>
-      <a class="mainnav-link" data-nav="study" href="#/study">
-        <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
-        <span>考点</span>
-      </a>
-      <a class="mainnav-link" data-nav="wrong" href="#/wrong">
-        <svg class="icon" aria-hidden="true"><use href="#i-notebook"></use></svg>
-        <span>错题</span>
-        <em class="nav-dot" id="wrongDot" hidden></em>
-      </a>
-      <a class="mainnav-link" data-nav="profile" href="#/profile">
-        <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg>
-        <span>报告</span>
-      </a>
-      <a class="mainnav-link" data-nav="principles" href="#/principles">
-        <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
-        <span>原理</span>
-        <em class="nav-new">3D</em>
-      </a>
-    </nav>
+    <nav class="mainnav" aria-label="主导航"></nav>
 
     <div class="top-actions">
       <a class="streak-chip" href="#/signin" title="连续签到天数">
@@ -75,9 +51,9 @@
         <svg class="icon icon-sound-on" aria-hidden="true"><use href="#i-volume"></use></svg>
         <svg class="icon icon-sound-off" aria-hidden="true"><use href="#i-mute"></use></svg>
       </button>
-      <a class="user-chip" href="#/profile" id="userChip" title="我的档案">
+      <a class="user-chip" href="#/progress" id="userChip" title="我的档案">
         <span class="avatar" id="userAvatar">罗</span>
-        <span class="user-meta"><b id="userName">罗天祥</b><small id="userMeta">408 在逃考生</small></span>
+        <span class="user-meta"><b id="userName">罗天祥</b><small id="userMeta">我的学习记录</small></span>
       </a>
     </div>
   </header>
@@ -89,62 +65,47 @@
         <div class="login-brand">
           <span class="avatar">∞</span>
           <div>
-            <h1 class="login-title">今晚，去哪座岛？</h1>
-            <p class="login-sub">用昵称 + 访问码登岛。同一张船票，会回到同一份档案。</p>
+            <h1 class="login-title">欢迎来到答案群岛</h1>
+            <p class="login-sub">第一次来，给自己起个昵称。回来时用原来的昵称就好。</p>
           </div>
         </div>
         <form class="login-form" method="post" action="/api/auth/enter-form">
           <p class="login-error" id="loginError" hidden></p>
           <div class="field">
             <label for="loginNickname">昵称</label>
-            <input class="input" id="loginNickname" name="nickname" type="text" maxlength="16" autocomplete="username" placeholder="2-16 位中文 / 字母 / 数字">
+            <input class="input" id="loginNickname" name="nickname" type="text" maxlength="16" autocomplete="username" placeholder="2–16 位，支持中文、字母和数字">
           </div>
           <div class="field">
-            <label for="loginCode">访问码</label>
-            <input class="input" id="loginCode" name="code" type="text" maxlength="32" autocomplete="off" placeholder="服务窗口里显示的访问码">
+            <label for="loginCode">邀请码</label>
+            <input class="input" id="loginCode" name="code" type="password" maxlength="32" autocomplete="off" placeholder="输入邀请码">
           </div>
-          <button class="btn btn--primary btn--lg btn--block" type="submit"><span>登岛</span></button>
+          <button class="btn btn--primary btn--lg btn--block" type="submit"><span>进入藏书阁</span></button>
         </form>
-        <p class="login-hint">访问码是船票：向站长要一张；本地启动窗口或 data/access-code.txt 也能查到。</p>
-        <p class="login-foot">答案群岛 · 档案存在这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有</p>
-        <p class="login-build">v1.8 · BUILD 2.3.0 · 2026-12-21 · Answer Isles</p>
+        <p class="login-hint">邀请码由站点管理员提供。如果在本机运行，可在启动窗口查看。</p>
+        <p class="login-foot">答案群岛　·　海边藏书阁</p>
+        <p class="login-build">v1.8.1 · BUILD 2.3.1 · 2026-12-21 · Answer Isles</p>
       </div>
     </div>
     <div class="boot-screen">
       <div class="boot-orbit"><span>408</span></div>
-      <p>正在给脑细胞加油…</p>
+      <p>正在打开…</p>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="footer-left">
       <span class="footer-dot"></span>
-      <span>答案群岛 · 每一道题，都是一座岛的入口</span>
+      <span>答案群岛　v1.8.1</span>
     </div>
     <div class="footer-right">
       <button class="link-btn" id="aboutBtn" type="button">关于作品</button>
       <span class="footer-sep">/</span>
       <span>© 2026 罗天祥 版权所有</span>
-      <span class="footer-sep">/</span>
-      <span>本产品全部版权归罗天祥所有</span>
+
     </div>
   </footer>
 
-  <nav class="mobile-tabbar" aria-label="移动端导航">
-    <span class="dock-liquid" aria-hidden="true"></span>
-    <a class="tabbar-link" data-nav="signin" href="#/signin">
-      <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>今日</span>
-    </a>
-    <a class="tabbar-link" data-nav="study" href="#/study">
-      <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><span>考点</span>
-    </a>
-    <a class="tabbar-link" data-nav="wrong" href="#/wrong">
-      <svg class="icon" aria-hidden="true"><use href="#i-notebook"></use></svg><span>错题</span>
-    </a>
-    <a class="tabbar-link" data-nav="profile" href="#/profile">
-      <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><span>报告</span>
-    </a>
-  </nav>
+  <nav class="mobile-tabbar" aria-label="移动端导航"></nav>
 
   <div id="musicWidget"></div>
   <div id="modalRoot"></div>
@@ -194,6 +155,6 @@
     </defs>
   </svg>
 
-  <script type="module" src="/js/app.js?v=18a"></script>
+  <script type="module" src="/js/app.js?v=181"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 (() => {
   const themes = [
-    ['夜潮群岛','原版','#102a38','#7fe3d4','☾'],
+    ['晴海晨光','原版','#102a38','#7fe3d4','☾'],
     ['樱花邮局','春日','#431e40','#ffb7cf','✿'],
     ['薄荷森林','自然','#07372e','#adeda1','♧'],
     ['蜜橘星球','趣味','#492332','#ffca78','☀'],
@@ -22,10 +22,10 @@
   panel.id = 'tide';
   panel.setAttribute('aria-label','主题与每日挑战');
   panel.innerHTML = `
-    <header><div><small>ANSWER ISLES　/　1.7</small><h2>我的海岛</h2></div><button id="leave" aria-label="关闭">×</button></header>
-    <section><strong>今日航程 · 408</strong><b id="count"></b>
+    <header><div><small>答案群岛　/　1.8.1</small><h2>外观与专注</h2></div><button id="leave" aria-label="关闭">×</button></header>
+    <section><strong>今日挑战</strong><b id="count"></b>
     <progress max="10"></progress><div id="badges"></div>
-    <small>本机今日每答对一次前进一步，满 10 次解锁星鲸之夜。</small></section>
+    <small>在任意空间答对选择题或判断题，累计 10 次解锁今天的星鲸之夜。</small></section>
     <div id="skins"></div>
     <footer><button id="focus"></button><button id="lite">省电模式</button></footer>`;
   document.body.prepend(dock);document.body.append(panel);
@@ -76,6 +76,7 @@
     root.style.setProperty('--sea',dark);
     root.style.setProperty('--foam',light);
     root.toggleAttribute('data-island',selected!==0);
+    root.dataset.palette=String(selected);
     root.dataset.skin = selected===6 ? 'sheep' : '';
     tiles.forEach((t,i) => {
       t.disabled = i===5 && score<10;

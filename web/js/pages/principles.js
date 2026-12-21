@@ -1,20 +1,25 @@
+import {safeBack} from "../journey.js";
 import {mountCase} from "../cases.js";
 import {lessonFor} from "../experiments.js";
-import {directory,tracks,branchFor} from "../paths.js";
+import {directory,tracks,branchFor} from "../paths.js?v=181";
 import {elements,picker} from "../elements.js";
 /* 原理实验室 · 3D 交互 + 基础/进阶概念 + 图解
  * © 2026 罗天祥
  */
-import { PRINCIPLES, PRINCIPLES_BY_ID } from "../principles-data.js?v=18a";
+import { PRINCIPLES, PRINCIPLES_BY_ID } from "../principles-data.js?v=181";
 import { conceptFigure } from "../concept-diagrams.js";
 import { getSpace } from "../spaces.js";
-import { islands } from "../islands.js";
+import { islands } from "../islands.js?v=181";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export async function render(view, ctx) {
   const id = ctx.route.query.id || "chemistry";
-  const base = PRINCIPLES_BY_ID[id] || PRINCIPLES_BY_ID.chemistry;
+  if(!Object.hasOwn(PRINCIPLES_BY_ID,id)){
+    view.innerHTML='<div class="hall hall-empty"><h1>找不到这个实验</h1><a class="btn" href="#/library">打开实验目录</a></div>';
+    return {title:"实验目录"};
+  }
+  const base=PRINCIPLES_BY_ID[id];
   const lesson=Number(ctx.route.query.lesson)-1;
   const subject=Number.isInteger(lesson)&&base.concepts[lesson]?lessonFor(base,lesson):base;
   const chemistry=subject.id==="chemistry" && !subject.shape;
@@ -35,7 +40,9 @@ export async function render(view, ctx) {
   }
   if(from.startsWith("study:") && Object.hasOwn(tracks,from.slice(6))) back={href:"#/study?subject="+from.slice(6),label:"返回"+tracks[from.slice(6)][0]};
   if(from==="space:kaoyan408")back={href:"#/signin",label:"返回 408 分科"};
-  const fromQs = from ? "&from=" + encodeURIComponent(from) : "";
+  if(from==="library")back={href:"#/library",label:"实验目录"};
+  if(ctx.route.query.back)back={href:safeBack(ctx.route.query.back,"#/library"),label:ctx.route.query.back==="#/progress"?"学习记录":"返回列表"};
+  const fromQs=(from?"&from="+encodeURIComponent(from):"")+(ctx.route.query.back?"&back="+encodeURIComponent(back.href):"");
   const link=i=>"#/principles?id="+subject.id+(i>=0?"&lesson="+(i+1):"")+fromQs;
   const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || document.body.classList.contains("fx-lite");
 
@@ -48,7 +55,7 @@ export async function render(view, ctx) {
   page.innerHTML = `
     <div class="prism-shell">
       <div class="prism-crumb">
-        <a href="${esc(back.href)}">← ${esc(back.label)}</a><i>/</i><a href="#/principles${from ? "?from=" + encodeURIComponent(from) : ""}">原理实验室</a><i>/</i><b>${esc(subject.name)}</b>
+        <a href="${esc(back.href)}">← ${esc(back.label)}</a>${back.href.startsWith("#/library")?"":`<i>/</i><a href="#/library">实验目录</a>`}<i>/</i><b>${esc(subject.name)}</b>
         <span class="prism-crumb__count">${String(pos + 1).padStart(2, "0")} / ${PRINCIPLES.length}</span>
       </div>
       <header class="prism-head">
@@ -64,7 +71,7 @@ export async function render(view, ctx) {
 
       <nav class="lesson-nav" aria-label="本课模型">
         ${["主实验",...base.concepts.map(c=>c.term)].map((title,i)=>`<a href="${link(i-1)}" aria-current="${(i===0?!subject.shape:lesson===i-1)?'page':'false'}"><small>${i===0?"3D":String(i).padStart(2,"0")}</small> ${esc(title)}</a>`).join("")}
-        ${branch ? `<a href="#/study?subject=${branch}">本科题库 ↗</a>` : ""}
+        ${branch ? `<a href="#/study?subject=${branch}">分科练习 ↗</a>` : ""}
         ${["computer","kaoyan408"].includes(subject.id)?`<a href="#/principles?id=chip${fromQs}">拆 CPU ↗</a>`:""}
       </nav>
       <div class="prism-body">
@@ -78,7 +85,7 @@ export async function render(view, ctx) {
           ${chemistry ? `<div class="prism-variants"><small>中性原子 · 前 20 号</small>${picker()}</div>` : (subject.variants || []).length ? `<div class="prism-variants"><small>切换观察对象</small><div>${subject.variants.map((v, i) => `<button type="button" data-variant="${esc(v.id)}" aria-pressed="${i === 0}">${esc(v.label)}</button>`).join("")}</div></div>` : ""}
           <div class="prism-tip">
             <b>怎么玩</b>
-            <p>拖动旋转 · 滚轮 / 双指缩放 · 点结构高亮 · 点标注看位置。左侧换观察对象。</p>
+            <p>拖动旋转 · 滚轮 / 双指缩放 · 点结构高亮 · 点标注看位置。用按钮切换观察对象。</p>
           </div>
         </aside>
 
@@ -166,7 +173,7 @@ export async function render(view, ctx) {
             <p>教材与官方资料归各自权利人；本站只做原创可视化与学习导读，不复制教材原文、游戏角色或官方图片。游戏机制与数值以当前版本为准。</p>
           </details>
         </div>
-        <span>答案群岛 · 原理实验室 · v1.8</span>
+        <span>答案群岛 · 原理实验室 · v1.8.1</span>
       </footer>
     </div>`;
 
@@ -290,17 +297,17 @@ export async function render(view, ctx) {
       const lc = concepts[lectureIndex];
       panel.innerHTML = `
         <div class="prism-atlas">
-          <div class="prism-atlas__head"><small>ILLUSTRATED LECTURE</small><h3>${esc(subject.name)} · 图解讲义</h3><p>一页只讲一件事：先看图，再顺着“观察 → 直觉 → 关系”推导。点缩略图跳页。</p></div>
+          <div class="prism-atlas__head"><small>ILLUSTRATED LECTURE</small><h3>${esc(subject.name)} · 图解讲义</h3><p>先看图，再试着用自己的话解释。</p></div>
           ${lc ? `<article class="lecture-card" data-term="${esc(lc.term)}">
             <div class="lecture-top"><span>第 ${lectureIndex + 1} / ${total} 页</span><span class="concept-level concept-level--${lc.level === "进阶" ? "adv" : "base"}">${esc(lc.level)}</span></div>
             <div class="lecture-figure">${conceptFigure(lc, subject.tone)}</div>${subject.shape && lesson===lectureIndex?`<button class="to-model" type="button" data-observe>回到本页 3D 模型 ↑</button>`:`<a class="to-model" href="${link(lectureIndex)}">打开本页 3D 模型 ↗</a>`}
             <h4>${esc(lc.term)}${lc.en ? `<small>${esc(lc.en)}</small>` : ""}</h4>
             <ol class="lecture-steps">
               <li><b>先看图</b><span>${esc(lc.hook)}</span></li>
-              <li><b>说清楚</b><span>${esc(lc.definition)}</span></li>
-              <li><b>推直觉</b><span>${esc(lc.intuition)}</span></li>
-              ${lc.formula ? `<li><b>抓关系</b><span><code>${esc(lc.formula)}</code></span></li>` : ""}
-              <li><b>自己验</b><span>${esc(lc.check.q)}<details><summary>核对答案</summary>${esc(lc.check.a)}</details></span></li>
+              <li><b>定义</b><span>${esc(lc.definition)}</span></li>
+              <li><b>怎么想</b><span>${esc(lc.intuition)}</span></li>
+              ${lc.formula ? `<li><b>关键点</b><span><code>${esc(lc.formula)}</code></span></li>` : ""}
+              <li><b>试一试</b><span>${esc(lc.check.q)}<details><summary>核对答案</summary>${esc(lc.check.a)}</details></span></li>
             </ol>
             <div class="lecture-actions">
               <button type="button" data-lecture="${lectureIndex - 1}" ${lectureIndex === 0 ? "disabled" : ""}>← 上一页</button>
@@ -322,7 +329,7 @@ export async function render(view, ctx) {
       const list = concepts.map((c, i) => ({ c, i })).filter(({ c }) => c.level === level);
       panel.innerHTML = `
         <div class="prism-concepts">
-          <div class="prism-concepts__head"><small>${level === "基础" ? "FOUNDATIONS" : "GO FURTHER"}</small><h3>${esc(subject.name)} · ${level}概念</h3><p>${level === "基础" ? "先把定义、直觉和一句话记住；每张卡按 ① 定义 → ② 直觉 → ③ 关系 → ④ 自测 走一遍。" : "基础之上的关键区别、条件与反例；按 STEP 顺序读，读完点“我懂了”记录进度。"}</p></div>
+          <div class="prism-concepts__head"><small>${level === "基础" ? "FOUNDATIONS" : "GO FURTHER"}</small><h3>${esc(subject.name)} · ${level}概念</h3><p>${level === "基础" ? "先看例子，再试着回答卡片下面的问题。" : "注意条件变化后，原来的结论是否还成立。"}</p></div>
           ${list.length ? list.map(({ c, i }) => conceptCard(c, i)).join("") : `<p class="prism-empty">这部分概念还在整理。</p>`}
         </div>`;
     }
@@ -344,7 +351,7 @@ export async function render(view, ctx) {
     panel.querySelectorAll(".concept-next").forEach((b) => b.addEventListener("click", () => {
       const i = Number(b.dataset.index);
       const cur = concepts[i];
-      if (cur) { readSet.add(cur.term); saveRead(); }
+      if (!cur) return;
       const nextC = concepts[i + 1];
       if (!nextC) {
         activeTab = "3d";
@@ -470,6 +477,7 @@ export async function render(view, ctx) {
 
   // 挂载 3D
   const loading = page.querySelector(".lab-loading");
+  async function mountModel(){
   try {
     const mod = await import("../principles-engine.js?v=18a");
     if(!page.isConnected){
@@ -497,6 +505,7 @@ export async function render(view, ctx) {
     }
     status.textContent = "拖动旋转 · 双指缩放";
   } catch (err) {
+    if(!page.isConnected)return;
     console.warn("3D 实验室降级：", err);
     loading.hidden = true;
     const fb = page.querySelector(".lab-fallback");
@@ -506,6 +515,8 @@ export async function render(view, ctx) {
     controls.forEach((b) => { if (["pause", "auto", "reset", "labels", "zoom-in", "zoom-out", "fullscreen"].includes(b.dataset.act)) b.disabled = true; });
   }
 
+  }
+  mountModel();
   phone.addEventListener?.("change",placePicker);
   return {
     title: subject.name + " · 原理实验室",

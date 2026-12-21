@@ -1,5 +1,6 @@
-import {islands} from './islands.js?v=17';
-import {principleForLab} from './principles-data.js?v=17c';
+import {markAnswer} from "./catalog.js";
+import {islands} from './islands.js?v=181';
+import {principleForLab} from './principles-data.js?v=181';
 function mix(items){
   const a=[...items];
   for(let i=a.length-1;i>0;i--){
@@ -15,14 +16,15 @@ export function atlas(){
     `<a class="${pattern}" style="--lab:${hue}" href="#/space?id=lab-${i}"><i>${mark}</i><small>0${i+1}　${subject}</small>${title}</a>`).join('')+'</div>';
   return el;
 }
-export function lab(view,index){
+export function lab(view,index,origin="#/spaces",retry){
   const [subject,title,mark,hue,pattern,intro,bank]=islands[index];
   const el=document.createElement('article');
   el.className='lab17 '+pattern;
   el.style.setProperty('--lab',hue);
-  el.innerHTML=`<a href="#/hub">‹ 返回群岛</a><header><i>${mark}</i><small>AFTER SCHOOL　/　${subject}</small><h1>${title}</h1><p>${intro}</p><a class="lab17__principle" href="#/principles?id=${principleForLab(index)}&from=lab:${index}">进入 3D 原理实验室 →</a></header>
+  el.innerHTML=`<a href="#/hub">‹ 返回目录</a><header><i>${mark}</i><small>${subject}</small><h1>${title}</h1><p>${intro}</p><a class="lab17__principle" href="#/principles?id=${principleForLab(index)}&from=lab:${index}">看 3D 图解 →</a></header>
   <nav><button>判断快答</button><button>翻卡自测</button><button>记忆配对</button></nav>
   <section aria-live="polite"></section><p class="record"></p>`;
+  el.querySelector("a").href=origin;
   view.replaceChildren(el);
   const stage=el.querySelector('section'), modes=[...el.querySelectorAll('nav button')];
   let mode,deck,miss,n,round=0;
@@ -43,7 +45,8 @@ export function lab(view,index){
   }
   function finish(msg){
     record(true);
-    stage.innerHTML='<small>航程完成</small><h2>'+msg+'</h2>';
+    stage.innerHTML='<small>这轮练完了</small><h2>'+msg+'</h2>';
+    if(origin==="#/review")button("返回错题本",()=>location.hash=origin);
     if(miss.length)button('只练错题',()=>start(mode,miss));
     button('再来一轮',()=>start(mode));
   }
@@ -53,7 +56,8 @@ export function lab(view,index){
     const guess=Math.random()<.5?a:mix(bank.filter(x=>x!==item))[0][1];
     stage.innerHTML=`<small>第 ${n+1} / ${deck.length} 题</small><h2>${q}</h2>`;
     function check(ok){
-      if(!ok)miss.push(item); else if(mode===0)window.dispatchEvent(new Event("isles-water"));
+      markAnswer("lab-"+index,bank.indexOf(item),ok);
+      if(!ok)miss.push(item); else if(mode===0)window.dispatchEvent(new Event("isles-correct"));
       stage.innerHTML=`<small>${ok?'◆ 已掌握':'◇ 放入重练'}　·　${q}</small><h2>${a}</h2><p>${why}</p>`;
       button(++n===deck.length?'查看结果':'下一题',draw);
     }
@@ -77,18 +81,18 @@ export function lab(view,index){
         steps++;locked=true;
         const match=prev.id===id;
         if(match){hits++;b.disabled=prev.b.disabled=true}
-        stage.firstChild.textContent='已配对 '+hits+' / 6　·　尝试 '+steps+' 次';
+        stage.firstChild.textContent='已配对 '+hits+' / '+deck.length+'　·　尝试 '+steps+' 次';
         setTimeout(()=>{
           if(round!==token)return;
           if(!match){prev.b.textContent='✦ '+(prev.i+1);b.textContent='✦ '+(i+1)}
           prev=null;locked=false;
-          if(hits===6)window.dispatchEvent(new Event("isles-water"));
-          if(hits===6)finish(steps+' 次找到所有搭档');
+          if(hits===deck.length)window.dispatchEvent(new Event("isles-water"));
+          if(hits===deck.length)finish(steps+' 次找到所有搭档');
         },match?350:1250);
       });
       b.className='pair';
     });
   }
-  modes.forEach((b,i)=>b.onclick=()=>start(i));start(0);
+  modes.forEach((b,i)=>b.onclick=()=>start(i));start(0,Number.isInteger(retry)&&bank[retry]?[bank[retry]]:bank);
   return {title,destroy(){round++}};
 }

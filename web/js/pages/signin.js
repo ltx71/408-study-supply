@@ -1,4 +1,5 @@
-import {trackNav} from "../paths.js";
+import {safeBack} from "../journey.js";
+import {trackNav} from "../paths.js?v=181";
 /**
  * 408 上岸岛 · 今日签到页
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
@@ -532,11 +533,12 @@ export async function render(view, ctx) {
     const scene = currentScene();
     const meta = currentMeta();
     return h("div", { class: "signin-page" },
+      h("a",{class:"trail",href:safeBack(ctx.route.query.back,"#/spaces"),text:"← 学习空间"}),
       h("div", { class: "page-head" },
         h("div", null,
           h("div", { class: "eyebrow", text: "DAILY CHECK-IN · 408" }),
-          h("h1", { class: "page-head__title" }, "408 上岸岛 · ", h("span", { class: "highlight", text: "分科与签到" })),
-          h("p", { class: "page-head__sub", text: (status.context && status.context.greeting ? status.context.greeting + "。" : "") + "签到不是打卡，是给今天的自己发一张签。" })
+          h("h1", { class: "page-head__title" }, "计算机 408"),
+          h("p", { class: "page-head__sub", text: (status.context && status.context.greeting ? status.context.greeting + "。" : "") + "想练哪一科？点科目看考点，点「练一组」直接开始。" })
         ),
         h("div", { class: "page-head__actions" },
           h("span", { class: "sticker", text: status.signedToday ? "今日已签 · 已收录" : "今日待签" }),
@@ -560,8 +562,8 @@ export async function render(view, ctx) {
             secondaryAction(),
             h("p", { class: "stage-hint" },
               status.signedToday
-                ? "明天 00:00 之后可以再签一次。今天的签会一直留在图鉴里。"
-                : "抽签权重：本节气 × 本时段 40% · 同节气 22% · 同时段 22% · 随机 16%。"
+                ? "今天的签已经收好了，明天再来。"
+                : "抽一张今天的节气签，喜欢就收进图鉴。"
             )
           ),
           !status.signedToday && !pending ? h("div", { class: "stage-floating-note", text: "本命签为当前节气与时辰的预览，点击抽签后生成正式签。" }) : null

@@ -25,14 +25,14 @@ export function trackNav(h, code) {
     return h("section", {class:"path-focus",style:{"--path":color}},
       h("div",null,h("small",{text:code+"  /  "+sub}),h("h2",{text:name})),
       lab(id, code, "3D 图解课"), code==="CO" ? lab("chip",code,"拆解 CPU") : null,
-      link("#/quiz?subject="+code+"&count=8&mode=random","本科练习 · 8 题"),
+      link("#/quiz?subject="+code+"&count=8&mode=random","练 8 题"),
       link("#/study","全部考点"),link("#/signin","切换分科"));
   }
   return h("section",{class:"paths408"},
-    h("header",null,h("h2",{text:"408 分科学习"}),link("#/study","综合训练 ↗")),
+    h("header",null,h("h2",{text:"分科练习"}),link("#/study","综合训练 ↗")),
     h("div",{class:"path-grid"},...Object.entries(tracks).map(([key,[name,id,sub,color]],i)=>
       h("article",{style:{"--path":color}},
         h("a",{href:"#/study?subject="+key},h("small",{text:"0"+(i+1)+"   /   "+key}),h("b",{text:name}),h("span",{text:sub+" →"})),
-        lab(id,key,"3D 图解"), link("#/quiz?subject="+key+"&mode=random&count=8","练一组")
+        lab(id,key,"3D 图解"), link("#/quiz?subject="+key+"&mode=random&count=8&back=%23%2Fsignin","练一组")
       ))));
 }

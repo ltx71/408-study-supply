@@ -1,3 +1,4 @@
+import {safeBack} from "../journey.js";
 /**
  * 408 上岸岛 · 答题舱
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
@@ -13,7 +14,8 @@ const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 
 export async function render(view, ctx) {
   const query = ctx.route.query || {};
-  const studyLink = "#/study"+(query.subject?"?subject="+encodeURIComponent(query.subject):"");
+  const studyLink=safeBack(query.back,query.mode==="wrong"?"#/wrong":"#/study"+(query.subject?"?subject="+encodeURIComponent(query.subject):""));
+  const returnLabel=studyLink.startsWith("#/wrong")?"回错题本":studyLink.startsWith("#/profile")?"回学习记录":studyLink.startsWith("#/signin")?"回分科页面":"回考点清单";
   const params = {
     subject: query.subject || "",
     topic: query.topic || "",
@@ -74,8 +76,8 @@ export async function render(view, ctx) {
   function guard() {
     if (finished || answers.length === 0) return true;
     return confirmDialog({
-      title: "要离开答题舱吗？",
-      message: "这一组还没答完。已经答过的题会保存在档案里，但本组进度会中断。",
+      title: "要先离开吗？",
+      message: "已提交的答案会保留。离开后，这组练习就结束了。",
       confirmText: "离开",
       cancelText: "继续答题",
       danger: true,
@@ -151,7 +153,7 @@ export async function render(view, ctx) {
           title: "用同考点再练一组变式",
           onClick: () => {
             if (!q.topic) return;
-            location.hash = "#/quiz?topic=" + encodeURIComponent(q.topic) + "&count=4";
+            location.hash = "#/quiz?topic=" + encodeURIComponent(q.topic) + "&count=4&back="+encodeURIComponent(studyLink);
           },
         }, h("span", { text: "举一反三" }), h("span", { class: "chip__arrow", text: "↗" })),
       h("span", { class: "chip", text: q.source || (q.year + " · 408 高频") }),
@@ -259,7 +261,7 @@ export async function render(view, ctx) {
     if (combo >= 10) return "连续答对 10 题";
     if (combo >= 5) return "连续答对 5 题";
     if (combo >= 3) return "连续答对 3 题";
-    return "作答正确";
+    return "答对了";
   }
 
   function questionCard() {
@@ -276,7 +278,7 @@ export async function render(view, ctx) {
           disabled: selected === null || busy,
           onClick: submit,
         }, busy ? h("span", { class: "btn-loading" }) : icon("check"),
-        h("span", { text: busy ? "正在判卷…" : selected === null ? "先选一个答案" : "确认答案" })),
+        h("span", { text: busy ? "正在核对…" : selected === null ? "先选一个答案" : "确认答案" })),
         h("span", { class: "quiz-submit-hint", text: "按 A/B/C/D 选择 · Enter 提交" })
       ) : null,
       feedbackPanel(),
@@ -340,7 +342,7 @@ export async function render(view, ctx) {
         h("h2", { text: "这一组没有题" }),
         h("p", { class: "section-sub", text: "可切换考点，或回到考点图谱开始一组随机练习。" }),
         h("div", { class: "summary-actions", style: { "margin-top": "18px" } },
-          h("a", { class: "btn btn--primary", href: studyLink }, icon("grid"), h("span", { text: "回考点图谱" }))
+          h("a", { class: "btn btn--primary", href: studyLink }, icon("grid"), h("span", { text: returnLabel }))
         )
       );
     }
@@ -348,7 +350,7 @@ export async function render(view, ctx) {
       head(),
       progressBar(),
       h("div", { class: "quiz-grid" },
-        h("main", null, questionCard()),
+        h("section", {class:"work-sheet"}, questionCard()),
         side()
       )
     );
@@ -497,7 +499,7 @@ export async function render(view, ctx) {
           icon("refresh"), h("span", { text: "再练一组" })),
         h("a", { class: "btn btn--ghost", href: "#/wrong" }, icon("notebook"), h("span", { text: "错题档案" })),
         h("a", { class: "btn btn--ghost", href: "#/profile" }, icon("trophy"), h("span", { text: "学力报告" })),
-        h("a", { class: "btn btn--ghost", href: studyLink }, icon("grid"), h("span", { text: "回考点图谱" }))
+        h("a", { class: "btn btn--ghost", href: studyLink }, icon("grid"), h("span", { text: returnLabel }))
       )
     );
     mount(view, h("div", { class: "quiz-page" }, content));

@@ -283,6 +283,8 @@ async function main() {
   console.log("【零】访问码进入空间");
   await goto("/");
   check("未登录时显示访问码登录页", await waitFor("!!document.querySelector('#loginNickname')"));
+  await click(".arrival button");
+  check("开场结束后可以操作登录页", await count(".arrival")===0);
   await fill("#loginNickname", TEST_NICKNAME);
   await fill("#loginCode", "WRONG1");
   await evaluate("document.querySelector('.login-form .btn[type=submit]').click()");
@@ -293,8 +295,33 @@ async function main() {
   await sleep(2600);
   check("昵称 + 访问码可以进入答案群岛", await waitFor("!!document.querySelector('.hub-page')"));
   check("顶栏显示当前昵称", (await text("#userName")) === TEST_NICKNAME);
-  check("答案群岛显示 14 座岛", (await count(".space-card")) === 14);
-  check("答案群岛有 4 个分类", (await count(".space-tab")) === 4);
+  check("藏书阁有五处可交互的物件", await count(".room-pin")===5);
+  await click(".pin-music");
+  check("留声机可打开音乐面板",await count(".music-panel:not([hidden])")===1);
+  await click(".pin-music");
+  await click(".room-replay");
+  check("开场可重播", await count(".arrival[open]")===1);
+  await click(".arrival button");
+  await click(".room-find");
+  await fill(".finder input","红石");
+  check("藏书阁可搜索跨空间的内容", await count(".finder-results a")>0);
+  await click(".finder-top button");
+  await click(".pin-spaces");
+  check("书架打开 23 个同级学习空间", await count(".isle-card")===23);
+  check("空间目录有 5 个分类选项", await count(".shelf-tabs button")===5);
+  await click('.shelf-tabs button[data-key="game"]');
+  check("游戏分类同步到链接",await count(".isle-card")===7 && await evaluate("location.hash.includes('cat=game')"));
+  await click('a[href*="wzry"]');
+  await click(".space-crumb a");
+  check("返回后保留游戏分类",await count(".isle-card")===7);
+  await click(".mainnav-link[data-nav=library]");
+  check("实验室可按主题选 25 个项目",await count(".shelf-card")===25);
+  await fill(".hall-search input","晶胞");
+  await click(".shelf-card");
+  check("概念可直接打开讲义",await count(".prism-page")===1);
+  check("桌面实验室左右两栏宽度适配视口",await evaluate("document.documentElement.scrollWidth-innerWidth")<=2);
+  await click(".prism-crumb a");
+  check("从讲义返回保留关键词",await waitFor("document.querySelector('.hall-search input')?.value==='晶胞'"));
   AUTH_COOKIE = await loginAs(TEST_NICKNAME);
 
   /* ---------- 一、签到页 ---------- */
@@ -345,7 +372,7 @@ async function main() {
   await goto("/#/study");
   check("考点图谱正常渲染", await waitFor("!!document.querySelector('.study-page')"));
   check("40 个考点卡片", (await count(".topic-card")) === 40);
-  check("4 个科目卡片", (await count(".subject-card")) === 4);
+  check("全部和 4 个分科入口", (await count(".study-filters button")) === 5);
   check("考点图谱统计为 160 题", (await text(".study-hero__stats")).includes("160"));
   await fill("#topicSearch", "KMP");
   check("搜索 KMP 能筛出对应考点", await waitFor("document.querySelectorAll('.topic-card').length === 1", 4500));
@@ -427,13 +454,20 @@ async function main() {
   const copied = await evaluate("(function(){var l=[...document.querySelectorAll('.report-actions .btn')].find(x=>x.innerText.indexOf('复制报告摘要')>=0);if(!l)return false;l.click();return true;})()");
   await sleep(600);
   check("复制报告摘要按钮可点击", copied);
+  // Keep a record of the actual PNG even when a slow render delays the toast.
+  await evaluate(`(()=>{
+    const create=URL.createObjectURL;
+    URL.createObjectURL=function(blob){
+      if(blob?.type==="image/png")window.reportPngBytes=blob.size;
+      return create.call(this,blob);
+    };
+  })()`);
   const savedReport = await clickByText(".report-actions .btn", "保存学力档案");
-  await sleep(1200);
-  check("化验单可以导出 PNG", savedReport && (await text(".toast-root")).includes("已保存"));
+  check("学力档案可以导出 PNG", savedReport && await waitFor("window.reportPngBytes>1024 && document.querySelector('.toast-root')?.innerText.includes('学力档案已保存')",10000));
 
   await click("#aboutBtn");
   await sleep(700);
-  check("关于作品弹层出现", (await text(".modal-card")).includes("408 上岸岛"));
+  check("关于作品弹层出现", (await text(".modal-card")).includes("海边藏书阁"));
   check("关于作品声明版权归罗天祥", (await text(".modal-card")).includes("罗天祥"));
   await click(".modal-close");
 
@@ -441,7 +475,8 @@ async function main() {
   console.log("\n【六】答案群岛与多空间");
   await goto("/#/hub");
   check("补给宇宙大厅正常渲染", await waitFor("!!document.querySelector('.hub-page')"));
-  check("大厅包含 14 个入口卡", (await count(".space-card")) === 14);
+  await click(".pin-spaces");
+  check("学习空间可从大厅再次进入", (await count(".isle-card")) === 23);
   await click("#tideDock");
   await sleep(500);
   check("主题面板包含 7 个主题", (await count("#skins button")) === 7);
@@ -457,7 +492,8 @@ async function main() {
   await sleep(1200);
   check("数学空间正常打开", await waitFor("!!document.querySelector('.space-mode-formula')"));
   check("数学空间有 4 个选项", (await count(".space-option")) === 4);
-  await click(".space-option");
+  const answer=await evaluate("import('/js/spaces.js').then(m=>m.getSpace('kaoyan-math').questions[0].answer)");
+  await click(".space-option:nth-child("+((answer+1)%4+1)+")");
   await sleep(400);
   check("数学空间答完出现题解", (await count(".space-explain")) === 1);
   check("数学空间有今日签按钮", (await count(".space-signin .btn")) >= 1);
@@ -468,7 +504,14 @@ async function main() {
   await click(".calc-key--eq");
   check("科学计算器可以算 1+2", (await text(".calc-result")) === "3");
   await click(".tool-calc .tool-close");
-  await goto("/#/hub");
+  await click(".mainnav-link[data-nav=review]");
+  await click(".shelf-card[href*=retry]");
+  check("错题可返回原空间的那道题", await evaluate("location.hash.includes('id=kaoyan-math&retry=0')"));
+  await click(".space-option:nth-child("+(answer+1)+")");
+  check("重做答对后可以返回错题本",await count(".space-explain.is-correct")===1);
+  await click(".space-play .btn--primary");
+  check("答对的本地题移出待练列表",await waitFor("location.hash==='#/review' && document.querySelector('.journals') && !document.querySelector('.shelf-card[href*=retry]')"));
+  await goto("/#/spaces");
   await click('a[href*="kaoyan-english"]');
   check("英语群岛父空间打开", await waitFor("!!document.querySelector('.archipelago-page')"));
   check("英语群岛有 3 座岛", (await count(".island-card")) === 3);
@@ -548,15 +591,18 @@ async function main() {
   await goto("/#/hub");
   const mobileHubOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
-  check("移动端答案群岛有 14 座岛", (await count(".space-card")) === 14);
-  check("移动端补给宇宙显示液态 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) !== "none");
-  check("移动端大厅 Dock 有大厅入口", (await text(".mobile-tabbar")).includes("大厅"));
+  check("移动端五个物件和四个快捷入口",await count(".room-pin")===5 && await count(".room-menu a")===4);
+  check("移动端可左右浏览藏书阁", await evaluate("document.querySelector('.room-pan').scrollWidth > innerWidth"));
+  await click(".room-menu a");
+  check("移动端快捷入口直达学习空间",await count(".isle-card")===23);
   await goto("/#/space?id=wzry");
   const mobileSpaceOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端游戏空间无横向溢出", mobileSpaceOverflow <= 2, "溢出 " + mobileSpaceOverflow + "px");
   check("移动端游戏空间有 4 个选项", (await count(".space-option")) === 4);
+  await click(".within button:nth-child(3)");
+  check("游戏空间可直达放映厅",await count(".lesson17[open]")===1);
   check("移动端游戏空间也显示液态 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) !== "none");
-  check("移动端游戏空间 Dock 有本空间入口", (await text(".mobile-tabbar")).includes("本空间"));
+  check("游戏空间导航高亮正确", (await text(".mobile-tabbar .active")).includes("学习空间") && await count(".within button")===4);
 
   /* 移动端原理实验室 */
   await goto("/#/principles");
@@ -571,7 +617,8 @@ async function main() {
   check("移动端只显示当前标注", visibleLabels === 1, "显示 " + visibleLabels + " 个");
   const stripScroll = await evaluate("(function(){var t=document.querySelector('.prism-strip__track');return t.scrollWidth>t.clientWidth+20;})()");
   check("移动端学科胶片可横向滑动", stripScroll === true);
-  check("移动端实验室隐藏旧底部 Dock", (await evaluate("getComputedStyle(document.querySelector('.mobile-tabbar')).display")) === "none");
+  check("实验页可以直接切换主题",await evaluate("document.querySelector('#tideDock').getBoundingClientRect().height >= 42"));
+  check("移动端实验保留统一导航", (await text(".mobile-tabbar .active")).includes("实验室"));
   await click('.prism-tabs [data-tab="basic"]');
   await sleep(350);
   check("移动端基础概念有 2 条", (await count(".concept-card")) === 2);
@@ -579,7 +626,7 @@ async function main() {
   await sleep(350);
   check("移动端可点结构切换标注", (await evaluate("document.querySelector('.prism-part[data-part=nucleus]').getAttribute('aria-pressed')")) === "true");
   await goto("/#/hub");
-  check("移动端大厅仍有 14 座岛", (await count(".space-card")) === 14);
+  check("移动端可返回藏书阁", (await count(".room-pin")) === 5);
 
   /* ---------- 七、接口与数据 ---------- */
   console.log("\n【七】接口与数据完整性");
@@ -610,7 +657,7 @@ async function main() {
   /* ---------- 报告 ---------- */
   const now = new Date().toLocaleString("zh-CN");
   const lines = [
-    "# 408 补给站 · 自动化测试报告",
+    "# 答案群岛 · 自动化测试报告",
     "",
     "- 测试时间：" + now,
     "- 目标地址：" + BASE,

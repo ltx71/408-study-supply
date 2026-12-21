@@ -105,9 +105,9 @@ if [ "$TLS_OK" -ne 1 ]; then
   cat tls.log || true
   exit 1
 fi
-grep -q '"version":"2.3.0"' tls-health.json
+grep -q '"version":"2.3.1"' tls-health.json
 curl -fsS --cacert .tls/server.pem "$base/" -o tls-index.html
-grep -q 'v1.8 · BUILD 2.3.0' tls-index.html
+grep -q 'v1.8.1 · BUILD 2.3.1' tls-index.html
 curl -fsS --cacert .tls/server.pem -d 'nickname=ci_test&code=TEST408' \
   -D tls.headers -o /dev/null "$base/api/auth/enter-form"
 grep -qi '^set-cookie: DSH408USER=.*HttpOnly.*Secure' tls.headers
@@ -116,6 +116,10 @@ curl -fsS --cacert .tls/server.pem "$base/js/principles-data.js" -o principles-d
 grep -q 'PRINCIPLES' principles-data.js
 curl -fsS --cacert .tls/server.pem "$base/vendor/three.module.min.js" -o three.module.min.js
 test -s three.module.min.js
-curl -fsS --cacert .tls/server.pem "$base/css/all.css" -o tls-all.css
-grep -q 'hub-prism' tls-all.css
+curl -fsS --cacert .tls/server.pem "$base/css/harbor.css" -o harbor.css
+grep -q 'room-scene' harbor.css
+curl -fsS --cacert .tls/server.pem "$base/js/voyage.js" -o voyage.js
+grep -q 'function voyage' voyage.js
+curl -fsS --cacert .tls/server.pem "$base/img/observatory.jpg" -o room.jpg
+test "$(wc -c < room.jpg)" -gt 100000
 echo "TLS smoke test passed: release JAR + certificate + login cookie + 3D lab assets"

@@ -1,3 +1,4 @@
+import {href} from "../journey.js";
 /**
  * 408 上岸岛 · 错题档案
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
@@ -8,7 +9,7 @@ import {
 } from "../ui.js?v=20261214a";
 
 export async function render(view, ctx) {
-  let status = "all";
+  let status = ["mastered","unmastered"].includes(ctx.route.query.status)?ctx.route.query.status:"all";
   let subject = "all";
   let data = null;
   let profile = null;
@@ -25,6 +26,7 @@ export async function render(view, ctx) {
     ctx.state.metaStale = false;
   }
 
+  if(meta.subjects.some(item=>item.code===ctx.route.query.subject))subject=ctx.route.query.subject;
   const subjectColors = {};
   (meta.subjects || []).forEach((s) => { subjectColors[s.code] = s.color; });
 
@@ -156,7 +158,7 @@ export async function render(view, ctx) {
             paint();
           },
         }, icon("chevron"), h("span", { text: "展开 / 收起" })),
-        h("a", { class: "btn btn--sm btn--primary", href: "#/quiz?mode=weak&count=8" },
+        h("a", { class: "btn btn--sm btn--primary", href: href("quiz",{mode:"weak",count:8,subject:subject==="all"?null:subject,back:location.hash}) },
           icon("zap"), h("span", { text: "针对弱项再练 8 题" }))
       )
     );
@@ -260,7 +262,7 @@ export async function render(view, ctx) {
       h("div", { class: "wrong-actions" },
         h("button", {
           class: "btn btn--sm btn--ghost", type: "button",
-          onClick: () => { location.hash = "#/quiz?qid=" + encodeURIComponent(entry.id) + "&count=1&mode=wrong"; },
+          onClick: () => { location.hash=href("quiz",{qid:entry.id,count:1,mode:"wrong",back:location.hash}); },
         }, icon("refresh"), h("span", { text: "重做这道" })),
         h("button", {
           class: "btn btn--sm btn--ghost", type: "button",
@@ -305,6 +307,7 @@ export async function render(view, ctx) {
 
   function body() {
     return h("div", { class: "wrong-page" },
+      h("a",{href:"#/review",class:"trail",text:"← 全部错题"}),
       hero(),
       toolbar(),
       loading ? h("div", { class: "skeleton", style: { height: "160px" } }) : listSection()
@@ -368,6 +371,7 @@ export async function render(view, ctx) {
   }
 
   async function refresh() {
+    ctx.replaceRoute(href("wrong",{status:status==="all"?null:status,subject:subject==="all"?null:subject}));
     paint();
     try {
       await load();

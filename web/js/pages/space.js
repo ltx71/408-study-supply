@@ -1,3 +1,5 @@
+import {safeBack,href} from "../journey.js";
+import {markAnswer,labels} from "../catalog.js";
 import {lesson} from '../lesson.js?v=17';
 /* 本文件（答案群岛 / 408 上岸岛）代码、文案与视觉设计版权归 罗天祥 所有。© 2026 罗天祥 */
 /**
@@ -9,7 +11,7 @@ import { getSpace, categoryName } from "../spaces.js";
 import { SPACE_MODULES, biliSearch } from "../modules.js";
 import { openTool } from "../space-tools.js";
 import { getPoster, choosePoster } from "../posters.js";
-import { principleForSpace } from "../principles-data.js?v=18a";
+import { principleForSpace } from "../principles-data.js?v=181";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -80,13 +82,13 @@ function sceneFor(space, state) {
   return { ...pool[index], index };
 }
 
-function renderArchipelago(view, space) {
+function renderArchipelago(view, space, origin) {
   const shell = h("div", {
     class: "space-page archipelago-page space-cover-island",
     style: { "--space": space.accent, "--space-deep": space.accent2 || "#13202a" },
   });
   shell.appendChild(h("div", { class: "space-crumb" },
-    h("a", { href: "#/hub" }, icon("arrow-left"), h("span", { text: "答案群岛" })),
+    h("a", { href: origin }, icon("arrow-left"), h("span", { text: origin==="#/review"?"返回错题本":origin==="#/progress"?"返回学习记录":origin.startsWith("#/space?")?"返回英语词汇":"返回学习空间" })),
     h("span", { class: "space-crumb__slash", text: "/" }),
     h("b", { text: space.name })
   ));
@@ -101,9 +103,9 @@ function renderArchipelago(view, space) {
     ),
     h("div", { class: "space-hero__mark", "aria-hidden": "true" }, h("span", { text: space.glyph }), h("small", { text: space.en })),
     h("div", { class: "space-hero__copy" },
-      h("div", { class: "eyebrow", text: "ONE ROUTE · THREE ISLANDS" }),
+      h("div", { class: "eyebrow", text: "英语词汇" }),
       h("h1", { text: space.name }),
-      h("p", { text: space.desc }),
+      h("p", { text: labels[space.id]?.[1]||space.desc }),
       h("div", { class: "space-hero__meta" },
         h("span", null, icon("star"), h("b", { text: "3" }), " 座岛"),
         h("span", null, icon("target"), h("b", { text: "24" }), " 个核心词"),
@@ -116,7 +118,7 @@ function renderArchipelago(view, space) {
   space.children.forEach((child, i) => {
     grid.appendChild(h("a", {
       class: "island-card island-card--" + (child.id.split("-").pop()),
-      href: "#/space?id=" + encodeURIComponent(child.id),
+      href: href("space",{id:child.id,back:href("space",{id:space.id})}),
       style: { "--space": child.accent, "--space-deep": child.accent2 },
     },
       h("div", { class: "island-card__sea" }, h("span", { text: child.glyph }), h("small", { text: "ISLAND 0" + (i + 1) })),
@@ -134,14 +136,14 @@ function renderArchipelago(view, space) {
     ));
   });
   shell.appendChild(h("section", { class: "archipelago-section" },
-    h("div", { class: "eyebrow", text: "CHOOSE AN ISLAND" }),
-    h("h2", { class: "section-title", text: "三座词岛，三种难度，一条夜航。" }),
-    h("p", { class: "section-sub", text: "每座岛有自己的签到章、词库和段位；进度独立保存。" }),
+    h("div", { class: "eyebrow", text: "词库" }),
+    h("h2", { class: "section-title", text: "今天练哪一组词？" }),
+    h("p", { class: "section-sub", text: "每组有自己的词库和签到章，随时可以换组。" }),
     grid
   ));
   shell.appendChild(h("div", { class: "space-bottom-note" },
-    h("span", { text: "词岛奇遇是空间嵌套：父空间选航线，子空间各自练习。© 2026 罗天祥 版权所有。" }),
-    h("a", { href: "#/hub" }, "换一个入口 ", icon("arrow-right"))
+    h("span", { text: "练习进度保存在当前浏览器。" }),
+    h("a", { href: origin }, "返回目录 ", icon("arrow-right"))
   ));
   view.innerHTML = "";
   view.appendChild(shell);
@@ -253,7 +255,9 @@ function renderModules(space) {
 }
 
 export async function render(view, ctx) {
-  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=17")).lab(view,Number(ctx.route.query.id.slice(4)));
+  const origin=safeBack(ctx.route.query.back,"#/spaces");
+  const retry=Number(ctx.route.query.retry);
+  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=181")).lab(view,Number(ctx.route.query.id.slice(4)),origin,retry);
   if(ctx.route.query.id==="kaoyan408"){
     location.replace("#/signin");
     return {};
@@ -262,19 +266,20 @@ export async function render(view, ctx) {
   if (!space) {
     view.innerHTML = "";
     view.appendChild(h("div", { class: "card", style: { "max-width": "620px", margin: "60px auto", "text-align": "center" } },
-      h("h2", { text: "这个宇宙还没有被点亮" }),
-      h("p", { class: "section-sub", text: "回到答案群岛，重新选择一个空间。" }),
-      h("a", { class: "btn btn--primary", href: "#/hub", style: { "margin-top": "18px" } }, "回到大厅")
+      h("h2", { text: "找不到这个空间" }),
+      h("p", { class: "section-sub", text: "从目录里重新选一门课。" }),
+      h("a", { class: "btn btn--primary", href: origin, style: { "margin-top": "18px" } }, "返回目录")
     ));
     return { title: "未找到空间" };
   }
 
   if (space.children && space.children.length) {
-    return renderArchipelago(view, space);
+    return renderArchipelago(view, space, origin);
   }
 
   const state = loadState(space);
-  let index = Math.min(state.solved || 0, (space.questions || []).length - 1);
+  const retrying=Number.isInteger(retry)&&!!space.questions?.[retry];
+  let index = retrying ? retry : (state.cursor ?? state.solved ?? 0) % (space.questions?.length||1);
   if (index < 0) index = 0;
   let selected = -1;
   let answered = false;
@@ -548,7 +553,7 @@ export async function render(view, ctx) {
         h("div", { class: "space-explain__title" },
           icon(correct ? "check" : "info"),
           h("b", { text: correct ? "判断正确" : "再看一遍" }),
-          h("span", { text: correct ? "+" + (10 + Math.min(10, combo * 2)) + " XP" : "不进连击" })
+          h("span", { text: correct ? "+" + (10 + Math.min(10, combo * 2)) + " XP" : "已加入错题本" })
         ),
         h("p", { text: q.explain || "回到题目关键词，先排除明显不符合的选项。" })
       ));
@@ -558,7 +563,7 @@ export async function render(view, ctx) {
     practice.appendChild(h("div", { class: "space-practice__foot" },
       h("button", { class: "space-link", type: "button", onClick: resetProgress }, icon("refresh"), h("span", { text: "重置本地进度" })),
       answered ? h("button", { class: "btn btn--primary", type: "button", onClick: nextQuestion },
-        h("span", { text: index === list.length - 1 ? "再来一轮" : "下一题" }), icon("arrow-right"))
+        h("span", { text: retrying?(selected===q.answer?"返回错题本":"重做这题"):index === list.length - 1 ? "再来一轮" : "下一题" }), icon("arrow-right"))
         : h("span", { class: "space-hint", text: "选择一个答案，题解会立即出现。" })
     ));
   }
@@ -570,9 +575,10 @@ export async function render(view, ctx) {
     selected = i;
     answered = true;
     const correct = i === q.answer;
+    markAnswer(space.id,index,correct);
     sessionCount++;
     if (correct) {
-      sessionCorrect++; window.dispatchEvent(new Event("isles-water"));
+      sessionCorrect++; window.dispatchEvent(new Event("isles-correct"));
       combo++;
       const gain = 10 + Math.min(10, combo * 2);
       state.xp = (state.xp || 0) + gain;
@@ -583,12 +589,20 @@ export async function render(view, ctx) {
       combo = 0;
       playTone("wrong");
     }
-    state.solved = Math.max(state.solved || 0, index + 1);
+    if(!retrying){
+      state.solved = Math.max(state.solved || 0, index + 1);
+      state.cursor=(index+1)%space.questions.length;
+    }
     persist();
     paint();
   }
 
   function nextQuestion() {
+    if(retrying){
+      if(selected===space.questions[index].answer) location.hash="#/review";
+      else {selected=-1;answered=false;paint();}
+      return;
+    }
     const list = space.questions || [];
     if (!list.length) return;
     if (index >= list.length - 1) {
@@ -599,14 +613,17 @@ export async function render(view, ctx) {
     }
     selected = -1;
     answered = false;
-    combo = 0;
+    if(index===0)combo=0;
     persist();
     paint();
   }
 
   function resetProgress() {
     if (!window.confirm("只重置这个空间的本地 XP、连击和签到图鉴？")) return;
-    state.xp = 0; state.solved = 0; state.correct = 0; state.streak = 0;
+    state.cursor=0;
+    state.cursor = 0; state.xp = 0; state.solved = 0;
+    try{localStorage.removeItem("isles181:miss:"+space.id);}catch{}
+    state.correct = 0; state.streak = 0;
     state.lastSign = ""; state.scenes = []; state.bestCombo = 0;
     index = 0; selected = -1; answered = false; combo = 0;
     persist();
@@ -616,13 +633,19 @@ export async function render(view, ctx) {
 
   function paint() {
     paintRank();
+    const counters=shell.querySelectorAll(".space-hero__meta b");
+    [state.xp,state.streak,state.correct].forEach((n,i)=>{if(counters[i])counters[i].textContent=n||0;});
+    const streak=shell.querySelector(".space-signin .space-pill");
+    if(streak)streak.textContent="连续 "+(state.streak||0)+" 天";
+    const count=shell.querySelector(".space-collection-head small");
+    if(count)count.textContent=state.scenes.length+" / "+(space.scenes||[]).length;
     paintScene();
     paintPractice();
   }
 
   // 空间头部
   shell.appendChild(h("div", { class: "space-crumb" },
-    h("a", { href: "#/hub" }, icon("arrow-left"), h("span", { text: "答案群岛" })),
+    h("a", { href: origin }, icon("arrow-left"), h("span", { text: origin==="#/review"?"返回错题本":origin==="#/progress"?"返回学习记录":origin.startsWith("#/space?")?"返回英语词汇":"返回学习空间" })),
     h("span", { class: "space-crumb__slash", text: "/" }),
     h("span", { text: categoryName(space.category) }),
     h("span", { class: "space-crumb__slash", text: "/" }),
@@ -645,15 +668,15 @@ export async function render(view, ctx) {
       h("small", { text: space.en })
     ),
     h("div", { class: "space-hero__copy" },
-      h("div", { class: "eyebrow", text: space.badge + " · " + space.en }),
+      h("div", { class: "eyebrow", text: labels[space.id]?.[0]||space.name }),
       h("h1", { text: space.name }),
-      h("p", { text: space.desc }),
+      h("p", { text: labels[space.id]?.[1]||space.desc }),
       h("div", { class: "space-hero__meta" },
         h("span", null, icon("star"), h("b", { text: String(state.xp || 0) }), " XP"),
         h("span", null, icon("flame"), h("b", { text: String(state.streak || 0) }), " 天"),
         h("span", null, icon("target"), h("b", { text: String(state.correct || 0) }), " 题答对")
       ),
-      h("a", { class: "space-principle-link", href: "#/principles?id=" + principleForSpace(space.id) + "&from=space:" + encodeURIComponent(space.id) }, "进入 3D 原理实验室 →")
+      h("a", { class: "space-principle-link", href: "#/principles?id=" + principleForSpace(space.id) + "&from=space:" + encodeURIComponent(space.id) }, "看相关的 3D 图解 →")
     ),
     h("div", { class: "space-hero__rank" },
       h("small", { text: "当前阶位" }),
@@ -675,7 +698,7 @@ export async function render(view, ctx) {
     }, icon("image"), h("span", { text: "本机海报" }))
   ));
 
-  const cleanup = space.category==="game" ? lesson(shell,space.id) : null;
+
   shell.appendChild(h("div", { class: "space-layout" },
     h("section", { class: "space-signin panel" },
       h("div", { class: "space-panel-head" },
@@ -697,15 +720,22 @@ export async function render(view, ctx) {
     h("section", { class: "space-play panel" }, practice)
   ));
 
+  const cleanup = space.category==="game" ? lesson(shell,space.id) : null;
   const modules = renderModules(space);
   if (modules) shell.appendChild(modules);
 
   shell.appendChild(h("div", { class: "space-bottom-note" },
-    h("span", { text: "本空间为独立玩法；408 的服务器题库、错题和讨论区不受影响。© 2026 罗天祥 版权所有。" }),
-    h("a", { href: "#/hub" }, "换一个入口 ", icon("arrow-right"))
+    h("span", { text: "这组练习保存在当前浏览器。" }),
+    h("a", { href: origin }, "返回目录 ", icon("arrow-right"))
   ));
 
   view.innerHTML = "";
+  const links=h("nav",{class:"within","aria-label":"本页内容"});
+  for(const [target,name] of [[".space-play","练习"],[".space-signin","签到与收藏"],[".lesson17","放映厅"],[".space-modules","拓展阅读"]]){
+    const node=shell.querySelector(target);
+    if(node)links.append(h("button",{type:"button",text:name,onClick:()=>{if(node.tagName==="DETAILS")node.open=true;node.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});}}));
+  }
+  shell.querySelector(".space-hero").after(links);
   view.appendChild(shell);
   if (mode === "formula" || mode === "graph") {
     view.appendChild(h("button", {
