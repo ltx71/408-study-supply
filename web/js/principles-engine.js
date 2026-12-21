@@ -1,9 +1,11 @@
+import {buildLesson} from "./lesson-model.js";
+import {extraScenes} from "./lab-models.js";
 /* 原理实验室 · 3D 引擎
  * Three.js 仅在本页按需加载；自写轻量轨道控制（拖动旋转、滚轮/双指缩放、自动旋转、复位）。
  * © 2026 罗天祥
  */
 import * as THREE from "../vendor/three.module.min.js";
-import { SCHOOL_SCENES } from "./scenes-school.js";
+import { SCHOOL_SCENES } from "./scenes-school.js?v=18a";
 import { ISLAND_SCENES } from "./scenes-island.js";
 import { DATASTRUCT_SCENE } from "./scenes-datastruct.js";
 
@@ -69,7 +71,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
   scene.add(base);
 
   let model = null;
-  let builder = SCHOOL_SCENES[subject.id] || ISLAND_SCENES[subject.id] || (subject.id === "datastruct" ? DATASTRUCT_SCENE : null);
+  let builder = subject.shape ? ()=>buildLesson(subject) : extraScenes[subject.id] || SCHOOL_SCENES[subject.id] || ISLAND_SCENES[subject.id] || (subject.id === "datastruct" ? DATASTRUCT_SCENE : null);
   if (!builder) throw new Error("这个主题还没有 3D 场景");
   model = builder({ accent: subject.tone || "#7fe3d4", accent2: subject.accent2 || "#ff8a6f", reduced });
   if (!model || !model.group) throw new Error("3D 场景创建失败");
@@ -140,6 +142,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
   function focusPart(id) {
     resetHighlight();
     state.activePart = id || "";
+    model.focus?.(id);
     labelEls.forEach((el, key) => el.classList.toggle("is-active", key === id));
     if (id && model.anchors && model.anchors[id]) {
       const anchor = model.anchors[id];
@@ -147,7 +150,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
         if (obj.isMesh && obj.material && obj.material.color && !Array.isArray(obj.material)) {
           highlight.set(obj.uuid, { mesh: obj, color: obj.material.color.clone(), emissive: obj.material.emissive ? obj.material.emissive.clone() : undefined, scale: obj.scale.clone() });
           if (obj.material.emissive) obj.material.emissive.copy(accent);
-          obj.scale.multiplyScalar(1.08);
+          if (!subject.shape && subject.id !== "chip") obj.scale.multiplyScalar(1.08);
         }
       });
     }
@@ -183,7 +186,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
     if (!drag) return;
     event.preventDefault();
     state.yaw = drag.yaw + (event.clientX - drag.x) * 0.0085;
-    state.pitch = clamp(drag.pitch + (event.clientY - drag.y) * 0.0048, -0.22, 0.62);
+    state.pitch = clamp(drag.pitch + (event.clientY - drag.y) * 0.006, -1.32, 1.32);
   }
   function onPointerUp(event) {
     pointers.delete(event.pointerId);
@@ -218,15 +221,15 @@ export function mountPrincipleLab(host, subject, options = {}) {
     if (!labelsHost || !leaders) return;
     const w = viewW || 1;
     const h = viewH || 1;
-    const compact = (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) || document.body.classList.contains("is-touch");
-    let svgPath = "";
+    const compact = w < 500 || (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) || document.body.classList.contains("is-touch");
+    const lanes = {left:0,right:0};
     labelEls.forEach((el, id) => {
       const anchor = model.anchors && model.anchors[id];
       if (!anchor) { el.hidden = true; return; }
       anchor.getWorldPosition(v);
       v.project(camera);
       const visible = state.labels && v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1;
-      const active = state.activePart === id || (compact && state.activePart === id);
+      const active = state.activePart === id;
       if (compact && !active) { el.hidden = true; const line = leaderLines.get(id); if (line) line.style.opacity = "0"; return; }
       el.hidden = !visible;
       const line = leaderLines.get(id);
@@ -245,6 +248,15 @@ export function mountPrincipleLab(host, subject, options = {}) {
       const boxH = size.h;
       if (side === "left") lx = Math.max(boxW / 2 + 8, lx); else lx = Math.min(w - boxW / 2 - 8, lx);
       ly = clamp(ly, boxH / 2 + 8, h - boxH / 2 - 8);
+      if (!compact) {
+        const rank = lanes[side]++;
+        lx = side==="left" ? boxW/2+9 : w-boxW/2-9;
+        const total = subject.labels.filter(item=>item.side===side).length;
+        ly = h*((subject.id==="chip"&&!subject.shape?total-rank:rank+1))/(total+1);
+      } else {
+        lx = clamp(lx, boxW/2+8, w-boxW/2-8);
+        ly = ay < h/2 ? boxH/2+12 : h-boxH/2-12;
+      }
       el.style.left = lx + "px";
       el.style.top = ly + "px";
       el.style.transform = "translate(-50%, -50%)";
@@ -252,15 +264,19 @@ export function mountPrincipleLab(host, subject, options = {}) {
       // 引线：锚点 → 标注框边缘
       const tx = lx + (side === "left" ? boxW / 2 : -boxW / 2);
       const ty = ly;
-      svgPath += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}" class="${state.activePart === id ? "on" : ""}"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="2.6"/>`;
+      line.setAttribute("x1",ax.toFixed(1));
+      line.setAttribute("y1",ay.toFixed(1));
+      line.setAttribute("x2",tx.toFixed(1));
+      line.setAttribute("y2",ty.toFixed(1));
+      line.classList.toggle("on",active);
     });
-    leaders.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    leaders.innerHTML = svgPath;
+
+
   }
 
   // 尺寸
   let raf = 0;
-  let last = performance.now();
+  let elapsed=0, last = performance.now();
   let disposed = false;
   let running = true;
   let visible = true;
@@ -271,10 +287,12 @@ export function mountPrincipleLab(host, subject, options = {}) {
     const h = Math.max(1, Math.round(rect.height));
     viewW = w;
     viewH = h;
+    leaders.setAttribute("viewBox", `0 0 ${w} ${h}`);
     const cap = w < 760 ? 1.5 : 1.75;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    camera.fov = 2*Math.atan(Math.tan(37*Math.PI/360)/Math.min(1,camera.aspect))*180/Math.PI;
     camera.updateProjectionMatrix();
     measureLabels();
   }
@@ -293,19 +311,24 @@ export function mountPrincipleLab(host, subject, options = {}) {
     io.observe(host);
   }
 
+  let lastStaticFrame = -1;
   function frame(now) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
-    if (!running || !visible) return;
+    if (!running || !visible || ((viewW<560 || reduced || state.paused) && now-last<31)) return;
+    if ((state.paused || (reduced && !state.auto)) && !pointers.size &&
+        Math.abs(state.targetDist-state.dist)<.001 && now-lastStaticFrame<100) return;
+    lastStaticFrame=now;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
-    const t = now / 1000;
-    if (state.auto && !state.paused) state.yaw += dt * 0.16;
+    if (!state.paused && !reduced) elapsed+=dt;
+    const t = elapsed;
+    if (state.auto && !state.paused && !pointers.size) state.yaw += dt * 0.16;
     applyCamera();
     // 底盘缓慢呼吸
     plateRing.material.opacity = 0.42 + Math.sin(t * 1.2) * 0.14;
-    base.rotation.y = state.auto && !state.paused ? t * 0.04 : 0;
-    if (typeof model.update === "function") model.update(t, state.paused ? 0 : dt);
+    if (state.auto && !state.paused) base.rotation.y = t * 0.04;
+    if (!state.paused && typeof model.update === "function") model.update(t, reduced ? 0 : dt);
     renderer.render(scene, camera);
     updateLabels();
   }
@@ -315,8 +338,8 @@ export function mountPrincipleLab(host, subject, options = {}) {
     focusPart,
     setAuto(on) { state.auto = !!on; },
     setPaused(on) { state.paused = !!on; },
-    setLabels(on) { state.labels = !!on; labelsHost.classList.toggle("is-hidden", !on); if (!on) leaders.innerHTML = ""; },
-    setVariant(id) { if (typeof model.setVariant === "function") model.setVariant(id); },
+    setLabels(on) { state.labels = !!on; labelsHost.classList.toggle("is-hidden", !on); leaders.style.display = on ? "" : "none"; },
+    setVariant(id) { if (typeof model.setVariant === "function") {resetHighlight(); model.setVariant(id); if (state.paused) model.update?.(elapsed,1); focusPart(state.activePart);} },
     zoom(delta) { state.targetDist = clamp(state.targetDist + delta, 5.2, 10.4); },
     reset() { resetView(); },
     resize,
@@ -343,6 +366,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
         }
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
   return api;

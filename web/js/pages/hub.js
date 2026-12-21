@@ -1,5 +1,5 @@
 import {atlas} from '../lab.js?v=17';
-import {labBand} from '../principles-band.js?v=17c';
+import {labBand} from '../principles-band.js?v=18a';
 /**
  * 答案群岛 · 空间选择大厅
  * 先选区域，再进入一个独立世界；每个世界有自己的视觉、签到与练习方式。
@@ -32,7 +32,7 @@ export async function render(view) {
           h("span", { text: "把想弄懂的，" }),
           h("em", { text: "放上一座岛。" })
         ),
-        h("p", { class: "hub-sub", text: greeting + "。挑一座岛，把今天最想弄懂的那一题带上岸。这里有 408 上岸岛、零点旅店、三座词岛、七座游戏岛和电脑急诊室；每座岛都有自己的签到、段位和练习节奏。" }),
+        h("p", { class: "hub-sub", text: greeting + "。选一科开始练习，或去实验室拆开一颗处理器。每个专题都能边看模型、边读讲义，再用一道题检验理解。" }),
         h("div", { class: "hub-tags" },
           h("span", { text: "9 间新社团" }),
           h("span", { text: "17 座岛屿" }),
@@ -138,6 +138,9 @@ export async function render(view) {
     count.textContent = list.length + " 座岛";
     grid.innerHTML = "";
     list.forEach((space, index) => {
+      if(category==="all" && (!index || list[index-1].category!==space.category)){
+        grid.appendChild(h("h3",{class:"isle-heading",text:({kaoyan:"考研备考",game:"游戏与策略",general:"编程与硬件"})[space.category]}));
+      }
       const last = localStorage.getItem(LAST_SPACE) === space.id;
       const poster = getPoster(space.id);
       const href = space.href || ("#/space?id=" + encodeURIComponent(space.id));
@@ -193,7 +196,13 @@ export async function render(view) {
   paintTabs();
   paintGrid();
   view.innerHTML = "";
-  root.querySelector(".hub-browser").before(labBand(), atlas());
+  const browser=root.querySelector(".hub-browser");
+  const band=labBand(), catalog=atlas();
+  browser.id="spaces"; band.id="labs";catalog.id="clubs";
+  browser.after(band, catalog);
+  const nav=h("nav",{class:"isle-jump","aria-label":"学习导航"},
+    h("a",{href:"#/signin",text:"408 四科"}),...[[browser,"分类选岛"],[band,"3D 实验"],[catalog,"学科社团"]].map(([node,text])=>h("button",{type:"button",text,onClick:()=>node.scrollIntoView({block:"start"})})));
+  root.prepend(nav);
   view.appendChild(root);
 
   const onHubCat = (event) => {

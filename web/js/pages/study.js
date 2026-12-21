@@ -1,3 +1,4 @@
+import {tracks,trackNav} from "../paths.js";
 /**
  * 408 上岸岛 · 考点图谱
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
@@ -16,7 +17,7 @@ export async function render(view, ctx) {
     ctx.state.metaStale = false;
   }
 
-  let subjectFilter = "all";
+  let subjectFilter = Object.hasOwn(tracks,ctx.route.query?.subject) ? ctx.route.query.subject : "all";
   let search = "";
   let sortByFrequency = true;
   let destroyed = false;
@@ -28,6 +29,7 @@ export async function render(view, ctx) {
 
   function startQuiz(options) {
     const params = new URLSearchParams();
+    if(subjectFilter !== "all") params.set("subject",subjectFilter);
     Object.entries(options).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
     });
@@ -235,6 +237,7 @@ export async function render(view, ctx) {
   }
 
   function updateTopicsHost() {
+    view.querySelector("#pathCount").textContent=filteredTopics().length+" 个考点";
     const host = document.getElementById("topicGridHost");
     if (host) mount(host, topicGrid());
     const count = document.getElementById("topicCount");
@@ -250,6 +253,8 @@ export async function render(view, ctx) {
   function updateAll() {
     if (destroyed) return;
     // 只更新受影响的区域，避免每次筛选/排序都把 40 张考点卡整页重建。
+    history.replaceState(null,"",subjectFilter==="all"?"#/study":"#/study?subject="+subjectFilter);
+    mount(view.querySelector("#pathHost"),subjectFilter==="all"?hero():trackNav(h,subjectFilter));
     updateSubjectsHost();
     updateTopicsHost();
   }
@@ -257,20 +262,20 @@ export async function render(view, ctx) {
   function body() {
     return h("div", { class: "study-page" },
       pageHead(),
-      hero(),
-      hotSection(ctx),
+      h("div",{id:"pathHost"}, subjectFilter === "all" ? hero() : trackNav(h,subjectFilter)),
       h("div", { id: "subjectStripHost" }, subjectCards()),
       h("div", { class: "section-head", style: { "margin-bottom": "0" } },
         h("div", null,
           h("div", { class: "eyebrow", text: "ALL TOPICS" }),
           h("h2", { class: "section-title", style: { "margin-top": "6px" } },
-            "全部考点 ", h("em", { text: "· 按高频排序" })
+            "考点清单"
           )
         ),
-        h("span", { class: "chip", text: "共 " + allTopics.length + " 个考点" })
+        h("span", { class:"chip",id:"pathCount",text: filteredTopics().length+" 个考点" })
       ),
       toolbar(),
       h("div", { id: "topicGridHost" }, topicGrid()),
+      hotSection(ctx),
       h("p", { class: "small muted", style: { "margin-top": "18px", "text-align": "center" } },
         "题目均为 2020-2025 真题考点改编 + 原创变式；若发现争议，以 408 统考大纲与官方教材口径为准。")
     );

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 165" role="img" aria-label="金角福羊与灯笼">
+<defs>
+<linearGradient id="gold" x2=".5" y2="1"><stop stop-color="#fff1b7"/><stop offset="1" stop-color="#e79739"/></linearGradient>
+<g id="fest">
+<path d="M37 0v102m-5-16v23m10-23v23" stroke="#ffc367" stroke-width="3"/>
+<rect x="4" y="22" width="66" height="60" rx="27" fill="#ed4330" stroke="#ffe09a" stroke-width="3"/>
+<ellipse cx="37" cy="52" rx="17" ry="29" fill="none" stroke="#ffbd58" stroke-width="3"/>
+<path d="M19 22h36M19 83h36" stroke="#ffc367" stroke-width="8"/>
+<path d="M4 134h73a14 14 0 1 0-12-21 23 23 0 0 0-43 11H10" fill="none" stroke="#ffc367" stroke-width="4" stroke-linecap="round"/>
+<path d="M75 28l5-13 5 13 12 5-12 5-5 13-5-13-12-5z" fill="#ffdc85"/>
+</g>
+<path id="horn" d="M115 54C94 25 65 71 87 90s45-9 27-23c-9-7-19 5-9 10" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round"/>
+</defs>
+<use href="#fest"/><use href="#fest" transform="translate(320) scale(-1 1)"/>
+<circle cx="160" cy="82" r="76" fill="#b92c25" stroke="#ffdb8a" stroke-width="4"/>
+<circle cx="160" cy="82" r="68" fill="none" stroke="#e6ab58" stroke-width="3" stroke-dasharray="4 6"/>
+<path d="M107 72C89 51 109 34 124 39 128 16 150 17 159 26 173 9 197 24 196 39 218 28 232 57 214 73 233 87 221 115 203 113 196 148 170 146 160 134 145 152 119 138 118 115 94 117 88 87 107 72" fill="#fff5d9"/>
+<use href="#horn"/><use href="#horn" transform="translate(320) scale(-1 1)"/>
+<rect x="119" y="57" width="82" height="73" rx="36" fill="#ffddad"/>
+<path d="M129 86q8-13 16 0m30 0q8-13 16 0m-42 18q5 9 11 0 6 9 11 0m-11-5v5" stroke="#68261a" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M152 96q8-5 16 0l-8 6z" fill="#68261a"/>
+<path d="M132 98h7m42 0h7" stroke="#ff8d79" stroke-width="8" stroke-linecap="round"/>
+<path d="M120 59q9-23 25-13c9-24 39-10 32 6 14-9 22 1 23 9-10-2-18 11-32 0-17 13-32-7-48-2" fill="#fff6e7"/>
+<path d="M160 121l20 19-20 20-20-20z" fill="#ee4134" stroke="#ffe1a1" stroke-width="3"/>
+<circle cx="160" cy="140" r="7" stroke="#ffdc85" fill="none" stroke-width="5"/>
+</svg>

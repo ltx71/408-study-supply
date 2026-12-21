@@ -1,4 +1,4 @@
-﻿# 答案群岛 v1.7 · 原 Windows 云服务器迁移，支持公网 IPv4 和域名。
+﻿# 答案群岛 v1.8 · 原 Windows 云服务器迁移，支持公网 IPv4 和域名。
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][Alias('Domain')][string]$Site,
@@ -122,7 +122,7 @@ try {
     Start-Service DSH408
     Start-Service $service
     Wait-IslesHttps '2.1.0' 50
-    Write-Host "v1.7 HTTPS 迁移完成 https://$Site/  备份位于 $backup"
+    Write-Host "v1.8 HTTPS 迁移完成 https://$Site/  备份位于 $backup"
 } catch {
     $failureMessage = $_.Exception.Message
     if ($installed) { Stop-Service $service -ErrorAction SilentlyContinue }

@@ -1,4 +1,4 @@
-# 适用于原 Windows 部署。只更新应用文件，要求启动命令已经限制到本机。
+﻿# 适用于原 Windows 部署。只更新应用文件，要求启动命令已经限制到本机。
 [CmdletBinding()]
 param(
     [string]$Jar = (Join-Path $PSScriptRoot '..\release\app.jar'),
@@ -6,8 +6,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $App = 'C:\dsh408\app'
-$Version = '2.2.0'
-$Expected = '13811D50BAFC31EC57DE2265B8B530EF8ED1A42E51948BFD2BA0C227B4505A60'
+$Version = '2.3.0'
+$Expected = 'B7F81414A5B1E5A4067339F1D3194951A48E356B45CC75890BDD37C2B4AC2DC0'
 if (!(Test-Path -LiteralPath $Jar -PathType Leaf) -or (Get-FileHash -LiteralPath $Jar).Hash -ne $Expected) {
     throw '请使用同一发行包里的 release\app.jar，校验未通过。'
 }

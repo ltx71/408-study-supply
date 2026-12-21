@@ -18,7 +18,7 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=17c";
+const V = "?v=18a";
 const ROUTES = {
   signin: { title: "今日签", load: () => import("./pages/signin.js" + V) },
   study: { title: "考点图谱", load: () => import("./pages/study.js" + V) },
@@ -159,7 +159,7 @@ function loginCard() {
     isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
     h("p", { class: "login-hint", text: "访问码是船票：向站长要一张；本地启动窗口或 data/access-code.txt 也能查到。" }),
     h("p", { class: "login-foot", text: "答案群岛 · 档案存在这台服务器；不同昵称各自独立。© 2026 罗天祥 版权所有" }),
-    h("p", { class: "login-build", text: "v1.7 · BUILD 2.2.0 · 2026-12-20 · Answer Isles" })
+    h("p", { class: "login-build", text: "v1.8 · BUILD 2.3.0 · 2026-12-21 · Answer Isles" })
   );
 }
 
@@ -364,7 +364,7 @@ async function refreshGlobal() {
 // ---------------------------------------------------------------------------
 async function renderRoute() {
   if (!appState.authed) return;
-  if (appState.rendering) return;
+  if (appState.rendering) { appState.pendingRoute=true; return; }
   appState.rendering = true;
   const route = parseHash();
   lastHash = route.hash || "#/hub";
@@ -417,6 +417,7 @@ async function renderRoute() {
     mount(view, errorView(error, () => renderRoute()));
   } finally {
     appState.rendering = false;
+    if(appState.pendingRoute){appState.pendingRoute=false;queueMicrotask(renderRoute);}
   }
 }
 

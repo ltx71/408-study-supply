@@ -9,7 +9,7 @@ import { getSpace, categoryName } from "../spaces.js";
 import { SPACE_MODULES, biliSearch } from "../modules.js";
 import { openTool } from "../space-tools.js";
 import { getPoster, choosePoster } from "../posters.js";
-import { principleForSpace } from "../principles-data.js?v=17c";
+import { principleForSpace } from "../principles-data.js?v=18a";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -254,6 +254,10 @@ function renderModules(space) {
 
 export async function render(view, ctx) {
   if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=17")).lab(view,Number(ctx.route.query.id.slice(4)));
+  if(ctx.route.query.id==="kaoyan408"){
+    location.replace("#/signin");
+    return {};
+  }
   const space = getSpace(ctx.route.query.id || "");
   if (!space) {
     view.innerHTML = "";

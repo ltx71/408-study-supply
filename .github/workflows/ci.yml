@@ -23,5 +23,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check 3D lessons and exercise coverage
+        run: node scripts/check-labs.mjs
+
       - name: Compile and smoke test
         run: bash scripts/ci-smoke.sh

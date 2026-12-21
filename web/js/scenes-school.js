@@ -1,3 +1,4 @@
+import {elements} from "./elements.js";
 /*
  * 答案群岛 · 原理实验室 — 九间学科社团的原创 3D 原理场景
  * 全部几何体由 Three.js 基础几何与程序化网格构造，无外部图片 / 模型 / 字体。
@@ -1427,10 +1428,7 @@ function buildChemistry(rawCtx) {
   const paper = mix("#fff6e7", accent, 0.15);
   const deep = new THREE.Color("#07141f");
 
-  const VARIANTS = {
-    na: { protons: 11, neutrons: 12, counts: [2, 8, 1] },
-    cl: { protons: 17, neutrons: 18, counts: [2, 8, 7] },
-  };
+  const VARIANTS = elements;
   let variantKey = "na";
   let counts = VARIANTS.na.counts.slice();
 
@@ -1532,8 +1530,8 @@ function buildChemistry(rawCtx) {
     color: neutron, emissive: neutron, emissiveIntensity: 0.82, roughness: 0.23, metalness: 0.3,
     clearcoat: 0.95, clearcoatRoughness: 0.16,
   });
-  const protonMesh = new THREE.InstancedMesh(nucleonGeo, protonMat, 18);
-  const neutronMesh = new THREE.InstancedMesh(nucleonGeo, neutronMat, 18);
+  const protonMesh = new THREE.InstancedMesh(nucleonGeo, protonMat, 20);
+  const neutronMesh = new THREE.InstancedMesh(nucleonGeo, neutronMat, 24);
   for (const m of [protonMesh, neutronMesh]) {
     m.frustumCulled = false;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1637,6 +1635,7 @@ function buildChemistry(rawCtx) {
     { name: "K", radius: 0.82, tilt: [1.0, 0.22, 0.18], speed: 0.78, dir: 1, color: gold, cap: 2, thickness: 0.017, meshR: 0.08, haloR: 0.5, phase: 0.3 },
     { name: "L", radius: 1.22, tilt: [-0.62, 0.52, 0.44], speed: 0.5, dir: -1, color: teal, cap: 8, thickness: 0.013, meshR: 0.064, haloR: 0.44, phase: -0.2 },
     { name: "M", radius: 1.62, tilt: [0.54, -0.38, -0.44], speed: 0.33, dir: 1, color: warm, cap: 8, thickness: 0.017, meshR: 0.072, haloR: 0.52, phase: 0.78 },
+    { name: "N", radius: 1.96, tilt: [0.12, 0.36, 0.26], speed: 0.26, dir: -1, color: gold, cap: 2, thickness: 0.012, meshR: 0.068, haloR: 0.43, phase: 0.23 },
   ];
   const shells = [];
   const electronGeo = new THREE.SphereGeometry(1, 20, 14);
@@ -1812,7 +1811,8 @@ function buildChemistry(rawCtx) {
     for (let s = 0; s < shells.length; s++) {
       const sh = shells[s];
       const n = counts[s];
-      const outer = s === 2;
+      sh.sg.visible = n > 0;
+      const outer = s === counts.filter(Boolean).length - 1;
       const occ = n / sh.def.cap;
       const boost = outer ? (isNa ? 1.05 : 1.68) : 0.96 + occ * 0.14;
       sh.ringMat.emissiveIntensity = (s === 0 ? 2.0 : 1.82) * boost;
@@ -1843,6 +1843,9 @@ function buildChemistry(rawCtx) {
     variantKey = key;
     const cfg = VARIANTS[key];
     counts = cfg.counts.slice();
+    const radius = shellDefs[counts.filter(Boolean).length - 1].radius;
+    anchors.outer.position.set(-radius*.74,radius*.68,.12);
+    anchors.shells.position.set(radius*.87,radius*.36,.24);
     updateNucleus(cfg.protons, cfg.neutrons);
     applyVariantStyle();
     loop.refresh();

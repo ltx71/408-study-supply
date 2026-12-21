@@ -212,7 +212,7 @@ async function main() {
   const bank = loadBank();
 
   const edge = spawn(EDGE, [
-    "--headless=new", "--hide-scrollbars", "--no-first-run", "--enable-webgl",
+    "--headless=new", "--disable-extensions", "--hide-scrollbars", "--no-first-run", "--enable-webgl",
     "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
     "--no-default-browser-check", "--remote-allow-origins=*",
     "--force-device-scale-factor=1", "--window-size=1440,1000",
@@ -480,8 +480,11 @@ async function main() {
   console.log("\n【六B】原理实验室 3D 与概念");
   await goto("/#/principles");
   check("原理实验室正常渲染", await waitFor("!!document.querySelector('.prism-page')"));
+  check("每个专题有主实验与四个概念入口", (await count(".lesson-nav small")) === 5);
+  check("化学模型支持前20号元素", (await count(".element-grid button")) === 20);
+  check("情境自测有两个备选答案", (await count(".lab-case .answers button")) === 2);
   check("默认主题是化学原子结构", (await text(".prism-head h1")).includes("元素周期表与原子结构"));
-  check("底部有 21 个学科 / 专题", (await count(".prism-tile")) === 21);
+  check("底部有 25 个学科 / 专题", (await count(".prism-tile")) === 25);
   check("3D 画布存在", (await count(".lab-canvas")) === 1);
   check("WebGL 3D 引擎启动", await waitFor("!!document.querySelector('.prism-stage.is-ready')", 9000));
   check("3D 场景有至少 4 个标注", (await count(".lab-label")) >= 4);
@@ -636,6 +639,7 @@ async function main() {
   console.log("==============================================================");
 
   await cdp.send("Target.closeTarget", { targetId: target.targetId });
+  await cdp.send("Browser.close").catch(()=>{});
   edge.kill();
   await sleep(400);
   try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) { /* ignore */ }

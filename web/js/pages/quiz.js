@@ -13,6 +13,7 @@ const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 
 export async function render(view, ctx) {
   const query = ctx.route.query || {};
+  const studyLink = "#/study"+(query.subject?"?subject="+encodeURIComponent(query.subject):"");
   const params = {
     subject: query.subject || "",
     topic: query.topic || "",
@@ -85,7 +86,7 @@ export async function render(view, ctx) {
 
   function back() {
     if (finished) {
-      location.hash = "#/study";
+      location.hash = studyLink;
       return;
     }
     confirmDialog({
@@ -97,7 +98,7 @@ export async function render(view, ctx) {
     }).then((ok) => {
       if (ok) {
         ctx.setGuard(null);
-        location.hash = "#/study";
+        location.hash = studyLink;
       }
     });
   }
@@ -339,7 +340,7 @@ export async function render(view, ctx) {
         h("h2", { text: "这一组没有题" }),
         h("p", { class: "section-sub", text: "可切换考点，或回到考点图谱开始一组随机练习。" }),
         h("div", { class: "summary-actions", style: { "margin-top": "18px" } },
-          h("a", { class: "btn btn--primary", href: "#/study" }, icon("grid"), h("span", { text: "回考点图谱" }))
+          h("a", { class: "btn btn--primary", href: studyLink }, icon("grid"), h("span", { text: "回考点图谱" }))
         )
       );
     }
@@ -496,7 +497,7 @@ export async function render(view, ctx) {
           icon("refresh"), h("span", { text: "再练一组" })),
         h("a", { class: "btn btn--ghost", href: "#/wrong" }, icon("notebook"), h("span", { text: "错题档案" })),
         h("a", { class: "btn btn--ghost", href: "#/profile" }, icon("trophy"), h("span", { text: "学力报告" })),
-        h("a", { class: "btn btn--ghost", href: "#/study" }, icon("grid"), h("span", { text: "回考点图谱" }))
+        h("a", { class: "btn btn--ghost", href: studyLink }, icon("grid"), h("span", { text: "回考点图谱" }))
       )
     );
     mount(view, h("div", { class: "quiz-page" }, content));

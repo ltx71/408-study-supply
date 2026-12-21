@@ -1,0 +1,169 @@
+/* Answer Isles · reading and experiment layouts */
+:is(.paths408,.path-focus,.lesson-nav,.guide-steps,.isle-jump,.prism-page){
+  font-family:"PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+:is(.paths408,.path-focus,.lesson-nav,.guide-steps,.isle-jump,.prism-page) :is(a,button,summary){
+  cursor:pointer;touch-action:manipulation;transition:background .16s,transform .16s,color .16s;
+}
+:is(.paths408,.path-focus,.lesson-nav,.guide-steps,.isle-jump,.prism-page) :is(a,button,summary):focus-visible{outline:2px solid #ffcb83;outline-offset:2px}
+:is(.paths408,.path-focus,.lesson-nav,.guide-steps,.isle-jump,.prism-page) :is(a,button):active{transform:scale(.97)}
+.isle-jump,.paths408 header,.path-focus,.lesson-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.isle-jump{margin:4px 0 18px;justify-content:center}
+.isle-jump :is(a,button),.lesson-nav a,.path-focus a,.paths408 a,.guide-steps button,.prism-page .to-model,.hub-prism__chips a{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;min-height:44px;
+  color:#e8f4f6;border:1px solid #b3d9f025;border-radius:12px;background:#163343;font-weight:600;
+  font-family:inherit;font-size:14px;text-decoration:none;line-height:1.5;
+}
+.isle-jump :is(a,button):hover,.paths408 a:hover,.path-focus a:hover,.lesson-nav a:hover,.hub-prism__chips a:hover{background:#2c5360}
+.isle-heading{grid-column:1/-1;margin:14px 0 0;font-size:21px;letter-spacing:.03em}
+#clubs,#spaces,#labs,.prism-info,.prism-stage{scroll-margin-top:85px}
+.paths408{margin-bottom:24px}
+.paths408 header{justify-content:space-between;margin-bottom:12px}
+.paths408 h2,.path-focus h2{font-size:clamp(21px,2vw,30px);margin:0}
+.path-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.path-grid article,.path-focus{
+  background:radial-gradient(ellipse at 112% -34%,color-mix(in srgb,var(--path) 38%,transparent),transparent 62%),#112632;
+  border:1px solid color-mix(in srgb,var(--path) 35%,transparent);border-radius:21px;padding:16px;
+  color:#effaff;box-shadow:0 7px 20px #0625391c;
+}
+.path-focus{margin-bottom:18px}
+.path-focus>div{margin-right:auto}
+.path-grid article{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.path-grid article a:first-child{grid-column:1/-1;align-items:flex-start;flex-direction:column;background:none;border:none;padding:4px 0 13px}
+.path-grid article a:not(:first-child){padding:7px 2px;font-size:13px}
+.path-grid small,.path-focus small{letter-spacing:.17em;color:var(--path);font:700 13px monospace}
+.path-grid b{font-size:clamp(18px,1.55vw,25px)}
+.path-grid span{opacity:.82}
+.path-grid a:hover,.path-focus a:hover{color:var(--path)}
+.lesson-nav{margin:0 0 15px}
+.lesson-nav a{font-size:13px;padding:8px 12px;background:#ffffff08}
+.lesson-nav small{font:700 11px monospace;opacity:.78}
+.lesson-nav a[aria-current=page],.prism-page .to-model,.guide-steps button:last-child{color:#102329;background:var(--p-accent);font-weight:700}
+.prism-page .to-model{width:100%;margin:4px 0 12px}
+.prism-page .prism-part small,.prism-page .prism-tip p,.prism-page .prism-points li span,.prism-page .prism-head p,.prism-page .prism-lead,.prism-page .prism-panel :is(p,li,code,summary,em),.prism-page .lecture-steps li span,.prism-page .concept-check b{font:400 14px/1.8 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#d3dee3;overflow-wrap:anywhere}
+.prism-page .prism-head p{max-width:68ch;font-size:15px}
+.prism-page .prism-part small{font-size:13px;line-height:1.65}
+.prism-page .prism-part b,.prism-page .prism-tabs button,.prism-page .prism-panel button,.prism-page .prism-tile span,.prism-page .prism-progress span,.prism-page .prism-progress em,.prism-page .lab-label b{font-size:13px;line-height:1.55}
+.prism-page .prism-controls button,.prism-page .prism-variants button,.prism-page .prism-stats b,.prism-page .prism-tile i{font-size:13px}
+.prism-page .prism-stats small,.prism-page .lab-label small,.prism-page .prism-strip small,.prism-page .prism-stage__top small,.prism-page .prism-crumb,.prism-page .prism-foot,.prism-page .prism-stage__chip{font-size:11px}
+.prism-page .prism-controls{flex-wrap:wrap}
+.prism-page .prism-controls button,.prism-page .prism-panel button,.prism-page .prism-variants button,.prism-page .prism-tabs button{min-height:40px}
+.prism-page .lab-label{max-width:41%;white-space:normal;line-height:1.4}
+.prism-page .lab-label[hidden],.prism-page [hidden]{display:none!important}
+.lab-leaders line{stroke:#d1e9f587;stroke-width:1;stroke-dasharray:3 3}
+.lab-leaders line.on{stroke:var(--p-accent);stroke-width:1.6;stroke-dasharray:none}
+.guide-steps{margin:0 12px 12px;padding:10px 14px;border-radius:14px;background:#060f1c9c;border:1px solid #e8f5ff1c}
+.guide-steps>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.guide-steps .guide-switch{color:var(--p-accent);margin:0 0 8px;font-size:13px}
+.guide-steps .guide-switch:empty{display:none}
+.guide-steps p{margin:7px 0 0;line-height:1.65;font-size:14px;color:#d4e5ec}
+.guide-steps button{flex:none}
+.guide-steps button:disabled{opacity:.35}
+.prism-page .prism-view{min-height:360px}
+.prism-page .prism-variants .element-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.prism-page .element-grid button{padding:3px 0;display:grid;justify-items:center;align-content:center;border-radius:7px;box-shadow:0 3px 0 #041219;min-width:0;line-height:1.3}
+.prism-page .element-grid button small{font:10px monospace;color:inherit}
+.element-grid button:nth-child(2){grid-column:8}
+.prism-page .element-grid button[aria-pressed=true]{transform:translateY(-3px);background:var(--p-accent);color:#102329}
+.prism-page .prism-strip__track{display:grid;gap:10px;overflow:visible}
+.prism-page .prism-strip__group>div{display:flex;gap:6px;flex-wrap:wrap}
+.prism-page .prism-strip__group>small{min-width:82px}
+.prism-page .prism-strip__group{min-width:0;white-space:normal}
+.prism-page .prism-strip{align-items:start}
+.prism-page .prism-stage:fullscreen,.prism-shell:fullscreen{overflow:auto;background:#051722}
+@media(min-width:1081px){
+ .prism-page .prism-body{grid-template-columns:clamp(250px,20vw,310px) minmax(0,1fr) clamp(330px,27vw,450px)}
+ .prism-page .prism-side,.prism-page .prism-info{max-height:760px}
+ .prism-page .prism-view{min-height:390px}
+}
+@media(max-width:1080px){
+ .path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .prism-page .prism-variants .element-grid{max-width:460px}
+ .prism-page .prism-body>*{min-width:0}
+}
+@media(max-width:760px){
+ .lesson-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .lesson-nav a{font-size:13px;padding:7px}
+ .lesson-nav a:first-child{grid-column:1/-1}
+ .prism-page .prism-stage{min-height:0}
+ .prism-page .prism-view{min-height:0;flex:none;height:clamp(286px,87vw,430px)}
+ .prism-page .prism-controls{display:grid;grid-template-columns:repeat(4,1fr);padding:9px;gap:6px}
+ .prism-page .prism-controls button{padding:3px;font-size:12px}
+ .prism-page .prism-controls [data-act=auto]{grid-column:span 2}
+ .prism-page :is(.prism-controls,.prism-panel,.prism-variants,.prism-tabs) button{min-height:44px}
+ .prism-page .prism-panel{overflow:visible}
+ .prism-page .prism-side{order:3}
+ .prism-page .prism-info{order:2;max-height:none}
+ .prism-page .prism-side:has(.prism-variants){order:2}
+ .prism-page .prism-variants{order:-1;margin:0 0 14px}
+ .prism-page .prism-side:has(.prism-variants) .prism-parts{display:none}
+ .prism-page .prism-side:has(.prism-variants) :is(.prism-tip,.prism-side__head){display:none}
+ .prism-page .prism-side:not(:has(.prism-variants)){display:none}
+ .prism-page .prism-variants .element-grid{gap:3px}
+ .prism-page .prism-strip__group{display:block}
+ .prism-page .prism-strip__group>div{margin-top:6px}
+ .prism-page .prism-strip__track{width:100%}
+ .prism-page .prism-tile{min-height:44px}
+ .isle-jump{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .path-grid{gap:8px}
+ .path-grid article{padding:10px}
+ .path-grid article a:not(:first-child){font-size:12px}
+ .path-grid b{font-size:16px}
+ .path-grid span{font-size:12px}
+ .path-focus>div{width:100%}
+ .path-focus a{font-size:13px;padding:6px 9px}
+}
+@media(max-width:360px){.path-grid{grid-template-columns:1fr}.prism-page .prism-tabs button{padding:2px;font-size:12px}}
+html[data-skin=sheep] :is(.login-card,.hub-hero__copy,.prism-head__copy,.space-hero)::before{
+ content:"";display:block;width:172px;height:90px;background:center/contain no-repeat url(/img/ram.svg);margin:0 0 8px;pointer-events:none
+}
+html[data-skin=sheep] :is(.prism-page,.path-grid article,.path-focus,.prism-stage,.prism-info,.prism-side){--p-panel:#461c22;--p-accent:#ffda91!important;background:radial-gradient(ellipse at 40% -10%,#85262d,#37151d 75%);border-color:#ffcd8540}
+html[data-skin=sheep] .lesson-nav a:not([aria-current=page]){background:#652128;color:#ffe4ba}
+html[data-skin=sheep] #tideDock::before{content:"未羊 · "}
+@media(prefers-reduced-motion:reduce){.prism-page *,.isle-jump *,.paths408 *{transition:none!important;animation:none!important}}
+
+body.is-principles #view{max-width:1660px;width:100%;padding-inline:clamp(2px,1.5vw,24px)}
+.prism-page .prism-shell{gap:12px}
+.prism-page .prism-side .prism-variants:has(.element-grid){order:-1;margin:0 0 15px}
+.lab-case{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;padding:22px;border-radius:18px;background:var(--p-panel);border:1px solid var(--p-line);align-items:center}
+.lab-case small{color:var(--p-accent);font-size:13px}
+.lab-case h3{margin:6px 0 0;font-size:17px;line-height:1.65}
+.lab-case :is(.answers,.case-end){display:flex;flex-wrap:wrap;gap:8px}
+.lab-case :is(button,a){flex:auto;padding:10px 14px;min-height:46px;border:1px solid #a2ced944;border-radius:12px;color:inherit;background:#f2faff0d;font-size:14px;text-align:center}
+.lab-case :is(.pass,a:last-child){background:var(--p-accent);color:#092632}
+.lab-case .miss{border-color:#ffa683;color:#ffa683}
+.lab-case p{margin:0;line-height:1.75;font-size:15px}
+.lab-case p:empty{display:none}
+@media(max-width:760px){
+ .lab-case{grid-template-columns:1fr;padding:14px}
+ .prism-page .prism-stage .prism-variants{margin:0 12px 12px;order:0}
+ .prism-page .prism-stage .prism-variants .element-grid{max-width:none}
+ .prism-page .prism-crumb{display:flex;flex-wrap:wrap}
+ .prism-page .prism-crumb__count{display:none}
+ .prism-page .prism-head .prism-stats{display:none}
+ .prism-page .prism-head p{font-size:13px;line-height:1.6}
+ .prism-page .prism-head h1{font-size:26px}
+ .prism-page .lesson-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;margin-bottom:3px}
+ .prism-page .lesson-nav a{flex:none}
+ .prism-page .prism-side:has(.prism-variants) .prism-parts{display:grid}
+ .prism-page .prism-side:has(.prism-variants) .prism-part small{display:none}
+ .prism-page .prism-controls{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .prism-page .prism-controls [data-act=auto]{grid-column:span 2}
+ .prism-page .prism-controls [data-act=fullscreen]{grid-column:span 3}
+}
+
+@media(max-width:760px){
+ .prism-page .prism-strip__track{display:flex;overflow-x:auto;scroll-snap-type:x proximity;touch-action:pan-x pan-y}
+ .prism-page .prism-strip__group{scroll-snap-align:start;flex:0 0 min(89%,365px);padding:8px;border:1px solid #b1d5ef29;border-radius:12px}
+ .prism-page .prism-strip__group>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .prism-page .prism-tile{padding:5px;min-width:0}
+ .prism-page .prism-tile span{white-space:normal}
+ .prism-page .prism-tile i{flex:none}
+ .prism-page .prism-side:has(.prism-variants) .prism-parts{grid-template-columns:1fr 1fr}
+}
+html[data-skin=sheep] body:is(.is-locked,.is-hub,.is-space),html[data-skin=sheep] body :is(.login-card,.hub-hero,.space-card,.space-hero,.login-screen){
+ background:radial-gradient(ellipse at 90% -8%,#e6573670,transparent 50%),radial-gradient(circle at 7px 7px,#ffce7b16 1.6px,transparent 2px) 0 0/24px 24px,linear-gradient(140deg,#821b21,#3c101d)!important
+}
+html[data-skin=sheep] .isle-jump :is(button,a){color:#ffe2a2;background:#70161e;border-color:#db9d55}
+html[data-skin=sheep] .hub-title em{color:#ffe3a1!important}

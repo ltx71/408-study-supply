@@ -1,3 +1,4 @@
+import {trackNav} from "../paths.js";
 /**
  * 408 上岸岛 · 今日签到页
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。
@@ -534,7 +535,7 @@ export async function render(view, ctx) {
       h("div", { class: "page-head" },
         h("div", null,
           h("div", { class: "eyebrow", text: "DAILY CHECK-IN · 408" }),
-          h("h1", { class: "page-head__title" }, "今日，给 408 一点", h("span", { class: "highlight", text: "补给" })),
+          h("h1", { class: "page-head__title" }, "408 上岸岛 · ", h("span", { class: "highlight", text: "分科与签到" })),
           h("p", { class: "page-head__sub", text: (status.context && status.context.greeting ? status.context.greeting + "。" : "") + "签到不是打卡，是给今天的自己发一张签。" })
         ),
         h("div", { class: "page-head__actions" },
@@ -543,6 +544,7 @@ export async function render(view, ctx) {
             icon("grid"), h("span", { text: "96 签图鉴" }))
         )
       ),
+      trackNav(h),
       h("section", { class: "signin-hero" },
         h("div", { class: "signin-stage" },
           h("div", { class: "stage-label" },

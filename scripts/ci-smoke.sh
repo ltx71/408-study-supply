@@ -105,9 +105,9 @@ if [ "$TLS_OK" -ne 1 ]; then
   cat tls.log || true
   exit 1
 fi
-grep -q '"version":"2.2.0"' tls-health.json
+grep -q '"version":"2.3.0"' tls-health.json
 curl -fsS --cacert .tls/server.pem "$base/" -o tls-index.html
-grep -q 'v1.7 · BUILD 2.2.0' tls-index.html
+grep -q 'v1.8 · BUILD 2.3.0' tls-index.html
 curl -fsS --cacert .tls/server.pem -d 'nickname=ci_test&code=TEST408' \
   -D tls.headers -o /dev/null "$base/api/auth/enter-form"
 grep -qi '^set-cookie: DSH408USER=.*HttpOnly.*Secure' tls.headers

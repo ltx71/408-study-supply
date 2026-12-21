@@ -1,3 +1,4 @@
+import {newLabs} from "./lab-topics.js";
 /* 原理实验室 · 20 个学科/岛屿的 3D 原理与概念索引
  * 原创文案、结构与交互设计；© 2026 罗天祥
  */
@@ -81,13 +82,13 @@ export const PRINCIPLES = [
       { id: "equipotential", title: "等势面", sub: "与场线垂直", side: "right" },
     ]),
   school("chemistry", "化学", "H₂", "#7ee7da", "元素周期表与原子结构", "高中化学 · CHEMISTRY LAB",
-    "从核外电子排布读懂周期律：最外层电子数决定一族元素的化学性格。",
+    "切换前 20 号元素，比较中性原子的基态电子排布。球和轨道只表示数目与层次。",
     [{ label: "当前元素", value: "Na / Cl" }, { label: "电子层", value: "K / L / M" }, { label: "最外层", value: "1 / 7" }],
-    "核电荷数 = 质子数 = 核外电子数；电子按 2、8、8… 分层排布",
+    "中性原子中，质子数 = 电子数。质量数 = 质子数 + 中子数。",
     [
-      { id: "nucleus", label: "原子核", hint: "由质子与中子组成；质子数决定元素种类。" },
+      { id: "nucleus", label: "原子核", hint: "质子数决定元素种类。氢-1 的原子核只有一个质子。" },
       { id: "shells", label: "电子层", hint: "K、L、M… 由内向外；每层最多容纳 2n² 个电子。" },
-      { id: "outer", label: "最外层电子", hint: "决定元素的化学性质；Na 有 1 个，Cl 有 7 个。" },
+      { id: "outer", label: "最外层电子", hint: "影响主族元素的化学性质。Na 有 1 个，Cl 有 7 个。" },
       { id: "electrons", label: "核外电子", hint: "电子层不是固定轨道；这里只表示能量层次与数目。" },
     ],
     [
@@ -384,6 +385,19 @@ export const PRINCIPLES = [
     ]),
 ];
 
+const organization=PRINCIPLES.find(p=>p.id==="kaoyan408");
+organization.name="计算机组成原理";
+organization.lead="沿 CPU 到主存的路径观察缓存。程序常在短时间内访问相同或相邻的数据。周期数为示例。";
+organization.concepts[1]={level:"基础",term:"Cache 行与块内偏移",en:"Cache line",diagram:"memory",
+ definition:"缓存以固定大小的块交换数据。块内偏移用来找到块中具体的字节。",
+ intuition:"把每一行当成有编号的抽屉。先选抽屉，再数到要取的字节。",formula:"按字节编址，64 B 一块，偏移占 log₂ 64 = 6 位",
+ hook:"先确定编址单位，再看一块有多少个单位。",check:{q:"从地址 0 开始划块，地址 70 在哪一块？",a:"块号 1，块内偏移 6。"}};
+organization.concepts[2]={level:"进阶",term:"平均访存时间",en:"AMAT",diagram:"balance",
+ definition:"单级 Cache 中，每次访问先花命中时间，未命中时还需额外的缺失代价。",
+ intuition:"先检查手边的资料，找不到才去书库。每次都要花检查时间，只有部分访问要去书库。",
+ formula:"AMAT = 命中时间 + 缺失率 × 额外缺失代价",hook:"确认题中的缺失时间是否已经包含查询时间。",
+ check:{q:"命中耗时 2 ns，命中率 95%，缺失额外花 60 ns，平均耗时是多少？",a:"2 + 0.05 × 60 = 5 ns。"}};
+PRINCIPLES.push(...newLabs);
 export const PRINCIPLES_BY_ID = Object.fromEntries(PRINCIPLES.map((item) => [item.id, item]));
 export const PRINCIPLES_SCHOOL = PRINCIPLES.filter((item) => item.group === "school");
 export const PRINCIPLES_ISLAND = PRINCIPLES.filter((item) => item.group === "island");

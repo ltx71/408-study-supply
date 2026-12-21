@@ -1,5 +1,5 @@
 /* 大厅 · 原理实验室入口带 */
-import { PRINCIPLES_SCHOOL } from "./principles-data.js";
+import { PRINCIPLES } from "./principles-data.js?v=18a";
 
 export function labBand() {
   const el = document.createElement("section");
@@ -7,11 +7,11 @@ export function labBand() {
   el.setAttribute("aria-label", "原理实验室入口");
   el.innerHTML = `
     <div class="hub-prism__copy">
-      <small>NEW · 3D PRINCIPLE LAB · ${PRINCIPLES_SCHOOL.length} 门学科 + 12 座岛屿 / 专题</small>
+      <small>NEW · 3D PRINCIPLE LAB · ${PRINCIPLES.length} 个专题 · 主实验 + 概念图</small>
       <h2>把公式拆开，<em>转着看。</em></h2>
-      <p>不是把课本搬上来，而是把原理做成一座能拖动、能缩放、能点开的 3D 实验台；再配一组基础 / 进阶概念和图解，自己就能看懂。</p>
+      <p>选一门课，转动模型，按步骤拆开难点。读完图解后，试着独立解出一道新问题。</p>
       <div class="hub-prism__chips">
-        <span>原子结构</span><span>BST 遍历</span><span>曲面切平面</span><span>电场等势面</span><span>光合工厂</span><span>三圈环流</span><span>存储金字塔</span>
+        <a href="#/principles?id=chip">拆一颗 CPU</a><a href="#/principles?id=crystal">数晶胞</a><a href="#/principles?id=wzry">峡谷沙盘</a><a href="#/principles?id=os">时间片接力</a>
       </div>
       <a class="hub-prism__cta" href="#/principles">进入 3D 原理实验室 <i>→</i></a>
     </div>
