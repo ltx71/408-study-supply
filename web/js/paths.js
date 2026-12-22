@@ -24,7 +24,7 @@ export function trackNav(h, code) {
     const [name,id,sub,color] = selected;
     return h("section", {class:"path-focus",style:{"--path":color}},
       h("div",null,h("small",{text:code+"  /  "+sub}),h("h2",{text:name})),
-      lab(id, code, "3D 图解课"), code==="CO" ? lab("chip",code,"拆解 CPU") : null,
+      lab(id, code, "3D 图解课"),link("#/library?book="+id,"知识库"), code==="CO" ? lab("chip",code,"拆解 CPU") : null,
       link("#/quiz?subject="+code+"&count=8&mode=random","练 8 题"),
       link("#/study","全部考点"),link("#/signin","切换分科"));
   }

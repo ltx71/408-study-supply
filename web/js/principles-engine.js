@@ -1,5 +1,6 @@
-import {buildLesson} from "./lesson-model.js";
-import {extraScenes} from "./lab-models.js";
+export {symbols} from "./microscope.js?v=232";
+import {buildLesson} from "./lesson-model.js?v=232";
+import {extraScenes} from "./lab-models.js?v=232";
 /* 原理实验室 · 3D 引擎
  * Three.js 仅在本页按需加载；自写轻量轨道控制（拖动旋转、滚轮/双指缩放、自动旋转、复位）。
  * © 2026 罗天祥
@@ -10,7 +11,7 @@ import { ISLAND_SCENES } from "./scenes-island.js";
 import { DATASTRUCT_SCENE } from "./scenes-datastruct.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ease = (t) => 1 - Math.pow(1 - t, 3);
+
 
 export function mountPrincipleLab(host, subject, options = {}) {
   const canvas = host.querySelector(".lab-canvas");
@@ -69,6 +70,12 @@ export function mountPrincipleLab(host, subject, options = {}) {
   plateRing.rotation.x = Math.PI / 2;
   base.add(plateRing);
   scene.add(base);
+  const floor=new THREE.GridHelper(19,38,0x5cb3d1,0x467d99);
+  floor.material.transparent=true;floor.material.opacity=.29;floor.position.y=-2.35;
+  scene.add(floor);scene.fog=new THREE.FogExp2(0x062339,.049);
+  if(subject.id==="chip")base.visible=false;
+  const glint=new THREE.DirectionalLight(0xc1f5ff,1.9);
+  glint.position.set(-1.2,4,-4);scene.add(glint);
 
   let model = null;
   let builder = subject.shape ? ()=>buildLesson(subject) : extraScenes[subject.id] || SCHOOL_SCENES[subject.id] || ISLAND_SCENES[subject.id] || (subject.id === "datastruct" ? DATASTRUCT_SCENE : null);
@@ -89,15 +96,32 @@ export function mountPrincipleLab(host, subject, options = {}) {
     labels: options.labels !== false,
     activePart: "",
   };
+  const startYaw=subject.id==="chemistry"?.06:subject.shape?.17:.43;
+  const startPitch=subject.id==="chip"?.39:["wzry","pvz","delta","lol","minecraft","wuthering","genshin"].includes(subject.id)&&subject.shape?.48:subject.shape?.02:.09;
+  let panX=0,panY=0,mode="layers";
+  let fly=null;
+  const controller=new AbortController();
+  const {signal}=controller;
+  state.yaw=startYaw;state.pitch=startPitch;
   camera.position.set(0, 1.55, state.dist);
   camera.lookAt(0, -0.05, 0);
 
   function applyCamera() {
-    state.dist += (state.targetDist - state.dist) * 0.12;
-    camera.position.set(0, 1.55 + state.pitch * 1.3, state.dist);
+    if(fly){
+      const f=reduced?1:Math.min(1,(performance.now()-fly.time)/520);
+      const t=1-(1-f)**3;
+      panX=fly.x+(fly.dx-fly.x)*t;panY=fly.y+(fly.dy-fly.y)*t;
+      state.pitch=fly.pitch+(fly.p-fly.pitch)*t;
+      state.yaw=fly.yaw+(fly.r-fly.yaw)*t;
+      if(f===1)fly=null;
+    }
+    model.group.position.set(panX,panY,0);
+    state.dist += (state.targetDist - state.dist) * (reduced?1:0.17);
+    camera.position.set(0,mode==="table"?0:1.15,state.dist);
     camera.lookAt(0, -0.05, 0);
     model.group.rotation.y = state.yaw;
     model.group.rotation.x = state.pitch;
+    camera.updateMatrixWorld();
   }
 
   // 标注
@@ -130,88 +154,159 @@ export function mountPrincipleLab(host, subject, options = {}) {
   // 高亮
   const highlight = new Map();
   function resetHighlight() {
-    highlight.forEach(({ mesh, color, emissive, scale }) => {
+    highlight.forEach(({ mesh, color, emissive }) => {
       if (mesh.material) {
         if (color !== undefined) mesh.material.color.copy(color);
         if (emissive !== undefined && mesh.material.emissive) mesh.material.emissive.copy(emissive);
       }
-      mesh.scale.copy(scale);
+
     });
     highlight.clear();
   }
-  function focusPart(id) {
+  function focusPart(id,move=false) {
     resetHighlight();
     state.activePart = id || "";
     model.focus?.(id);
+    if(move && model.anchors[id]){
+      manual();
+      const pos=model.anchors[id].position,chip=subject.id==="chip";
+      const yaw=chip?.48:startYaw;
+      const pitch=chip?(id==="pads"?-.71:.33):startPitch;
+      const projected=pos.clone().applyEuler(new THREE.Euler(pitch,yaw,0));
+      fly={time:performance.now(),x:panX,y:panY,dx:-projected.x*.48,dy:-projected.y*.5,pitch:state.pitch,p:pitch,yaw:state.yaw,r:state.yaw+Math.atan2(Math.sin(yaw-state.yaw),Math.cos(yaw-state.yaw))};
+      state.targetDist=chip?6.45:6.9;
+    }
     labelEls.forEach((el, key) => el.classList.toggle("is-active", key === id));
     if (id && model.anchors && model.anchors[id]) {
       const anchor = model.anchors[id];
       anchor.traverse((obj) => {
         if (obj.isMesh && obj.material && obj.material.color && !Array.isArray(obj.material)) {
-          highlight.set(obj.uuid, { mesh: obj, color: obj.material.color.clone(), emissive: obj.material.emissive ? obj.material.emissive.clone() : undefined, scale: obj.scale.clone() });
-          if (obj.material.emissive) obj.material.emissive.copy(accent);
-          if (!subject.shape && subject.id !== "chip") obj.scale.multiplyScalar(1.08);
+          highlight.set(obj.uuid, { mesh: obj, color: obj.material.color.clone(), emissive: obj.material.emissive ? obj.material.emissive.clone() : undefined });
+          if(obj.material.emissive&&!obj.material.map)obj.material.emissive.lerp(accent,.55);
+
         }
       });
     }
     updateLabels();
   }
 
-  // 拖拽 / 缩放
-  let drag = null;
-  const pointers = new Map();
-  let pinchStart = 0;
-  function onPointerDown(event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
-      drag = null;
-      return;
+  const pointers=new Map(),ray=new THREE.Raycaster();
+  ray.params.Line.threshold=.045;ray.params.Points.threshold=.045;
+  let drag=null,pinch=null;
+  function manual(){
+    fly=null;
+    if(state.auto){state.auto=false;options.onManual?.();}
+  }
+  function zoom(delta){state.targetDist=clamp(state.targetDist+delta,2,15);}
+  function pan(dx,dy){
+    const world=2*state.dist*Math.tan(camera.fov*Math.PI/360)/viewH;
+    panX=clamp(panX+dx*world,-2.55,2.55);panY=clamp(panY-dy*world,-2.25,2.25);
+  }
+  function pick(e){
+    const r=canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera);
+    for(const hit of ray.intersectObject(model.group,true)){
+      let o=hit.object,key;
+      if(o.isSprite)continue;
+      while(o&&o!==model.group){
+        if(!o.visible)break;
+        key=key||o.userData.part||Object.keys(model.anchors).find(k=>model.anchors[k]===o);
+        o=o.parent;
+      }
+      if(o!==model.group)continue;
+      if(hit.object.userData.element){model.mark(hit.instanceId);options.onElement?.(hit.instanceId);return;}
+      if(!key&&subject.shape){
+        let best=Infinity;
+        for(const [id,a] of Object.entries(model.anchors)){
+          const d=a.getWorldPosition(new THREE.Vector3()).distanceToSquared(hit.point);
+          if(d<best){best=d;key=id;}
+        }
+      }
+      if(key){host.dispatchEvent(new CustomEvent("lab-focus",{bubbles:true,detail:key}));return;}
     }
-    drag = { x: event.clientX, y: event.clientY, yaw: state.yaw, pitch: state.pitch };
+  }
+  const handles=[];
+  model.group.traverse(o=>{if(o.userData.scrub)handles.push(o);});
+  function handleAt(e){
+    if(!handles.length||mode!=="layers")return null;
+    const r=canvas.getBoundingClientRect();
+    const v=new THREE.Vector3();
+    for(const o of handles){
+      let hidden=false;
+      for(let p=o;p;p=p.parent)if(!p.visible)hidden=true;
+      if(hidden)continue;
+      if(o.userData.scrub==="vertical"){
+        ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera);
+        if(ray.intersectObject(o,true).length)return "vertical";
+      }else{
+        o.getWorldPosition(v).project(camera);
+        if(Math.hypot((v.x+1)*r.width/2-e.clientX+r.left,(1-v.y)*r.height/2-e.clientY+r.top)<(e.pointerType==="touch"?25:17))return "horizontal";
+      }
+    }
+  }
+  function onPointerDown(e){
+    if(e.button!==0&&e.button!==2)return;
+    if(pointers.size>=2)return;
+    canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+    manual();
+    const q={x:e.clientX,y:e.clientY};
+    pointers.set(e.pointerId,q);
     canvas.classList.add("is-dragging");
-    try { canvas.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
-  }
-  function onPointerMove(event) {
-    if (pointers.has(event.pointerId)) pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.size === 2 && pinchStart) {
-      const [a, b] = [...pointers.values()];
-      const dist = Math.hypot(a.x - b.x, a.y - b.y);
-      state.targetDist = clamp(state.targetDist * (pinchStart / Math.max(1, dist)), 5.2, 10.4);
-      pinchStart = dist;
-      return;
+    if(pointers.size===1){
+      const pan=e.shiftKey||e.button===2;
+      drag={...q,moved:false,pan,handle:pan?null:handleAt(e),initial:options.getValue?.()||0};
     }
-    if (!drag) return;
-    event.preventDefault();
-    state.yaw = drag.yaw + (event.clientX - drag.x) * 0.0085;
-    state.pitch = clamp(drag.pitch + (event.clientY - drag.y) * 0.006, -1.32, 1.32);
+    else {drag=null;pinch=pair();}
   }
-  function onPointerUp(event) {
-    pointers.delete(event.pointerId);
-    if (pointers.size < 2) pinchStart = 0;
-    if (pointers.size === 0) {
-      drag = null;
-      canvas.classList.remove("is-dragging");
+  function pair(){
+    const [a,b]=pointers.values();
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(4,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
+  function onPointerMove(e){
+    const prev=pointers.get(e.pointerId);if(!prev)return;
+    const x=e.clientX,y=e.clientY;
+    pointers.set(e.pointerId,{x,y});
+    if(pointers.size===2){
+      const now=pair();zoom(state.targetDist*(pinch.d/now.d-1));pan(now.x-pinch.x,now.y-pinch.y);pinch=now;
+    }else if(drag){
+      if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<5)return;
+      drag.moved=true;
+      if(drag.handle)options.onDrag?.(clamp(drag.initial+(drag.handle==="vertical"?(drag.y-y)/viewH:(x-drag.x)/Math.min(viewW,viewH))*1.75,0,1));
+      else if(drag.pan)pan(x-prev.x,y-prev.y);
+      else {state.yaw+=(x-prev.x)*.009;state.pitch=clamp(state.pitch+(y-prev.y)*.008,-1.65,1.65);}
     }
   }
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerUp);
-  canvas.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    state.targetDist = clamp(state.targetDist + Math.sign(event.deltaY) * 0.55, 5.2, 10.4);
-  }, { passive: false });
-  canvas.addEventListener("dblclick", () => resetView());
-
-  function resetView() {
-    state.yaw = 0.4;
-    state.pitch = 0.16;
-    state.targetDist = 7.6;
+  function onPointerUp(e){
+    if(!pointers.delete(e.pointerId))return;
+    if(drag&&!drag.moved&&!drag.pan&&e.type==="pointerup"&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)pick(e);
+    pinch=null;
+    drag=pointers.size?{...pointers.values().next().value,moved:true}:null;
+    if(!drag)canvas.classList.remove("is-dragging");
   }
-
+  canvas.tabIndex=0;
+  canvas.addEventListener("pointerdown",onPointerDown,{signal});
+  canvas.addEventListener("pointermove",onPointerMove,{signal});
+  for(const name of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(name,onPointerUp,{signal});
+  canvas.addEventListener("contextmenu",e=>e.preventDefault(),{signal});
+  canvas.addEventListener("wheel",e=>{
+    if(e.ctrlKey||!e.deltaY)return;
+    e.preventDefault();manual();zoom(clamp(e.deltaY*(e.deltaMode?.28:.006),-1,1));
+  },{passive:false,signal});
+  canvas.addEventListener("dblclick",resetView,{signal});
+  canvas.addEventListener("keydown",e=>{
+    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-","0"].includes(e.key))return;
+    manual();e.preventDefault();
+    if(e.key==="0")resetView();
+    else if(e.key==="ArrowLeft"||e.key==="ArrowRight")state.yaw+=e.key==="ArrowLeft"?-.15:.15;
+    else if(e.key.startsWith("Arrow"))state.pitch=clamp(state.pitch+(e.key==="ArrowUp"?-.12:.12),-1.65,1.65);
+    else zoom(e.key==="-"?.5:-.5);
+  },{signal});
+  function resetView(){
+    panX=panY=0;fly=null;
+    state.yaw=mode==="table"?0:startYaw;
+    state.pitch=mode==="table"?0:startPitch;
+    state.targetDist=mode==="table"?8.1:7.6;
+  }
   // 标注投影
   const v = new THREE.Vector3();
   function measureLabels() {
@@ -221,16 +316,16 @@ export function mountPrincipleLab(host, subject, options = {}) {
     if (!labelsHost || !leaders) return;
     const w = viewW || 1;
     const h = viewH || 1;
-    const compact = w < 500 || (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) || document.body.classList.contains("is-touch");
+    const compact = w < 560 || (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) || document.body.classList.contains("is-touch");
     const lanes = {left:0,right:0};
     labelEls.forEach((el, id) => {
       const anchor = model.anchors && model.anchors[id];
       if (!anchor) { el.hidden = true; return; }
-      anchor.getWorldPosition(v);
+      const projected=model.anchor?.(id); if(projected)v.copy(projected);else anchor.getWorldPosition(v);
       v.project(camera);
-      const visible = state.labels && v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1;
+      const visible = state.labels && mode==="layers" && v.z > -1 && v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1;
       const active = state.activePart === id;
-      if (compact && !active) { el.hidden = true; const line = leaderLines.get(id); if (line) line.style.opacity = "0"; return; }
+      if ((compact && !active)||mode!=="layers") { el.hidden = true; const line = leaderLines.get(id); if (line) line.style.opacity = "0"; return; }
       el.hidden = !visible;
       const line = leaderLines.get(id);
       if (line) line.style.opacity = visible ? "1" : "0";
@@ -288,7 +383,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
     viewW = w;
     viewH = h;
     leaders.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const cap = w < 760 ? 1.5 : 1.75;
+    const cap=Math.min(w<760?1.6:1.8,Math.sqrt(2800000/(w*h)));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -328,7 +423,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
     // 底盘缓慢呼吸
     plateRing.material.opacity = 0.42 + Math.sin(t * 1.2) * 0.14;
     if (state.auto && !state.paused) base.rotation.y = t * 0.04;
-    if (!state.paused && typeof model.update === "function") model.update(t, reduced ? 0 : dt);
+    if (typeof model.update === "function") model.update(t, reduced || state.paused ? 1 : dt);
     renderer.render(scene, camera);
     updateLabels();
   }
@@ -336,11 +431,15 @@ export function mountPrincipleLab(host, subject, options = {}) {
 
   const api = {
     focusPart,
+    setMode(key){mode=key;manual();model.setMode?.(key);resetView();},
+    progress(x){model.setProgress?.(x);return model.readout?.(x)||"";},
+    get adjustable(){return !!model.setProgress;},
+    get hasHandles(){return !!handles.length;},
     setAuto(on) { state.auto = !!on; },
     setPaused(on) { state.paused = !!on; },
     setLabels(on) { state.labels = !!on; labelsHost.classList.toggle("is-hidden", !on); leaders.style.display = on ? "" : "none"; },
     setVariant(id) { if (typeof model.setVariant === "function") {resetHighlight(); model.setVariant(id); if (state.paused) model.update?.(elapsed,1); focusPart(state.activePart);} },
-    zoom(delta) { state.targetDist = clamp(state.targetDist + delta, 5.2, 10.4); },
+    zoom(delta) {manual();zoom(delta);},
     reset() { resetView(); },
     resize,
     snapshot() {
@@ -348,7 +447,7 @@ export function mountPrincipleLab(host, subject, options = {}) {
       return canvas.toDataURL("image/png");
     },
     destroy() {
-      disposed = true;
+      disposed = true;controller.abort();
       cancelAnimationFrame(raf);
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);

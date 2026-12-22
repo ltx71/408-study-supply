@@ -18,8 +18,8 @@ const path = require("node:path");
 const PROJECT = path.resolve(__dirname, "..");
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4081";
-const PORT = 9350;
-const PROFILE = path.join(PROJECT, "build", ".edge-e2e-profile");
+const PORT = Number(process.env.TEST_DEBUG_PORT || 0);
+const PROFILE = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "isles-e2e-"));
 const REPORT = path.join(PROJECT, "docs", "test-report.md");
 const BANK_DIR = path.join(PROJECT, "data", "bank");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -206,8 +206,7 @@ async function seedDemoData(bank) {
 
 async function main() {
   fs.mkdirSync(path.join(PROJECT, "docs"), { recursive: true });
-  fs.mkdirSync(path.dirname(PROFILE), { recursive: true });
-  try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+
 
   const bank = loadBank();
 
@@ -220,9 +219,10 @@ async function main() {
   ], { stdio: "ignore" });
 
   let version = null;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     try {
-      version = await (await fetch("http://127.0.0.1:" + PORT + "/json/version")).json();
+      const active=PORT||parseInt(fs.readFileSync(path.join(PROFILE,"DevToolsActivePort"),"utf8"),10);
+      version = await (await fetch("http://127.0.0.1:" + active + "/json/version")).json();
       break;
     } catch (e) { await sleep(250); }
   }
@@ -295,10 +295,34 @@ async function main() {
   await sleep(2600);
   check("昵称 + 访问码可以进入答案群岛", await waitFor("!!document.querySelector('.hub-page')"));
   check("顶栏显示当前昵称", (await text("#userName")) === TEST_NICKNAME);
-  check("藏书阁有五处可交互的物件", await count(".room-pin")===5);
-  await click(".pin-music");
+  const worldReady="!!document.querySelector('.in-3d .walk-world')";
+  const atObject=id=>"document.querySelector('.reading-room')?.dataset.near==="+JSON.stringify(id);
+  const keyPress=(code,down)=>cdp.send("Input.dispatchKeyEvent",{type:down?"keyDown":"keyUp",key:code.slice(3).toLowerCase(),code},s);
+  const pressKey=async code=>{await keyPress(code,true);await keyPress(code,false);};
+  const viaGuide=async (id)=>{
+    await click(".walk-guide");await click('.walk-lead[data-go="'+id+'"]');
+    return waitFor(atObject(id),23000);
+  };
+  check("藏书阁成功进入 3D",await waitFor(worldReady,14000));
+  check("五个场景物件均可自动带路", await count(".walk-mark")===5 && await count(".walk-lead")===5);
+  await pressKey("KeyV");
+  check("V 切换第一人称",await waitFor("!!document.querySelector('[data-view=first]')"));
+  await pressKey("KeyR");
+  check("R 返回入口和跟随视角",await waitFor("!!document.querySelector('[data-view=follow]')"));
+  await keyPress("KeyW",true);await sleep(470);await keyPress("KeyW",false);
+  await click(".walk-guide");
+  check("按 W 真实改变了地图位置",await evaluate("parseFloat(document.querySelector('.walk-plan i').style.top)<73.7"));
+  await click(".walk-close");await pressKey("KeyR");
+  check("走近留声机才出现音乐操作",await viaGuide("music"));
+  await click(".walk-action");
   check("留声机可打开音乐面板",await count(".music-panel:not([hidden])")===1);
-  await click(".pin-music");
+  const fixedClose=async (btn,body)=>evaluate(`(()=>{const b=document.querySelector('${btn}'),p=document.querySelector('${body}');if(!b||!p)return false;const top=b.getBoundingClientRect().y;p.style.maxHeight='95px';p.scrollTop=2000;const r=b.getBoundingClientRect();return p.scrollTop>0&&r.height>=43&&r.y>=0&&r.bottom<=innerHeight&&Math.abs(top-r.y)<1&&b.contains(document.elementFromPoint(r.x+23,r.y+20))})()`);
+  check("音乐列表滚动后关闭按钮固定可点",await fixedClose(".music-close",".music-body"));
+  await evaluate("window.radioClose=document.querySelector('.music-close')");
+  await click(".music-tab:not(.is-on)");
+  check("电台切换曲库时保留原关闭按钮",await evaluate("window.radioClose===document.querySelector('.music-close')"));
+  await click(".music-close");
+  await pressKey("KeyR");
   await click(".room-replay");
   check("开场可重播", await count(".arrival[open]")===1);
   await click(".arrival button");
@@ -306,7 +330,11 @@ async function main() {
   await fill(".finder input","红石");
   check("藏书阁可搜索跨空间的内容", await count(".finder-results a")>0);
   await click(".finder-top button");
-  await click(".pin-spaces");
+  await click(".walk-spaces");
+  check("绕开书桌抵达书架，停下等待确认",await waitFor(atObject("spaces"),23000) && await evaluate("location.hash==='#/hub'"));
+  await pressKey("KeyE");
+  await waitFor("document.querySelectorAll('.isle-card').length===23");
+  check("进入学习空间后销毁 3D 场景",await count(".walk-world")===0);
   check("书架打开 23 个同级学习空间", await count(".isle-card")===23);
   check("空间目录有 5 个分类选项", await count(".shelf-tabs button")===5);
   await click('.shelf-tabs button[data-key="game"]');
@@ -328,6 +356,7 @@ async function main() {
   console.log("【一】签到页与抽签");
   await goto("/#/signin");
   check("签到页正常渲染", await waitFor("!!document.querySelector('.signin-page')"));
+  check("桌面胶囊导航显示且有高亮块",await evaluate("document.querySelector('.nav-liquid').getBoundingClientRect().width>40&&document.querySelector('.mainnav').getBoundingClientRect().bottom<=innerHeight"));
   check("顶部导航 5 个入口", (await count(".mainnav-link")) === 5);
   const initialStatus = await apiGet("/sign/status");
   check("初始档案处于未签到状态", initialStatus.signedToday === false);
@@ -475,6 +504,9 @@ async function main() {
   console.log("\n【六】答案群岛与多空间");
   await goto("/#/hub");
   check("补给宇宙大厅正常渲染", await waitFor("!!document.querySelector('.hub-page')"));
+  check("从课程返回记住上次站位",await waitFor(atObject("spaces"),10000));
+  await click(".walk-mode");
+  check("轻量版保留五个直接入口",await count(".room-pin")===5 && await count(".walk-world")===0);
   await click(".pin-spaces");
   check("学习空间可从大厅再次进入", (await count(".isle-card")) === 23);
   await click("#tideDock");
@@ -491,6 +523,10 @@ async function main() {
   await click('a[href*="kaoyan-math"]');
   await sleep(1200);
   check("数学空间正常打开", await waitFor("!!document.querySelector('.space-mode-formula')"));
+  await click(".math-calc-fab");
+  check("计算器滚动时关闭按钮固定可点",await fixedClose(".tool-calc .tool-close",".calc-body"));
+  await click(".tool-calc .tool-close");
+  check("关闭计算器后面板已卸载",await count(".tool-calc")===0);
   check("数学空间有 4 个选项", (await count(".space-option")) === 4);
   const answer=await evaluate("import('/js/spaces.js').then(m=>m.getSpace('kaoyan-math').questions[0].answer)");
   await click(".space-option:nth-child("+((answer+1)%4+1)+")");
@@ -519,41 +555,87 @@ async function main() {
   check("四级岛可以进入", await waitFor("!!document.querySelector('.space-mode-words')"));
   check("四级岛有 4 个选项", (await count(".space-option")) === 4);
 
+  await goto("/#/library?book=all&level=计算");
+  check("44 组可重新出题的计算练习",await count(".book-list button")===44);
+  const problem=await text(".numbers label");
+  await click("[data-reroll]");
+  check("重新出题会更换条件",problem!==(await text(".numbers label")));
+  await fill(".numbers input","0");await click(".numbers button");
+  check("计算作答后展示公式和结果",(await text(".numbers p")).includes("结果为"));
+  const missedNumber=await text(".numbers label");
+  const result=(await text(".numbers p")).match(/结果为 ([-.\d]+)。/)[1];
+  await goto("/#/review");
+  check("计算错题单独记录",await waitFor("!!document.querySelector('a[href*=retry]')"));
+  await click("a[href*=retry]");
+  check("计算错题保留原条件",await waitFor("!!document.querySelector('.numbers')")&&await text(".numbers label")===missedNumber);
+  await fill(".numbers input",result);await click(".numbers button");
+  check("重算后正确判分",(await text(".numbers p")).includes("答对了"));
+  await goto("/#/review");
+  check("重算正确移出计算错题",!(await count("a[href*=retry]")));
+  await goto("/#/library?book=datastruct");
+  check("数据结构知识库 28 节",await waitFor("document.querySelectorAll('.book-list button').length===28"));
+  check("数据结构配套考点 10 章",await waitFor("document.querySelectorAll('.exam-fold details').length===10"));
+  await click('[data-level="推导"]');
+  check("数据结构单独筛选推导",await count(".book-list button")===20);
+  await click("[data-single]");
+  await click("[data-answer]");
+  check("随堂练习提供解析",await count(".book-choices .correct")===1&&await count("[data-continue]")===1);
+  await click("[data-continue]");await click("[data-leave]");
+  await click(".book-paper [href*=principles]");
+  check("从知识库跳转讲义",await waitFor("!!document.querySelector('.lecture-card')"));
+  await click(".prism-crumb a");
+  check("返回保留专题和推导筛选",await waitFor("document.querySelectorAll('.book-list button').length===20"));
+  await goto("/#/library?book=all&level=配套题");
+  check("配套练习 264 题",await count(".book-list button")===264);
   /* ---------- 六B、原理实验室 3D ---------- */
   console.log("\n【六B】原理实验室 3D 与概念");
   await goto("/#/principles");
   check("原理实验室正常渲染", await waitFor("!!document.querySelector('.prism-page')"));
-  check("每个专题有主实验与四个概念入口", (await count(".lesson-nav small")) === 5);
+  check("化学有主实验与 18 个概念入口", (await count(".lesson-nav small")) === 19);
   check("化学模型支持前20号元素", (await count(".element-grid button")) === 20);
   check("情境自测有两个备选答案", (await count(".lab-case .answers button")) === 2);
   check("默认主题是化学原子结构", (await text(".prism-head h1")).includes("元素周期表与原子结构"));
   check("底部有 25 个学科 / 专题", (await count(".prism-tile")) === 25);
   check("3D 画布存在", (await count(".lab-canvas")) === 1);
   check("WebGL 3D 引擎启动", await waitFor("!!document.querySelector('.prism-stage.is-ready')", 9000));
+  await click("[data-mode='2p']");
+  check("轨道云讲解节面和符号", (await text(".guide-switch")).includes("节面"));
+  await click("[data-mode='table']");
+  check("可切换三维周期表", (await text(".prism-stage__top")).includes("118"));
+  await click("[data-mode='layers']");
+  const present=async()=>{await click(".expand-stage");return await waitFor("!!document.querySelector('.prism-stage.is-cinema')");};
+  check("无用户手势时也能进入沉浸模式",await present());
+  check("全屏只放大模型及控制区",await evaluate("document.querySelector('.is-cinema .lab-canvas').clientHeight>innerHeight*.44&&!document.querySelector('.is-cinema .prism-strip')"));
+  await click("[data-act=fullscreen]");
+  check("退出全屏回到原模型",await count(".prism-body .prism-stage")===1&&!await count(".in-lab-screen"));
+  await cdp.send("Runtime.evaluate",{expression:"document.querySelector('.expand-stage').click()",userGesture:true},s);
+  check("有用户手势时进入原生全屏",await waitFor("document.fullscreenElement===document.querySelector('.prism-stage')",3500));
+  if(await count(".is-cinema"))await click("[data-act=fullscreen]");
+  check("退出原生全屏清除锁定",await waitFor("!document.fullscreenElement&&!document.querySelector('.in-lab-screen')"));
   check("3D 场景有至少 4 个标注", (await count(".lab-label")) >= 4);
   check("左侧有 4 个观察点", (await count(".prism-part")) === 4);
-  check("右侧有 4 个内容标签", (await count(".prism-tabs [data-tab]")) === 4);
+  check("右侧有 5 个内容标签", (await count(".prism-tabs [data-tab]")) === 5);
   check("默认面板展示核心关系", (await text(".prism-panel")).includes("核心关系"));
   await click('.prism-tabs [data-tab="basic"]');
   await sleep(300);
-  check("基础概念有 2 条", (await count(".concept-card")) === 2);
-  check("概念卡带原创图解", (await count(".concept-card .concept-diagram")) === 2);
+  check("基础概念有 4 条", (await count(".concept-card")) === 4);
+  check("概念卡带原创图解", (await count(".concept-card .concept-diagram")) === 4);
   await click('.prism-tabs [data-tab="basic"]');
   await sleep(200);
   await click('.concept-card .concept-know');
   await sleep(350);
-  check("点“我懂了”会记录学习进度", (await text("#prismProgressText")) === "1 / 4");
+  check("点“我懂了”会记录学习进度", (await text("#prismProgressText")) === "1 / 18");
   check("学习进度写入本机", (await evaluate("localStorage.getItem('isles17:prism:chemistry') || ''")).includes("同位素"));
   await click('.prism-tabs [data-tab="advanced"]');
   await sleep(300);
-  check("进阶概念有 2 条", (await count(".concept-card")) === 2);
+  check("进阶概念有 4 条", (await count(".concept-card")) === 4);
   await click('.prism-tabs [data-tab="atlas"]');
   await sleep(300);
-  check("图解讲义有 4 张缩略图", (await count(".lecture-thumb")) === 4);
-  check("图解讲义显示第 1 页", (await text(".lecture-top")).includes("第 1 / 4 页"));
+  check("图解讲义有 18 张缩略图", (await count(".lecture-thumb")) === 18);
+  check("图解讲义显示第 1 页", (await text(".lecture-top")).includes("第 1 / 18 页"));
   await click('.lecture-actions [data-lecture="1"]');
   await sleep(350);
-  check("图解讲义可以翻到下一页", (await text(".lecture-top")).includes("第 2 / 4 页"));
+  check("图解讲义可以翻到下一页", (await text(".lecture-top")).includes("第 2 / 18 页"));
   await click('.prism-tabs [data-tab="3d"]');
   await click('.prism-variants [data-variant="cl"]');
   check("可以切换氯元素", (await evaluate("document.querySelector('.prism-variants [data-variant=cl]').getAttribute('aria-pressed')")) === "true");
@@ -563,10 +645,10 @@ async function main() {
   check("暂停按钮变成继续", (await text('.prism-controls [data-act="pause"]')).includes("继续"));
   await goto("/#/principles?id=physics");
   check("可以切到物理电场主题", await waitFor("!!document.querySelector('.prism-page') && document.querySelector('.prism-head h1').textContent.includes('电场')", 9000));
-  check("物理主题有 4 个概念图解", (await count(".concept-card")) === 0);
+  check("物理主题默认打开主实验", (await count(".concept-card")) === 0);
   await click('.prism-tabs [data-tab="basic"]');
   await sleep(300);
-  check("物理基础概念有 2 条", (await count(".concept-card")) === 2);
+  check("物理基础概念有 4 条", (await count(".concept-card")) === 4);
   await goto("/#/principles?id=datastruct");
   check("数据结构专题可打开", await waitFor("!!document.querySelector('.prism-page') && document.querySelector('.prism-head h1').textContent.includes('二叉搜索树')", 9000));
   check("数据结构 3D 引擎启动", await waitFor("!!document.querySelector('.prism-stage.is-ready')", 9000));
@@ -574,6 +656,17 @@ async function main() {
   await click('.prism-variants [data-variant="preorder"]');
   check("数据结构可切到先序遍历", (await evaluate("document.querySelector('.prism-variants [data-variant=preorder]').getAttribute('aria-pressed')")) === "true");
 
+  await goto("/#/principles?id=physics&lesson=12");
+  check("平抛模型启动",await waitFor("!!document.querySelector('.prism-stage.is-ready')"));
+  await evaluate("(()=>{const s=document.querySelector('.lab-slider input');s.value=100;s.dispatchEvent(new Event('input'))})()");
+  check("平抛末位置读数正确",(await text(".lab-slider output")).includes("20.00 m"));
+  await click("[data-play]");
+  check("演示可从头重播",await evaluate("+document.querySelector('.lab-slider input').value<100"));
+  await click("[data-play]");
+  check("点击暂停演示",await evaluate("document.querySelector('[data-play]').getAttribute('aria-pressed')==='false'"));
+  await present();
+  await evaluate("location.hash='#/library?book=physics'");
+  check("沉浸模式离开页面不会残留遮罩",await waitFor("!document.querySelector('.in-lab-screen,.screen-dialog,.lab-canvas')&&!!document.querySelector('.book-paper')"));
   /* ---------- 七、移动端 ---------- */
   console.log("\n【六】移动端布局");
   await cdp.send("Emulation.setDeviceMetricsOverride", {
@@ -593,7 +686,26 @@ async function main() {
   check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
   check("移动端五个物件和四个快捷入口",await count(".room-pin")===5 && await count(".room-menu a")===4);
   check("移动端可左右浏览藏书阁", await evaluate("document.querySelector('.room-pan').scrollWidth > innerWidth"));
-  await click(".room-menu a");
+  await click(".walk-mode");
+  check("移动端切回 3D 后有摇杆",await waitFor("document.querySelector('.in-3d .walk-stick')?.clientWidth>85",12000));
+  await click(".walk-reset");
+  const stick=await evaluate("(()=>{const r=document.querySelector('.walk-stick').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id:1}})()");
+  const touch=(type,touchPoints)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints},s);
+  await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:3},s);
+  await touch("touchStart",[stick]);
+  const push={...stick,y:stick.y-38};
+  await touch("touchMove",[push]);await sleep(420);
+  await touch("touchStart",[push,{x:318,y:320,id:2}]);
+  await touch("touchMove",[push,{x:225,y:327,id:2}]);await sleep(320);
+  await touch("touchEnd",[]);
+  await click(".walk-guide");
+  check("移动端同时拖动摇杆和转向",await evaluate("(()=>{let el=document.querySelector('.walk-plan i');return parseFloat(el.style.top)<73.7&&Math.abs(parseFloat(el.style.rotate))>.05;})()"));
+  await click(".walk-close");await click(".walk-reset");
+  check("带路到笔记本后可互动",await viaGuide("review"));
+  await click(".walk-action");
+  check("进入本机错题本",await waitFor("!!document.querySelector('.journals') && location.hash==='#/review'"));
+  await goto("/#/hub");await waitFor(worldReady,12000);
+  await click(".walk-guide");await click(".walk-direct");
   check("移动端快捷入口直达学习空间",await count(".isle-card")===23);
   await goto("/#/space?id=wzry");
   const mobileSpaceOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
@@ -608,8 +720,16 @@ async function main() {
   await goto("/#/principles");
   check("移动端原理实验室正常渲染", await waitFor("!!document.querySelector('.prism-page')"));
   check("移动端 3D 引擎启动", await waitFor("!!document.querySelector('.prism-stage.is-ready')", 9000));
+  check("手机可进入沉浸模式",await present());
+  await cdp.send("Emulation.setDeviceMetricsOverride",{width:844,height:390,deviceScaleFactor:1,mobile:true},s);
+  await sleep(700);
+  check("横屏操作区与模型均在屏内",await evaluate("(()=>{const r=document.querySelector('[data-act=fullscreen]').getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight&&r.y>0&&document.querySelector('.lab-canvas').clientHeight>265})()"));
+  await cdp.send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true},s);
+  await sleep(500);await click("[data-act=fullscreen]");
+  check("横竖屏切换后退出，工具栏只留一份",await count(".prism-stage")===1&&!await count(".screen-dialog"));
   const prismOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端原理实验室无横向溢出", prismOverflow <= 2, "溢出 " + prismOverflow + "px");
+  check("手机预览不继承桌面溢出缩放",await evaluate("Math.abs(visualViewport.scale-1)<.02"));
   const canvasH = await evaluate("Math.round(document.querySelector('.lab-canvas').getBoundingClientRect().height)");
   check("移动端 3D 画布高度充足", canvasH >= 280, "高度 " + canvasH + "px");
   await sleep(500);
@@ -621,12 +741,15 @@ async function main() {
   check("移动端实验保留统一导航", (await text(".mobile-tabbar .active")).includes("实验室"));
   await click('.prism-tabs [data-tab="basic"]');
   await sleep(350);
-  check("移动端基础概念有 2 条", (await count(".concept-card")) === 2);
+  check("移动端基础概念有 4 条", (await count(".concept-card")) === 4);
   await click('.prism-part[data-part="nucleus"]');
   await sleep(350);
   check("移动端可点结构切换标注", (await evaluate("document.querySelector('.prism-part[data-part=nucleus]').getAttribute('aria-pressed')")) === "true");
   await goto("/#/hub");
-  check("移动端可返回藏书阁", (await count(".room-pin")) === 5);
+  check("移动端可返回藏书阁",await waitFor(worldReady,12000));
+  check("3D 模式下控制条无横向溢出",await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+  await evaluate("document.querySelector('.walk-world').dispatchEvent(new Event('webglcontextlost',{cancelable:true}))");
+  check("丢失绘图上下文后自动恢复轻量入口",await waitFor("!document.querySelector('.walk-world')&&document.querySelector('.room-pan').clientWidth>0"));
 
   /* ---------- 七、接口与数据 ---------- */
   console.log("\n【七】接口与数据完整性");

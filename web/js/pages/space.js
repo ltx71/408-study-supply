@@ -11,7 +11,7 @@ import { getSpace, categoryName } from "../spaces.js";
 import { SPACE_MODULES, biliSearch } from "../modules.js";
 import { openTool } from "../space-tools.js";
 import { getPoster, choosePoster } from "../posters.js";
-import { principleForSpace } from "../principles-data.js?v=181";
+import { principleForSpace } from "../principles-data.js?v=232";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -257,7 +257,7 @@ function renderModules(space) {
 export async function render(view, ctx) {
   const origin=safeBack(ctx.route.query.back,"#/spaces");
   const retry=Number(ctx.route.query.retry);
-  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=181")).lab(view,Number(ctx.route.query.id.slice(4)),origin,retry);
+  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=232")).lab(view,Number(ctx.route.query.id.slice(4)),origin,retry);
   if(ctx.route.query.id==="kaoyan408"){
     location.replace("#/signin");
     return {};
@@ -676,7 +676,8 @@ export async function render(view, ctx) {
         h("span", null, icon("flame"), h("b", { text: String(state.streak || 0) }), " 天"),
         h("span", null, icon("target"), h("b", { text: String(state.correct || 0) }), " 题答对")
       ),
-      h("a", { class: "space-principle-link", href: "#/principles?id=" + principleForSpace(space.id) + "&from=space:" + encodeURIComponent(space.id) }, "看相关的 3D 图解 →")
+      h("a", { class: "space-principle-link", href: "#/principles?id=" + principleForSpace(space.id) + "&from=space:" + encodeURIComponent(space.id) }, "看相关的 3D 图解 →"),
+        h("a",{class:"space-principle-link",href:"#/library?book="+principleForSpace(space.id)},"知识库与练习 →")
     ),
     h("div", { class: "space-hero__rank" },
       h("small", { text: "当前阶位" }),

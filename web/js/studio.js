@@ -22,7 +22,7 @@
   panel.id = 'tide';
   panel.setAttribute('aria-label','主题与每日挑战');
   panel.innerHTML = `
-    <header><div><small>答案群岛　/　1.8.1</small><h2>外观与专注</h2></div><button id="leave" aria-label="关闭">×</button></header>
+    <header><div><small>答案群岛　/　1.8.2</small><h2>外观与专注</h2></div><button id="leave" aria-label="关闭">×</button></header>
     <section><strong>今日挑战</strong><b id="count"></b>
     <progress max="10"></progress><div id="badges"></div>
     <small>在任意空间答对选择题或判断题，累计 10 次解锁今天的星鲸之夜。</small></section>

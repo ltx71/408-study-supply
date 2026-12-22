@@ -1,7 +1,7 @@
 import {SPACES,ALL_SPACES,getSpace} from "./spaces.js";
 import {islands} from "./islands.js?v=181";
-import {PRINCIPLES,PRINCIPLES_BY_ID} from "./principles-data.js?v=181";
-import {tracks} from "./paths.js?v=181";
+import {PRINCIPLES,PRINCIPLES_BY_ID} from "./principles-data.js?v=232";
+import {tracks} from "./paths.js?v=232";
 import {href} from "./journey.js";
 
 export const labels={
@@ -22,7 +22,7 @@ function spaceRow(p){
   return {id:p.id,name,mark:p.glyph,title:p.name,detail,cat:p.category,url:p.href||href("space",{id:p.id})};
 }
 export const spaces=[...clubRows,...SPACES.map(spaceRow)];
-export const labs=PRINCIPLES.map(p=>({name:p.name,title:p.title,mark:p.mark,id:p.id,detail:p.lead,url:href("principles",{id:p.id,from:"library"})}));
+export const labs=PRINCIPLES.map(p=>({name:p.name,title:p.title,mark:p.mark,id:p.id,total:p.concepts.length,detail:p.lead,url:href("principles",{id:p.id,from:"library"})}));
 export const indexRows=[
  ...spaces.map(s=>({...s,kind:"空间"})),
  ...ALL_SPACES.filter(p=>!SPACES.some(s=>s.id===p.id)).map(p=>({...spaceRow(p),kind:"词汇"})),

@@ -471,30 +471,35 @@ export function mountMusicWidget() {
     if (panel.hidden) return;
     const list = currentList();
     const track = currentTrack();
-    panel.innerHTML = "";
-    panel.appendChild(h("div", { class: "music-head" },
+    const previous=panel.querySelector(".music-body");
+    const keepScroll=previous?.dataset.mode===state.mode;
+    const scrollTop=keepScroll?previous.scrollTop:0;
+    const listTop=keepScroll?previous.querySelector(".music-list")?.scrollTop||0:0;
+    if (!panel.querySelector(".music-head")) panel.appendChild(h("div", { class: "music-head" },
       h("div", null,
         h("div", { class: "eyebrow", text: "ISLAND RADIO · 答案群岛" }),
         h("h3", { text: "岛屿电台" })
       ),
       h("button", { class: "music-close", type: "button", "aria-label": "收起", onClick: toggleOpen }, icon("close"))
     ));
-    panel.appendChild(h("div", { class: "music-now" },
+    const body=h("div",{class:"music-body"});
+    body.dataset.mode=state.mode;
+    body.appendChild(h("div", { class: "music-now" },
       h("div", { class: "music-cover" }, h("span", { text: track ? (track.title || "♪").slice(0, 1) : "♪" })),
       h("div", { class: "music-now__meta" },
         h("b", { text: track ? track.title : "选择一首" }),
         h("small", { text: track ? track.artist : "本机曲库 / 氛围 / 导入" })
       )
     ));
-    panel.appendChild(h("div", { class: "music-progress" },
+    body.appendChild(h("div", { class: "music-progress" },
       h("span", { class: "music-progress__bar", style: { width: state.playing ? "42%" : "0%" } })
     ));
-    panel.appendChild(h("div", { class: "music-controls" },
+    body.appendChild(h("div", { class: "music-controls" },
       h("button", { class: "music-btn", type: "button", "aria-label": "上一首", onClick: () => next(-1) }, icon("prev")),
       h("button", { class: "music-btn music-btn--play", type: "button", "aria-label": state.playing ? "暂停" : "播放", onClick: togglePlay }, icon(state.playing ? "pause" : "play")),
       h("button", { class: "music-btn", type: "button", "aria-label": "下一首", onClick: () => next(1) }, icon("next"))
     ));
-    panel.appendChild(h("div", { class: "music-volume" },
+    body.appendChild(h("div", { class: "music-volume" },
       icon("volume"),
       h("input", {
         type: "range", min: "0", max: "1", step: "0.01", value: String(state.volume),
@@ -506,7 +511,7 @@ export function mountMusicWidget() {
         },
       })
     ));
-    panel.appendChild(h("div", { class: "music-tabs" },
+    body.appendChild(h("div", { class: "music-tabs" },
       ["library", "ambient", "local", "index", "imported"].map((mode) => h("button", {
         class: "music-tab" + (state.mode === mode ? " is-on" : ""),
         type: "button",
@@ -515,15 +520,15 @@ export function mountMusicWidget() {
       }))
     ));
     if (state.mode === "library") {
-      panel.appendChild(h("p", { class: "music-note", text: state.library.length ? "本机曲库 · " + state.library.length + " 首；音频只从服务器本机读取，登录后才可播放。" : "本机曲库为空：把音乐放入 data/music 并运行 scripts/build-music-index.ps1。" }));
+      body.appendChild(h("p", { class: "music-note", text: state.library.length ? "本机曲库 · " + state.library.length + " 首；音频只从服务器本机读取，登录后才可播放。" : "本机曲库为空：把音乐放入 data/music 并运行 scripts/build-music-index.ps1。" }));
     } else if (state.mode === "ambient") {
-      panel.appendChild(h("p", { class: "music-note", text: "内置为 Web Audio 现场生成氛围，不含第三方录音。" }));
+      body.appendChild(h("p", { class: "music-note", text: "内置为 Web Audio 现场生成氛围，不含第三方录音。" }));
     } else if (state.mode === "local") {
-      panel.appendChild(h("p", { class: "music-note", text: "本地音频只在你浏览器内播放，不上传服务器。" }));
+      body.appendChild(h("p", { class: "music-note", text: "本地音频只在你浏览器内播放，不上传服务器。" }));
     } else if (state.mode === "index") {
-      panel.appendChild(h("p", { class: "music-note", text: "索引只提供歌名/歌手；点击条目跳转 QQ 音乐搜索，不抓取音频。" }));
+      body.appendChild(h("p", { class: "music-note", text: "索引只提供歌名/歌手；点击条目跳转 QQ 音乐搜索，不抓取音频。" }));
     } else {
-      panel.appendChild(h("p", { class: "music-note", text: "支持导入 .m3u/.m3u8/.json 歌单；有版权音频请用本地导入。" }));
+      body.appendChild(h("p", { class: "music-note", text: "支持导入 .m3u/.m3u8/.json 歌单；有版权音频请用本地导入。" }));
     }
     const listEl = h("div", { class: "music-list" });
     if (!list.length) {
@@ -544,8 +549,8 @@ export function mountMusicWidget() {
         ));
       });
     }
-    panel.appendChild(listEl);
-    panel.appendChild(h("div", { class: "music-import" },
+    body.appendChild(listEl);
+    body.appendChild(h("div", { class: "music-import" },
       h("label", { class: "music-import__btn" }, icon("music"), h("span", { text: "导入本地音乐" }),
         h("input", {
           type: "file", accept: "audio/*", multiple: true, hidden: true,
@@ -559,6 +564,9 @@ export function mountMusicWidget() {
         })
       )
     ));
+    if(previous)previous.replaceWith(body);else panel.appendChild(body);
+    body.scrollTop=scrollTop;
+    listEl.scrollTop=listTop;
   }
 
   document.addEventListener("visibilitychange", () => {

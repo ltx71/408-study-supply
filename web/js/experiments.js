@@ -127,11 +127,12 @@ crystal:[
 "atom|常规晶胞|原子份额 4|相切半径|约 74%|用等效球体积除以晶胞体积，模型中的球按示意比例绘制。"]
 };
 export function lessonFor(base,index){
-  const [shape,...items]=rows[base.id][index].split("|");
-  const lead=items.pop(), concept=base.concepts[index];
-  const hints=[concept.hook,concept.definition,concept.intuition,lead];
+  const concept=base.concepts[index];
+  const [shape,...items]=concept.steps?[concept.diagram,...concept.steps,concept.intuition]:rows[base.id][index].split("|");
+  const lead=items.pop();
+  const hints=concept.steps?[concept.definition,items[0]+" → "+items[1],items[1]+" → "+items[2],concept.intuition]:[concept.hook,concept.definition,concept.intuition,lead];
   const parts=items.map((label,i)=>({id:"step"+i,label,hint:hints[i]}));
   return {...base,shape,index,title:concept.term,lead,formula:concept.formula || concept.hook,
-    stats:[{label:"知识点",value:(index+1)+" / 4"},{label:"阶段",value:concept.level}],
+    stats:[{label:"知识点",value:(index+1)+" / "+base.concepts.length},{label:"阶段",value:concept.level}],
     labels:parts.map(({id,label},i)=>({id,title:label,side:i%2?"right":"left",sub:"观察 "+(i+1)})),parts,variants:[]};
 }

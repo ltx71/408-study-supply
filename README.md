@@ -2,18 +2,18 @@
 
 # 答案群岛 · Answer Isles
 
-**灯塔亮起时，去海边藏书阁坐一会儿。**
+**把一道题，变成一场能亲手做的实验。**
 
-在书架挑一门课，转动星球仪拆开一颗芯片，再翻翻上次没做对的题。
+在海边藏书阁里自由走动，拆开处理器，拖动平抛的小球，或找出与割线平行的那条切线。
 
 [![CI](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml/badge.svg)](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml)
-[![版本](https://img.shields.io/badge/Answer_Isles-v1.8.1-137e76)](https://github.com/ltx71/408-study-supply/releases/tag/v2.3.1)
+[![版本](https://img.shields.io/badge/Answer_Isles-v1.8.2-137e76)](https://github.com/ltx71/408-study-supply/releases/tag/v2.3.2)
 
-[走进藏书阁](https://47.96.38.196/)　·　[下载 Windows 完整包](https://github.com/ltx71/408-study-supply/releases/download/v2.3.1/Answer-Isles-v1.8.1.zip)　·　[新版变化](docs/release-v2.3.1.md)
+[走进藏书阁](https://47.96.38.196/)　·　[打开知识库](https://47.96.38.196/#/library?book=all)　·　[下载 Windows 完整包](https://github.com/ltx71/408-study-supply/releases/download/v2.3.2/Answer-Isles-v1.8.2.zip)　·　[新版变化](docs/release-v2.3.2.md)
 
 </div>
 
-[![藏书阁实景，书架、星球仪、笔记本、航海图和留声机都能点开](docs/screenshots/v181-room.jpg)](https://47.96.38.196/)
+[![藏书阁实景，书架、星球仪、笔记本、航海图和留声机都能点开](docs/screenshots/v182-room.jpg)](https://47.96.38.196/)
 
 第一次来，跟着海鸥飞向灯塔。只想抓紧几分钟复习？勾选「以后直接进入」，或者收藏课程链接。打开具体课程时会跳过动画。在线版需要邀请码，本机版首次运行会生成独立的访问码。
 
@@ -22,34 +22,46 @@
 | 点这里 | 可以做什么 |
 | --- | --- |
 | [书架](https://47.96.38.196/#/spaces) | 逛 23 个学习空间。基础学科、备考、计算机、游戏放在同一个目录，按分类或关键词查找。 |
-| [星球仪](https://47.96.38.196/#/library) | 转动 25 个主实验，点开 100 个概念模型。每个主题从两个基础概念开始，再看两个进阶概念。 |
+| [星球仪](https://47.96.38.196/#/library) | 从 25 个专题中选一个主实验，或在知识库里搜 322 个概念与推导。 |
 | [笔记本](https://47.96.38.196/#/review) | 重做本机练习中答错的题，或打开 408 错题档案，写下自己卡住的那一步。 |
 | [航海图](https://47.96.38.196/#/progress) | 接着学最近打开的内容，查看本机进度和当前昵称的四科学习报告。 |
 | 留声机 | 选一首背景音乐，给自己留一段专注时间。 |
 
-手机上左右滑动探索房间，也能点底部的快捷入口。电脑上按 **/** 就能搜索，按方向键选结果，再按回车打开。试着搜「晶胞」或「红石」。
+**用电脑**　按 WASD 移动，拖动鼠标看向四周。走近物品时按 E，按 V 切换视角。也可以直接点标记，让角色自己走过去。
+
+**用手机**　左手推摇杆，右手滑动转向。想直接看课程，打开「导览」选目的地，或切到轻量版。
 
 ## 选一个问题，动手看看
 
-[![处理器封装实验，左侧拆解结构，右侧按步骤阅读注解](docs/screenshots/v181-chip.jpg)](https://47.96.38.196/#/principles?id=chip&from=library)
+[![拖动处理器顶盖，查看封装、硅片、基板和焊球](docs/screenshots/v182-chip.jpg)](https://47.96.38.196/#/principles?id=chip&from=library)
 
 | 问题 | 试一试 |
 | --- | --- |
+| 水平抛出的小球，什么时候落地？ | [沿轨迹拖动小球](https://47.96.38.196/#/principles?id=physics&lesson=12)，把飞行时间调到 1 秒，再看 2 秒时下落了多远。 |
+| 哪条支路的电流更大？ | [调节电源电压](https://47.96.38.196/#/principles?id=physics&lesson=14)，把两个支路的读数相加，与干路电流比较。 |
+| 什么时候切线和割线平行？ | [移动切点](https://47.96.38.196/#/principles?id=math&lesson=23)，让两条线的斜率都等于 4。 |
+| 影长能告诉我们什么？ | [调节春分时的纬度](https://47.96.38.196/#/principles?id=geography&lesson=10)，观察正午时刻的太阳高度与杆影。 |
 | 晶胞角上的原子该算几份？ | [转动晶胞](https://47.96.38.196/#/principles?id=crystal&from=library)，观察顶角、面心和体心分别被几个晶胞共享。 |
-| 钠和钾为什么有相似的化学性质？ | [对比电子排布](https://47.96.38.196/#/principles?id=chemistry&from=library)，数数最外层有几个电子。 |
+| 钠与锂的最外层电子数有什么共同点？ | [对比电子排布](https://47.96.38.196/#/principles?id=chemistry&from=library)，数数最外层有几个电子。 |
 | 最先到的任务一定最先完成吗？ | [切换调度策略](https://47.96.38.196/#/principles?id=os&from=library)，记录同一批任务的完成时间。 |
 | 怎样安排一场团战前的支援？ | [看看峡谷沙盘](https://47.96.38.196/#/principles?id=wzry&from=library)，再到[放映厅](https://47.96.38.196/#/space?id=wzry)给复盘视频做标记。 |
 
 <table>
-<tr><td width="33%"><img src="docs/screenshots/v181-mobile.jpg" alt="手机上的海边藏书阁"></td><td width="33%"><img src="docs/screenshots/v181-ms.jpg" alt="手机上的学习空间"></td><td width="33%"><img src="docs/screenshots/v181-mc.jpg" alt="手机上的三维实验"></td></tr>
-<tr align="center"><td>滑动探索</td><td>挑一门课</td><td>双指缩放，看清细节</td></tr>
+<tr><td width="33%"><img src="docs/screenshots/v182-mobile.jpg" alt="手机上的海边藏书阁"></td><td width="33%"><img src="docs/screenshots/v182-ms.jpg" alt="手机上的知识库"></td><td width="33%"><img src="docs/screenshots/v182-mc.jpg" alt="手机上的三维实验"></td></tr>
+<tr align="center"><td>摇杆漫游</td><td>从讲义到练习</td><td>双指缩放，看清细节</td></tr>
 </table>
 
-### 我想直接练习
+### 做完实验，再换一组数
+
+[知识库](https://47.96.38.196/#/library?book=all)把定义、成立条件、四步图解和自测放在一起。以数学为例，先读定积分的含义，再看右端矩形怎么逼近面积，最后[换一组条件自己算](https://47.96.38.196/#/library?book=math&level=计算)。44 组计算题各有 9 个数值变式。算错后，[错题本](https://47.96.38.196/#/review)会保存当时的条件。
+
+322 个条目由 200 个基础与进阶概念、122 个推导例题组成。适合量化的内容可以拖动参数，部分抽象概念采用共用的分步立体图。另有 264 道空间配套题。知识库记录保存在当前浏览器，按昵称区分。
+
+### 计算机 408 分科练习
 
 在[备考](https://47.96.38.196/#/spaces?cat=kaoyan)分类里打开「计算机 408」，选择[数据结构](https://47.96.38.196/#/study?subject=DS)、[计算机组成原理](https://47.96.38.196/#/study?subject=CO)、[操作系统](https://47.96.38.196/#/study?subject=OS)或[计算机网络](https://47.96.38.196/#/study?subject=CN)。每科 10 个考点，每个考点 4 道练习。四科答题与错题跟随昵称，其他空间的进度和错题保存在当前浏览器。
 
-本机运行需要 Java 8 或更新版本。请保留 `lib/` 和 `data/bank/`。3D 交互需要支持 WebGL 的浏览器，未启用时仍可读讲义和图解。
+本机运行需要 Java 8 或更新版本。请保留 `lib/` 和 `data/bank/`。3D 交互建议使用支持 WebGL 2 的浏览器，未启用时仍可读讲义和图解。
 
 [目录导航](00-分类导航.md) · [测试报告](docs/test-report.md) · [HTTPS 部署](docs/https-domain.md) · [第三方说明](THIRD-PARTY-NOTICES.md) · [历史版本](#历史版本)
 

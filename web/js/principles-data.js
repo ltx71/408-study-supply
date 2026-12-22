@@ -1,3 +1,5 @@
+import {addChapters} from "./derivations.js?v=232";
+import {addLessons,refine} from "./coursebook.js?v=232";
 import {newLabs} from "./lab-topics.js";
 /* 原理实验室 · 20 个学科/岛屿的 3D 原理与概念索引
  * 原创文案、结构与交互设计；© 2026 罗天祥
@@ -398,6 +400,7 @@ organization.concepts[2]={level:"进阶",term:"平均访存时间",en:"AMAT",dia
  formula:"AMAT = 命中时间 + 缺失率 × 额外缺失代价",hook:"确认题中的缺失时间是否已经包含查询时间。",
  check:{q:"命中耗时 2 ns，命中率 95%，缺失额外花 60 ns，平均耗时是多少？",a:"2 + 0.05 × 60 = 5 ns。"}};
 PRINCIPLES.push(...newLabs);
+addLessons(PRINCIPLES);
 export const PRINCIPLES_BY_ID = Object.fromEntries(PRINCIPLES.map((item) => [item.id, item]));
 export const PRINCIPLES_SCHOOL = PRINCIPLES.filter((item) => item.group === "school");
 export const PRINCIPLES_ISLAND = PRINCIPLES.filter((item) => item.group === "island");
@@ -419,3 +422,7 @@ export function principleForSpace(id) {
 export function principleForLab(index) {
   return LAB_PRINCIPLE[index] || "kaoyan408";
 }
+
+refine(PRINCIPLES_BY_ID);
+
+addChapters(PRINCIPLES_BY_ID);

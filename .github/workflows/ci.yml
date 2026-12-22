@@ -28,7 +28,7 @@ jobs:
           node-version: 24
 
       - name: Check 3D lessons and exercise coverage
-        run: node scripts/check-labs.mjs
+        run: node scripts/check-labs.mjs && node scripts/check-room.mjs
 
       - name: Compile and smoke test
         run: bash scripts/ci-smoke.sh

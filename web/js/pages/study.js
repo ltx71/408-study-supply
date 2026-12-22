@@ -1,5 +1,5 @@
 import {href} from "../journey.js";
-import {tracks,trackNav} from "../paths.js?v=181";
+import {tracks,trackNav} from "../paths.js?v=232";
 /**
  * 408 上岸岛 · 考点图谱
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。

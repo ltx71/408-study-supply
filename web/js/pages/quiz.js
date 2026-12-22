@@ -15,7 +15,7 @@ const KEY_LETTER = { a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
 export async function render(view, ctx) {
   const query = ctx.route.query || {};
   const studyLink=safeBack(query.back,query.mode==="wrong"?"#/wrong":"#/study"+(query.subject?"?subject="+encodeURIComponent(query.subject):""));
-  const returnLabel=studyLink.startsWith("#/wrong")?"回错题本":studyLink.startsWith("#/profile")?"回学习记录":studyLink.startsWith("#/signin")?"回分科页面":"回考点清单";
+  const returnLabel=studyLink.startsWith("#/library?book=")?"回知识库":studyLink.startsWith("#/wrong")?"回错题本":studyLink.startsWith("#/profile")?"回学习记录":studyLink.startsWith("#/signin")?"回分科页面":"回考点清单";
   const params = {
     subject: query.subject || "",
     topic: query.topic || "",

@@ -1,3 +1,4 @@
+import {cpu,atom} from "./microscope.js?v=232";
 import * as T from "../vendor/three.module.min.js";
 
 const aqua=0x49d9cc, gold=0xffbb61, blue=0x689dff, violet=0xb39aff;
@@ -16,47 +17,7 @@ export function scene() {
   const ball=(p,c,r,x=0,y=0,z=0)=>mesh(p,new T.SphereGeometry(r,24,16),c,x,y,z);
   return {group,anchors,layer,mesh,box,ball};
 }
-function chip({reduced}) {
-  const {group,anchors,layer,box,mesh}=scene();
-  const pads=layer("pads"),board=layer("board"),die=layer("die"),lid=layer("lid");
-  box(pads,0x183d42,2.94,.06,2.94);
-  // 240 contacts share one draw call.
-  const pin=new T.InstancedMesh(new T.CylinderGeometry(.063,.063,.095,10),new T.MeshStandardMaterial({color:gold,metalness:.65,roughness:.26}),240);
-  let n=0;
-  for(let i=0;i<16;i++) for(let j=0;j<16;j++){
-    if(Math.abs(i-7.5)<2 && Math.abs(j-7.5)<2) continue;
-    pin.setMatrixAt(n++,new T.Matrix4().makeTranslation((i-7.5)*.18,0,(j-7.5)*.18));
-  }
-  pads.add(pin);
-  box(board,0x147065,3,.14,3);
-  box(board,0xc29250,3.01,.014,3.01);
-  for(let j=0;j<4;j++){
-    const rail=new T.Group(); board.add(rail); rail.rotation.y=j*Math.PI/2;
-    for(let k=-4;k<=4;k++){
-      box(rail,0xe4b766,.019,.01,.66,k*.18,.074,1);
-      box(rail,k%2?0x314350:gold,.115,.065,.12,k*.18,.105,1.31);
-    }
-    box(rail,0xfce9b1,.1,.016,.1,1.35,.08,1.35);
-  }
-  box(die,0x1c3249,1.83,.14,1.48);
-  for(let i=0;i<4;i++) for(let j=0;j<3;j++)
-    box(die,[aqua,blue,violet][j],.39,.025,.395,(i-1.5)*.435,.08,(j-1)*.45,.45);
-  box(lid,0x90aab8,2.58,.16,2.56,0,0,0,.58);
-  box(lid,0xd8edf3,2.42,.08,2.4,0,.11,0,.65);
-  for(let j=0;j<3;j++) box(lid,0x536e88,1.1-j*.22,.01,.041,0,.154,j*.11);
-  const flow=Array.from({length:5},(_,i)=>mesh(group,new T.ConeGeometry(.073,.19,10),0xff874b,(i-2)*.32,.8,.39));
-  let gap=1,target=1;
-  function update(t,dt){
-    gap+=(target-gap)*(1-Math.exp(-7*dt));
-    [pads,board,die,lid].forEach((o,i)=>o.position.y=[-.29,-.16,0,.18][i]+gap*[-1,-.34,.37,1.16][i]);
-    flow.forEach(o=>{o.visible=target===1.18;o.position.y=die.position.y+.16+((t*.8)%1)*(lid.position.y-die.position.y-.29);});
-  }
-  return {group,anchors,update,setVariant(id){
-    target=id==="closed"?0:id==="heat"?1.18:1;
-    if(reduced)gap=target;
-    update(0,0);
-  }};
-}
+function chip(options){return cpu(scene(),options);}
 function os(){
   const {group,anchors,layer,box,ball}=scene();
   const colors=[aqua,violet,gold], ready=layer("ready",-1.14,.57), cpu=layer("cpu",.96,.55), clock=layer("clock",0,-.88), end=layer("end",1.96,-.88);
@@ -120,4 +81,4 @@ function crystal(){
   for(const v of [-a,a])faces.push(ball(sites,gold,.26,v,0,0),ball(sites,gold,.26,0,v,0),ball(sites,gold,.26,0,0,v));
   return {group,anchors,setVariant(id){center.visible=id==="bcc";faces.forEach(o=>o.visible=id==="fcc");}};
 }
-export const extraScenes={chip,os,network,crystal};
+export const extraScenes={chemistry:()=>atom(scene()),chip,os,network,crystal};

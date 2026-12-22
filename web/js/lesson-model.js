@@ -1,7 +1,9 @@
+import {experiment} from "./workbench.js?v=232";
 import * as T from "../vendor/three.module.min.js";
-import {scene} from "./lab-models.js";
+import {scene} from "./lab-models.js?v=232";
 
 export function buildLesson(subject){
+  const specialized=experiment(subject); if(specialized)return specialized;
   const {group,anchors,layer,ball,box,mesh}=scene();
   const {shape,id,index}=subject;
   const colors=[0x57e7cb,0x7cb5ff,0xffac6b,0xffdc85], base=layer(), nodes=[];
@@ -144,11 +146,16 @@ export function buildLesson(subject){
     ball(node,colors[i],shape==="curve"||shape==="area"?.082:.151);
   });
   const cursor=ring(base,.245,0xfff2bf);
+  const probe=ball(base,0xffdc82,.084);
+  function setProgress(x){
+    const n=x*3,i=Math.min(2,Math.floor(n));probe.position.copy(nodes[i].position).lerp(nodes[i+1].position,n-i);
+    cursor.position.copy(probe.position);
+  }
 
   function focus(part){
     const i=Number(part.slice(4)); if(!nodes[i])return;
-    redraw(i);cursor.position.copy(nodes[i].position);
+    redraw(i);setProgress(i/3);
   }
   focus("step0");
-  return {group,anchors,focus,update(t){cursor.scale.setScalar(1+.08*Math.sin(t*3));cursor.quaternion.copy(group.quaternion).invert();}};
+  return {group,anchors,focus,setProgress,readout:x=>"观察路径 · "+subject.parts[Math.round(3*x)].label,update(t){cursor.scale.setScalar(1+.08*Math.sin(t*3));cursor.quaternion.copy(group.quaternion).invert();}};
 }

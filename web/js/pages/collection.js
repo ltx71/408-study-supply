@@ -1,6 +1,7 @@
+import {numberErrors} from "../practice-numbers.js?v=232";
 import {h,icon} from "../ui.js?v=20261214a";
-import {readLocal,spaces,groups,labs,match,indexRows,missed,localProgress,labels} from "../catalog.js";
-import {directory} from "../paths.js?v=181";
+import {readLocal,spaces,groups,labs,match,indexRows,missed,localProgress,labels} from "../catalog.js?v=232";
+import {directory} from "../paths.js?v=232";
 import {href} from "../journey.js";
 import {illustration,stamp} from "../art.js";
 import {ALL_SPACES} from "../spaces.js";
@@ -38,6 +39,7 @@ function catalog(view,ctx,lab){
      feature.append(h("a",{class:"glass-press",href:href("principles",{id,from:"library"})},
         h("b",{text:q}),h("small",{text:cta+" →"}),h("i",{html:illustration(id)})));
    });
+   root.insertBefore(h("a",{class:"book-entry",href:"#/library?book=all"},h("b",{text:"知识库"}),h("span",{text:"按专题读讲义 · 随堂练习 →"})),tabs);
    root.insertBefore(feature,tabs);
  }
  const activeUrl=()=>href(name,{cat:cat==="all"?"":cat,q:input.value.trim()});
@@ -72,12 +74,18 @@ function catalog(view,ctx,lab){
 
 export async function render(view,ctx){
  const route=ctx.route.name;
+ if(route==="library"&&ctx.route.query.book)return (await import("./knowledge.js?v=232")).book(view,ctx);
  if(route==="spaces"||route==="library")return catalog(view,ctx,route==="library");
  const review=route==="review", title=review?"错题本":"学习记录";
  const profile=await ctx.refreshProfile()||ctx.state.profile;
  const root=h("div",{class:"hall journals"},heading(title,review?"点一道题再试一次。答对后，它会从本机待练列表里移除。":"每个空间的练习和实验都可以从这里接着看。"));
  const cards=h("div",{class:"shelf-grid"});
  const local=[];
+ const answers=readLocal("isles:book:1:"+ctx.state.user.nickname,{})||{};
+ const calc=numberErrors(ctx.state.user.nickname).read();
+ if(review&&calc.length)local.push(row("计算错题",calc.length+" 道，按上次的条件重算",href("library",{book:"all",level:"计算",focus:calc[0].key,retry:calc[0].n}),"↻"));
+ const nBook=Object.values(answers).filter(s=>s===(review?"复习":"掌握")).length;
+ if(nBook)local.push(row("知识库",nBook+(review?" 道待复习":" 道已答对"),href("library",{book:"all",level:review?"复习":"掌握"}),"↻"));
  function row(name,detail,url,mark){
    return h("a",{href:url,class:"shelf-card"},h("span",{class:"journal-count",text:mark}),h("div",{class:"tile-copy"},h("b",{text:name}),h("small",{text:detail})),icon("arrow-right"));
  }
@@ -98,7 +106,7 @@ export async function render(view,ctx){
  }
  if(!review)for(const p of labs){
    const n=readLocal("isles17:prism:"+p.id,[]).length,ok=readLocal("isles18:case:"+p.id,0);
-   if(n||ok)local.push(row(p.name,"读过 "+n+" / 4 个概念"+(ok?" · 情境题已通过":""),href("principles",{id:p.id,back:"#/progress"}),"3D"));
+   if(n||ok)local.push(row(p.name,"读过 "+n+" / "+p.total+" 个概念"+(ok?" · 情境题已通过":""),href("principles",{id:p.id,back:"#/progress"}),"3D"));
  }
  root.append(h("h2",{text:"这台设备"}),cards);
  cards.append(...local);

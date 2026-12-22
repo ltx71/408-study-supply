@@ -1,0 +1,135 @@
+/* A flat navigation layer stays usable during download and on non-WebGL phones. */
+#isles .in-3d :is(.room-pan,.room-arrow,.room-help,.room-menu,.room-toggle),
+#isles .reading-room:not(.in-3d) :is(.walk-guide,.walk-view,.walk-reset){display:none!important}
+#isles .in-3d{background:#454044;--glass-ink:#122933c9;--walk-gold:#ffe5a4}
+.walk-stage,.walk-world{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.walk-world{touch-action:none;cursor:grab;outline:none;background:#193342}
+.walk-world.dragging{cursor:grabbing}
+.walk-stage:after{pointer-events:none;position:absolute;content:"";inset:0;background:linear-gradient(180deg,#21122569,transparent 18%,transparent 68%,#090e23a1),radial-gradient(ellipse at 50% 54%,transparent 50%,#11091c38)}
+#isles .walk-switches,#isles :is(.walk-action,.walk-stop,.walk-status){border:1px solid #fff7;color:#fff;background:linear-gradient(135deg,#193341d9,#091a2bcb);box-shadow:0 8px 23px #0003,inset 0 1px #ffffff4f;backdrop-filter:blur(15px) saturate(125%);-webkit-backdrop-filter:blur(15px) saturate(125%)}
+.walk-switches{border-radius:28px;position:absolute;right:26px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:1px;padding:4px}
+#isles .walk-switches button{border:none;cursor:pointer;border-radius:25px;background:transparent;color:inherit;min-height:44px;padding:0 15px;font:600 14px var(--font-sans);white-space:nowrap}
+#isles .walk-switches button:hover,#isles .walk-switches button:focus-visible{background:#ffffff32}
+#isles .walk-switches button:active{scale:.96}
+#isles .walk-switches .walk-mode{color:#ffdf96}
+#isles .in-3d .room-tools .walk-guide{font-weight:700;background:#f6dfaa;color:#322317;min-width:60px;justify-content:center}
+#isles .walk-mark{position:absolute;z-index:1;cursor:pointer;touch-action:manipulation;left:0;top:0;font:650 15px/1.4 var(--font-sans);height:44px;min-width:88px;white-space:nowrap;color:white;text-shadow:0 1px 2px #052334;background:linear-gradient(135deg,#1d3544e6,#001628bc);border:1px solid #ffe3a5bd;box-shadow:inset 0 1px 0 #fff4,0 5px 12px #060e1c46;border-radius:26px;padding:0 16px;transition:background .2s}
+#isles .walk-mark:after{content:"";width:10px;height:10px;position:absolute;bottom:-17px;left:50%;transform:translateX(-50%) rotate(45deg);background:#ffdf8a;border:1px solid white;box-shadow:0 0 6px #6b431a,0 0 13px 4px #ffcc5caa;border-radius:2px}
+#isles .walk-mark:hover,#isles .walk-mark:focus-visible{color:#35271a;background:#fff2ce;text-shadow:none}
+#isles .walk-action,#isles .walk-stop,#isles .walk-status{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:14px;z-index:3;padding:10px 20px;min-height:46px;border-radius:24px;white-space:nowrap;bottom:max(103px,calc(env(safe-area-inset-bottom) + 87px));font-size:15px}
+#isles .walk-action{background:linear-gradient(120deg,#fff6de,#fbd687);color:#31231a;border-color:#fff8e1;box-shadow:inset 0 2px 1px #ffffffe0,0 8px 26px #25150566;cursor:pointer;line-height:1.55}
+#isles .walk-action:active{background:#fff5cc}
+.walk-action i{font:700 17px system-ui;background:#373132;color:#fff4cf;border-radius:10px;padding:5px 10px}
+.walk-action span{text-align:left}.walk-action b{font-size:17px}.walk-action small{display:block;font-size:12px;color:#60390f}
+#isles .walk-stop{cursor:pointer}
+#isles .walk-status{bottom:auto;top:22%;max-width:94%;font-size:14px}
+.walk-stick,.walk-mobile{display:none}
+#isles .room-tour{margin:auto;border:1px solid #fff9;color:#13364a;border-radius:30px;padding:22px;width:min(475px,94vw);max-height:90dvh;overflow:auto;background:#f5fcfe;box-shadow:0 18px 80px #02152c87}
+.room-tour::backdrop{background:#03182a91}
+.room-tour header,.room-tour footer,.walk-places>div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#isles .room-tour h2{font:720 24px var(--font-sans);letter-spacing:0;margin:0}
+.room-tour p{font-size:14px;color:#486675;line-height:1.75;margin:12px 0}
+#isles .room-tour button{display:block;min-height:44px;padding:9px 14px;border-radius:15px;background:#dcefee;color:#075c5c;border:0;font:600 14px var(--font-sans);cursor:pointer}
+#isles .room-tour button:hover{background:#c0eee7}
+.walk-places>div{border-bottom:1px solid #dbe9ed}
+#isles .room-tour .walk-direct{flex:1;background:transparent;color:#203c50;text-align:left;padding-left:2px}
+#isles .room-tour .walk-direct:hover{color:#047e79}
+.walk-direct b{font-size:16px}.walk-direct small{display:block;font-size:12px;color:#537080;margin-top:3px}
+.room-tour footer{flex-wrap:wrap}
+#isles .room-tour footer button{font-size:13px;flex:auto;padding:9px}
+#isles .reading-room :is(.walk-switches button,.walk-action,.walk-guide,.walk-mark,.walk-stop,.room-tour button):focus-visible{outline:3px solid #ffba46;outline-offset:3px}
+#isles .reading-room:not(.in-3d) .walk-switches{bottom:auto;top:103px}
+@media(max-width:1260px){
+ #isles .in-3d .room-tools .room-replay{display:none}
+ #isles .in-3d .room-continue b{max-width:105px}
+ #isles .walk-switches button{padding-inline:10px;font-size:13px}
+ .walk-switches{right:18px}
+}
+@media(max-width:1040px),(pointer:coarse){
+ .walk-mobile{display:block}.walk-desktop,.walk-action i{display:none}
+ .walk-stick{position:absolute;z-index:2;display:grid;place-items:center;touch-action:none;left:max(21px,env(safe-area-inset-left));bottom:max(97px,calc(env(safe-area-inset-bottom) + 80px));width:clamp(103px,26vw,140px);aspect-ratio:1;border:1px solid #ffffff8f;border-radius:100%;background:radial-gradient(circle,#19314242,#14253492);box-shadow:inset 0 0 0 6px #ffffff17,0 4px 14px #1219272b}
+ .walk-stick.pressed{border-color:#ffdf8f}
+ .walk-stick i{display:block;width:43%;aspect-ratio:1;border-radius:100%;pointer-events:none;background:linear-gradient(145deg,#fffdeace,#edc28598);border:1px solid #fffde4;box-shadow:0 5px 16px #24100555,inset 1px 2px 4px #fff7}
+ #isles .in-3d .room-tools{position:absolute;bottom:max(19px,calc(env(safe-area-inset-bottom) + 8px));left:max(17px,env(safe-area-inset-left));transform:none;padding:4px;gap:2px}
+ #isles .in-3d .room-tools>*{min-height:44px;padding-inline:12px;font-size:13px}
+ #isles .walk-switches{right:max(17px,env(safe-area-inset-right));bottom:max(19px,calc(env(safe-area-inset-bottom) + 8px))}
+ #isles .walk-action,#isles .walk-stop{bottom:max(125px,calc(env(safe-area-inset-bottom) + 114px));right:max(16px,env(safe-area-inset-right));left:auto;transform:none;padding:11px 16px}
+ #isles .walk-action b{font-size:15px}
+ #isles .walk-mark{font-size:13px;padding:0 11px;min-width:73px}
+}
+@media(max-width:600px){
+ #isles .in-3d .room-tools .room-continue,#isles .in-3d .room-tools .room-find span{display:none}
+ #isles .in-3d .room-tools .room-find{min-width:43px;justify-content:center}
+ #isles .in-3d .room-tools .walk-guide{min-width:50px}
+ #isles .walk-switches button{font-size:12px;padding-inline:8px}
+ #isles .reading-room:not(.in-3d) .walk-switches{top:79px;right:10px}
+ #isles .reading-room:not(.in-3d) .room-help{display:none}
+ #isles .walk-action,#isles .walk-stop{font-size:13px;gap:5px;padding:12px;max-width:55vw}
+ #isles .walk-action small{display:none}
+ #isles .room-tour{padding:16px}
+ #isles .room-tour footer button{font-size:12px;padding:6px}
+}
+@media(max-width:355px){
+ #isles .walk-switches{right:5px}
+ #isles .walk-switches button{padding:0 6px}
+ #isles .in-3d .room-tools{left:5px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .walk-stick{width:94px;bottom:77px}
+ #isles .walk-switches,#isles .in-3d .room-tools{bottom:8px}
+ #isles .walk-action,#isles .walk-stop{bottom:83px}
+ #isles .walk-action small{display:none}
+ #isles .walk-mark{height:40px}
+}
+@media(prefers-reduced-motion:reduce){.walk-help{display:none}}
+
+.walk-plan{position:relative;background:linear-gradient(120deg,#173447,#22626e);overflow:hidden;border-radius:19px;margin-top:11px;height:172px;isolation:isolate}
+.walk-plan:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffda980f 1px,transparent 1px),linear-gradient(#ffda9814 1px,transparent 1px);background-size:24px 24px}
+.walk-plan:after{content:"";position:absolute;top:25%;left:50%;translate:-50% 0;aspect-ratio:1;height:64%;border-radius:50%;border:4px double #e6bd724a;z-index:-1}
+#isles .walk-plan .walk-location{position:absolute;translate:-50% -50%;background:#041d2c80;color:#fff2cc;border:1px solid #fef3d75e;padding:6px 10px;font-size:13px;min-height:40px;letter-spacing:.02em}
+#isles .walk-plan .walk-location:hover{background:#ffefc1;color:#0d3e48}
+.walk-plan i{pointer-events:none;position:absolute;width:19px;height:20px;translate:-50% -50%;clip-path:polygon(50% 0,100% 100%,50% 79%,0 100%);background:#ffcd47}
+@media(max-width:1040px),(pointer:coarse){
+}
+@media(max-width:600px){
+ #isles .room-tour p{font-size:12px;line-height:1.55}
+ #isles .walk-plan .walk-location{font-size:12px;padding:6px}
+ #isles .walk-direct small{font-size:11px}
+}
+.walk-coach{z-index:2;position:absolute;bottom:26px;left:25px;display:flex;align-items:center;gap:9px;padding:10px 6px 10px 18px;border:1px solid #ffebbc7d;border-radius:21px;background:linear-gradient(145deg,#14354adb,#0b1f2ede);box-shadow:inset 0 1px #fffbeb3b,0 8px 22px #14142250;color:white;line-height:1.55;font-size:13px;letter-spacing:0;pointer-events:none}
+.walk-coach b{display:block;color:#ffe3a5;font-size:15px;letter-spacing:.04em}
+.walk-coach b:before{content:"✦";display:inline-block;margin-right:7px}
+#isles .walk-dismiss{color:#fff8ea;background:transparent;cursor:pointer;font:400 24px/1 system-ui;padding:0;border:0;border-radius:20px;width:42px;min-height:44px;pointer-events:auto}
+#isles .walk-dismiss:hover{background:#ffffff1a}
+#isles .reading-room:is([data-walking],[data-near]:not([data-near=""])) .walk-coach{display:none}
+#isles .walk-action i{white-space:nowrap}
+#isles .walk-action i:before{content:"按 ";font:600 13px var(--font-sans)}
+#isles .walk-action i:after{content:" 键";font:600 13px var(--font-sans)}
+#isles .walk-action b:before{content:"";}
+#isles .walk-action{min-width:258px}
+#isles .walk-status{text-align:center;white-space:normal;width:max-content}
+#isles .room-tour .walk-again{background:#f9e6c4;color:#63401a}
+#isles .in-3d .room-tools .room-continue b{max-width:8em}
+@media(min-width:1041px) and (max-width:1340px){
+ #isles .walk-coach{font-size:12px;padding-left:13px;max-width:294px;left:14px}
+ #isles .in-3d .room-tools .room-replay{display:none}
+}
+@media(max-width:1040px),(pointer:coarse){
+ .walk-coach{left:50%;translate:-50% 0;right:auto;bottom:auto;top:max(84px,calc(62px + env(safe-area-inset-top)));width:max-content;max-width:calc(100vw - 28px);padding:4px 2px 4px 13px;gap:2px;line-height:1.4;border-radius:17px}
+ .walk-coach b{font-size:13px}
+ .walk-coach span{font-size:12px}
+ #isles .walk-action{min-width:0}
+ #isles .walk-action b:before{content:"点此";font-size:12px;margin-right:5px;color:#76521c}
+}
+@media(max-width:369px){
+ #isles .walk-action{gap:2px;padding:10px}
+ #isles .walk-action b{font-size:14px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #isles .walk-coach{top:12px;max-width:36vw;left:46%}
+ #isles .walk-coach b{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .walk-coach:not([hidden]),#isles .walk-action:not([hidden]){animation:guide-rise .33s ease-out}
+ @keyframes guide-rise{from{opacity:0;margin-bottom:-8px}to{opacity:1;margin-bottom:0}}
+}

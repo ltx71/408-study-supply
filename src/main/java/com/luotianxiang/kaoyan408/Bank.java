@@ -197,6 +197,17 @@ public final class Bank {
                 question.difficulty = Json.integer(q, "difficulty", 3);
                 question.seconds = Json.integer(q, "seconds", 90);
                 question.tags = stringList(q.get("tags"));
+                // Compatibility with the original, external ds.json. Never rewrite the user's bank.
+                if ("ds-01-q2".equals(question.id) && "设 n 为正整数，下列递归函数 f 的时间复杂度是（　）。 int f(int n) { if (n <= 1) return 1; return f(n / 2) + n; }".equals(question.stem)
+                        && question.answer == 0 && question.explanation.contains("每层的加法代价 n")) {
+                    question.options = java.util.Arrays.asList("Θ(n)", "Θ(log₂n)", "Θ(n log₂n)", "Θ(n²)");
+                    question.stem = "设 n 是正整数，在定长整数运算为常数代价、忽略数值溢出的模型中，以下递归函数的渐近紧确时间界是（　）。 int f(int n) { if (n <= 1) return 1; return f(n / 2) + n; }";
+                    question.answer = 1;
+                    question.explanation = "每次调用只递归一次，问题规模向下取整减半。表达式中的 + n 是一次加法，所以 T(n)=T(⌊n/2⌋)+Θ(1)。从 n 到 1 需要 ⌊log₂n⌋ 次折半，总时间为 Θ(log₂n)。";
+                    question.pitfall = "加数的大小和加法执行次数不同。只有每层另做与当前规模成正比的工作时，才会出现线性层代价。";
+                    question.method = "用 n=8 跟踪调用。依次进入 8、4、2、1，返回时依次加 2、4、8，共做三次加法。";
+                    question.memory = "先数每次调用的分支数和本层操作数，再按层求和。";
+                }
                 topic.questions.add(question);
             }
             topics.add(topic);
