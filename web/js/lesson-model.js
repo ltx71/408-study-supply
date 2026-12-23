@@ -1,6 +1,6 @@
-import {experiment} from "./workbench.js?v=232";
+import {experiment} from "./workbench.js?v=233";
 import * as T from "../vendor/three.module.min.js";
-import {scene} from "./lab-models.js?v=232";
+import {scene} from "./lab-models.js?v=233";
 
 export function buildLesson(subject){
   const specialized=experiment(subject); if(specialized)return specialized;

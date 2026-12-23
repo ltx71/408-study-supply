@@ -87,7 +87,7 @@ export function cpu(s,{reduced}={}){
    c.fillStyle="#ffffff24";for(let i=0;i<600;i++)c.fillRect(i*157%768,i*127%768,233,1);
    c.fillStyle="#314752";c.font="bold 52px monospace";c.fillText("ISLES   /   01",130,322);
    c.font="24px monospace";c.fillText("PROCESSOR   •   PACKAGE",132,378);
-   c.fillText("EDUCATION      REV 1.8.2",132,420);
+   c.fillText("EDUCATION      REV 1.8.3",132,420);
    for(let i=0;i<70;i++)c.fillRect(130+i*5,519,i%3+1,45);
  },.27);
  const heat=layer(),flow=Array.from({length:8},(_,i)=>mesh(heat,new T.ConeGeometry(.048,.125,10),0xffae48,(i%4-1.5)*.39,0,i<4?.3:-.3));

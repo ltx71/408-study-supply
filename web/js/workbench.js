@@ -1,8 +1,9 @@
-import {investigation} from "./investigations.js?v=232";
-import {numberLab} from "./simulations.js?v=232";
+import {acoustics} from "./acoustics.js?v=233";
+import {investigation} from "./investigations.js?v=233";
+import {numberLab} from "./simulations.js?v=233";
 import * as T from "../vendor/three.module.min.js";
-import {scene} from "./lab-models.js?v=232";
-import {cpu,halo,trace,surface} from "./microscope.js?v=232";
+import {scene} from "./lab-models.js?v=233";
+import {cpu,halo,trace,surface} from "./microscope.js?v=233";
 const palette=[0x47e0d3,0x81baff,0xf5ac59,0xe794dc];
 const vec=(...a)=>new T.Vector3(...a);
 const gameIds=["pvz","minecraft","wzry","lol","genshin","wuthering","delta"];
@@ -27,7 +28,7 @@ export function experiment(p){
    return m;
  }
  const s=scene(),{layer,box,mesh,ball,group,anchors}=s;
- const numerical=numberLab(p,s)||investigation(p,s);
+ const numerical=acoustics(p,s)||numberLab(p,s)||investigation(p,s);
  if(numerical)return numerical;
  const nodes=[],base=layer();
  function node(i,x=0,y=0,z=0){return nodes[i]=layer("step"+i,x,y,z);}

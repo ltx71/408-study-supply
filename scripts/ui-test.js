@@ -271,7 +271,7 @@ async function main() {
       "for(var i=0;i<list.length;i++){if(list[i].innerText.indexOf(" + JSON.stringify(keywords) + ")>=0){list[i].click();return true;}}return false;})()");
   };
   const fill = (selector, value) => evaluate("(function(){var el=document.querySelector(" + JSON.stringify(selector) + ");if(!el)return false;" +
-    "var setter=Object.getOwnPropertyDescriptor(el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,'value').set;" +
+    "var setter=Object.getOwnPropertyDescriptor(el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set;" +
     "setter.call(el," + JSON.stringify(value) + ");el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
 
   console.log("==============================================================");
@@ -304,6 +304,14 @@ async function main() {
     return waitFor(atObject(id),23000);
   };
   check("藏书阁成功进入 3D",await waitFor(worldReady,14000));
+  await click(".wardrobe-button");
+  check("衣橱提供六套造型",await count(".closet-rack button")===6);
+  check("可旋转的试穿预览",await waitFor("document.querySelector('.wardrobe[open] canvas')?.width>100"));
+  await click("[data-wear=ram]");await click("[data-pose=wave]");await click("[data-turn]");
+  check("瑞羊迎春可试穿和招手",await count('[data-pose=wave][aria-pressed="true"]')===1&&(await text(".closet-stamp"))==="羊年限定");
+  await click(".wear");check("第三人称穿戴羊年限定",await count('.reading-room[data-outfit=ram]')===1);
+  await click(".wardrobe-button");await click("[data-wear=fox]");await click(".closet-x");
+  check("取消试穿保留之前的角色",await count(".reading-room[data-outfit=ram]")===1);
   check("五个场景物件均可自动带路", await count(".walk-mark")===5 && await count(".walk-lead")===5);
   await pressKey("KeyV");
   check("V 切换第一人称",await waitFor("!!document.querySelector('[data-view=first]')"));
@@ -321,7 +329,26 @@ async function main() {
   await evaluate("window.radioClose=document.querySelector('.music-close')");
   await click(".music-tab:not(.is-on)");
   check("电台切换曲库时保留原关闭按钮",await evaluate("window.radioClose===document.querySelector('.music-close')"));
-  await click(".music-close");
+  await click("[data-list=ambient]");
+  const audioClick=selector=>cdp.send("Runtime.evaluate",{expression:"document.querySelector("+JSON.stringify(selector)+").click()",userGesture:true},s);
+  await audioClick("[data-fx=orbit]");await audioClick(".music-btn--play");
+  check("环绕曲目开始播放并有真实进度",await waitFor("+document.querySelector('.radio-seek input')?.value>3"));
+  check("内置氛围曲目 5 首",await count(".music-track")===5);
+  const angle=await evaluate("document.querySelector('.music-cover').style.getPropertyValue('--azimuth')");
+  await click(".radio-turn");
+  check("切换环绕方向后声源方位继续变化",await text(".radio-turn")==="逆时针"&&await evaluate("document.querySelector('.music-cover').style.getPropertyValue('--azimuth')")!==angle);
+  await fill(".radio-orbit input","7");await fill(".radio-settings select","one");
+  check("记住环绕速度与循环方式",await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('dsh408.music.v1'));return v.rate===7&&v.order==='one'&&v.direction===-1})()"));
+  await click(".music-btn--play");
+  await fill(".radio-seek input","500");await sleep(250);
+  const midpoint=await evaluate("+document.querySelector('.radio-seek input').value");
+  await sleep(410);
+  check("暂停后可定位并保持进度",midpoint===500&&await evaluate("+document.querySelector('.radio-seek input').value")===midpoint);
+  await audioClick(".music-btn--play");
+  check("从暂停位置续播",await waitFor("+document.querySelector('.radio-seek input').value>510"));
+  await click("[data-fx=hall]");await click("[data-fx=warm]");
+  check("切换音场不中断曲目",await count(".music-panel.on-air[data-space=warm]")===1);
+  await click(".music-btn--play");await click(".music-close");
   await pressKey("KeyR");
   await click(".room-replay");
   check("开场可重播", await count(".arrival[open]")===1);
@@ -555,8 +582,16 @@ async function main() {
   check("四级岛可以进入", await waitFor("!!document.querySelector('.space-mode-words')"));
   check("四级岛有 4 个选项", (await count(".space-option")) === 4);
 
+  await goto("/#/library?book=all&level=上新");
+  check("各专题本次上新共 100 条",await count(".book-list button")===100);
+  await goto("/#/library?book=physics&q=双耳定位");
+  check("双耳定位的讲义就绪",await text(".book-paper h2")==="双耳定位");
+  await click(".book-related");
+  check("新讲义可回顾基础知识",await text(".book-paper h2")==="波速与波长"&&await count(".book-caution")===1);
+  await click(".book-related");
+  check("原讲义可以回到延伸课程",await text(".book-paper h2")==="双耳定位");
   await goto("/#/library?book=all&level=计算");
-  check("44 组可重新出题的计算练习",await count(".book-list button")===44);
+  check("60 组可重新出题的计算练习",await count(".book-list button")===60);
   const problem=await text(".numbers label");
   await click("[data-reroll]");
   check("重新出题会更换条件",problem!==(await text(".numbers label")));
@@ -573,10 +608,10 @@ async function main() {
   await goto("/#/review");
   check("重算正确移出计算错题",!(await count("a[href*=retry]")));
   await goto("/#/library?book=datastruct");
-  check("数据结构知识库 28 节",await waitFor("document.querySelectorAll('.book-list button').length===28"));
+  check("数据结构知识库 32 节",await waitFor("document.querySelectorAll('.book-list button').length===32"));
   check("数据结构配套考点 10 章",await waitFor("document.querySelectorAll('.exam-fold details').length===10"));
   await click('[data-level="推导"]');
-  check("数据结构单独筛选推导",await count(".book-list button")===20);
+  check("数据结构单独筛选推导",await count(".book-list button")===24);
   await click("[data-single]");
   await click("[data-answer]");
   check("随堂练习提供解析",await count(".book-choices .correct")===1&&await count("[data-continue]")===1);
@@ -584,14 +619,14 @@ async function main() {
   await click(".book-paper [href*=principles]");
   check("从知识库跳转讲义",await waitFor("!!document.querySelector('.lecture-card')"));
   await click(".prism-crumb a");
-  check("返回保留专题和推导筛选",await waitFor("document.querySelectorAll('.book-list button').length===20"));
+  check("返回保留专题和推导筛选",await waitFor("document.querySelectorAll('.book-list button').length===24"));
   await goto("/#/library?book=all&level=配套题");
   check("配套练习 264 题",await count(".book-list button")===264);
   /* ---------- 六B、原理实验室 3D ---------- */
   console.log("\n【六B】原理实验室 3D 与概念");
   await goto("/#/principles");
   check("原理实验室正常渲染", await waitFor("!!document.querySelector('.prism-page')"));
-  check("化学有主实验与 18 个概念入口", (await count(".lesson-nav small")) === 19);
+  check("化学有主实验与 22 个概念入口", (await count(".lesson-nav small")) === 23);
   check("化学模型支持前20号元素", (await count(".element-grid button")) === 20);
   check("情境自测有两个备选答案", (await count(".lab-case .answers button")) === 2);
   check("默认主题是化学原子结构", (await text(".prism-head h1")).includes("元素周期表与原子结构"));
@@ -624,18 +659,18 @@ async function main() {
   await sleep(200);
   await click('.concept-card .concept-know');
   await sleep(350);
-  check("点“我懂了”会记录学习进度", (await text("#prismProgressText")) === "1 / 18");
+  check("点“我懂了”会记录学习进度", (await text("#prismProgressText")) === "1 / 22");
   check("学习进度写入本机", (await evaluate("localStorage.getItem('isles17:prism:chemistry') || ''")).includes("同位素"));
   await click('.prism-tabs [data-tab="advanced"]');
   await sleep(300);
   check("进阶概念有 4 条", (await count(".concept-card")) === 4);
   await click('.prism-tabs [data-tab="atlas"]');
   await sleep(300);
-  check("图解讲义有 18 张缩略图", (await count(".lecture-thumb")) === 18);
-  check("图解讲义显示第 1 页", (await text(".lecture-top")).includes("第 1 / 18 页"));
+  check("图解讲义有 22 张缩略图", (await count(".lecture-thumb")) === 22);
+  check("图解讲义显示第 1 页", (await text(".lecture-top")).includes("第 1 / 22 页"));
   await click('.lecture-actions [data-lecture="1"]');
   await sleep(350);
-  check("图解讲义可以翻到下一页", (await text(".lecture-top")).includes("第 2 / 18 页"));
+  check("图解讲义可以翻到下一页", (await text(".lecture-top")).includes("第 2 / 22 页"));
   await click('.prism-tabs [data-tab="3d"]');
   await click('.prism-variants [data-variant="cl"]');
   check("可以切换氯元素", (await evaluate("document.querySelector('.prism-variants [data-variant=cl]').getAttribute('aria-pressed')")) === "true");
@@ -684,6 +719,11 @@ async function main() {
   await goto("/#/hub");
   const mobileHubOverflow = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
   check("移动端补给宇宙无横向溢出", mobileHubOverflow <= 2, "溢出 " + mobileHubOverflow + "px");
+  check("切换页面与视口仍记住羊年造型",await count(".reading-room[data-outfit=ram]")===1);
+  await click(".wardrobe-button");
+  check("手机衣橱没有横向溢出",await evaluate("(()=>{const b=document.querySelector('.wardrobe');return b.scrollWidth<=b.clientWidth+1&&b.getBoundingClientRect().right<=innerWidth})()"));
+  await click("[data-wear=panda]");await click(".wear");
+  check("轻量大厅可以选择下次显示的角色",await count(".reading-room[data-outfit=panda]")===1);
   check("移动端五个物件和四个快捷入口",await count(".room-pin")===5 && await count(".room-menu a")===4);
   check("移动端可左右浏览藏书阁", await evaluate("document.querySelector('.room-pan').scrollWidth > innerWidth"));
   await click(".walk-mode");

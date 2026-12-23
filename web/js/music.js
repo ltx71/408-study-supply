@@ -1,3 +1,4 @@
+import {SoundStage,ambientClip,spaces,loops,nextIndex} from "./sound-stage.js?v=233";
 /**
  * 408 上岸岛 · 岛屿电台
  *
@@ -12,6 +13,8 @@ import api from "./api.js";
 
 const STORE_KEY = "dsh408.music.v1";
 const AMBIENT = [
+  {id:"amb-spring",title:"瑞羊 · 檐下铃",artist:"羊年限定 · 岛屿电台"},
+  {id:"amb-tide",title:"潮汐 · 灯塔",artist:"岛屿电台"},
   { id: "amb-night", title: "夜航 · 星群", artist: "Answer Isles Studio", mood: "低音量合成器，适合夜间复盘" },
   { id: "amb-paper", title: "晨读 · 纸页", artist: "Answer Isles Studio", mood: "轻钢琴氛围，适合背诵" },
   { id: "amb-lofi", title: "慢速 · Lo-fi", artist: "Answer Isles Studio", mood: "柔和节拍，适合连续刷题" },
@@ -42,78 +45,6 @@ const INDEX = [
   { title: "悬溺", artist: "葛东琪" },
   { title: "罗生门", artist: "梨冻紧 / Wiz_H张子豪" },
 ];
-
-class AmbientEngine {
-  constructor() {
-    this.ctx = null;
-    this.timer = 0;
-    this.nodes = [];
-    this.track = null;
-    this.master = null;
-  }
-
-  ensure() {
-    if (!this.ctx) {
-      const Ctor = window.AudioContext || window.webkitAudioContext;
-      if (!Ctor) throw new Error("当前浏览器不支持 Web Audio");
-      this.ctx = new Ctor();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 0.7;
-      this.master.connect(this.ctx.destination);
-    }
-    if (this.ctx.state === "suspended") this.ctx.resume();
-  }
-
-  setVolume(value) {
-    if (this.master) this.master.gain.value = Math.max(0, Math.min(1, value));
-  }
-
-  start(track) {
-    this.stop();
-    this.ensure();
-    this.track = track;
-    const patterns = {
-      "amb-night": [220, 261.63, 329.63, 392, 329.63, 261.63],
-      "amb-paper": [174.61, 220, 261.63, 349.23, 329.63, 220],
-      "amb-lofi": [196, 233.08, 293.66, 349.23, 293.66, 233.08],
-    };
-    const notes = patterns[track.id] || patterns["amb-night"];
-    let step = 0;
-    const tick = () => {
-      if (!this.ctx || !this.track) return;
-      const freq = notes[step % notes.length];
-      step++;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 1200;
-      osc.type = step % 4 === 0 ? "triangle" : "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.35);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-      osc.connect(filter).connect(gain).connect(this.master);
-      osc.start(now);
-      osc.stop(now + 2.3);
-      this.nodes.push(osc);
-      if (this.nodes.length > 12) this.nodes.splice(0, 6);
-    };
-    tick();
-    this.timer = window.setInterval(tick, 1150);
-  }
-
-  stop() {
-    if (this.timer) window.clearInterval(this.timer);
-    this.timer = 0;
-    this.track = null;
-    for (const node of this.nodes) {
-      try { node.stop(); } catch (e) { /* already stopped */ }
-    }
-    this.nodes = [];
-  }
-}
 
 function loadPrefs() {
   try {
@@ -176,13 +107,18 @@ export function mountMusicWidget() {
   if (!host || host.dataset.mounted === "1") return;
   host.dataset.mounted = "1";
   const prefs = loadPrefs();
-  const engine = new AmbientEngine();
+
   const state = {
     open: false,
-    mode: prefs.mode || "library",
+    mode: ["library","ambient","index"].includes(prefs.mode)?prefs.mode:"library",
+    space:Object.hasOwn(spaces,prefs.space)?prefs.space:"plain",
+    order:Object.hasOwn(loops,prefs.order)?prefs.order:"list",
+    rate:Number.isInteger(prefs.rate)&&prefs.rate>=6&&prefs.rate<=36?prefs.rate:14,
+    direction:prefs.direction===-1?-1:1,
+    sleep:0,
     library: [],
     libraryLoaded: false,
-    volume: typeof prefs.volume === "number" ? prefs.volume : 0.55,
+    volume: Number.isFinite(prefs.volume)?Math.max(0,Math.min(1,prefs.volume)):.55,
     local: [],
     imported: [],
     index: INDEX.map((item) => ({
@@ -193,7 +129,6 @@ export function mountMusicWidget() {
     ambient: AMBIENT,
     playing: false,
     current: 0,
-    audio: null,
   };
 
   const POS_KEY = "dsh408.music.pos.v2";
@@ -337,73 +272,134 @@ export function mountMusicWidget() {
   function toggleOpen() {
     state.open = !state.open;
     panel.hidden = !state.open;
-    if (state.open) paint();
+    clearInterval(clock);
+    if (state.open) {paint();clock=setInterval(()=>{if(deadline||state.playing&&state.space==="orbit")syncPanel();},100);}
   }
 
-  function save() {
-    savePrefs({ mode: state.mode, volume: state.volume });
+  const audio=new Audio(),sound=new SoundStage(audio),clips=new Map();
+  audio.preload="metadata";
+  let source=null,clock=0,nap=0,deadline=0;
+  sound.rate=state.rate;sound.direction=state.direction;sound.mode=state.space;
+  function save(){
+    const {mode,volume,space,order,rate,direction}=state;
+    savePrefs({mode,volume,space,order,rate,direction});
   }
-
-  function stopAudio() {
-    engine.stop();
-    if (state.audio) {
-      state.audio.pause();
-      state.audio = null;
-    }
-    state.playing = false;
+  function stopAudio(unload=false){
+    audio.pause();sound.spin(false);state.playing=false;
+    if(unload){audio.removeAttribute("src");audio.load();source=null;}
   }
-
-  function playable(track) {
-    return track && (track.id || track.src);
+  function paused(){
+    state.playing=false;sound.spin(false);syncPanel();
   }
-
-  function playTrack() {
-    const track = currentTrack();
-    if (!track) {
-      toast("先选择一首歌", "info");
+  function playTrack(){
+    const track=currentTrack();
+    if(!track){toast("先选一首歌","info");return;}
+    if(track.external){
+      if(track.search)window.open(track.search,"_blank","noopener");
+      else toast("这是歌单索引。请从本地文件导入音频。","info");
       return;
     }
-    if (track.external && !track.src) {
-      if (track.search) window.open(track.search, "_blank", "noopener");
-      else toast("这是歌单索引；请先导入你合法拥有的音频文件或导出歌单。", "info", 5000);
-      return;
-    }
-    stopAudio();
-    if (track.id && !track.src) {
-      engine.ensure();
-      engine.setVolume(state.volume);
-      engine.start(track);
-      state.playing = true;
+    try{
+      if(!sound.open()&&state.space!=="plain"){
+        state.space="plain";sound.setMode("plain");
+        toast("当前浏览器不支持空间音效，已切到原声。","info");
+      }
+      sound.volume(state.volume);
+      if(track!==source){
+        stopAudio();source=track;
+        if(!track.src&&!clips.has(track.id))clips.set(track.id,URL.createObjectURL(ambientClip(track.id)));
+        audio.src=track.src||clips.get(track.id);
+      }
+      audio.loop=state.order==="one";
+      audio.play().then(()=>{
+        if(source!==track||audio.paused)return;
+        state.playing=true;sound.spin(true);syncPanel();
+      }).catch(e=>{
+        if(source!==track||e.name==="AbortError")return;
+        stopAudio(true);paint();toast("播放失败，请重新选曲或检查文件格式。","error");
+      });
       paint();
-      return;
-    }
-    if (track.src) {
-      const audio = new Audio(track.src);
-      audio.volume = state.volume;
-      state.audio = audio;
-      audio.onended = () => next();
-      audio.play().then(() => {
-        state.playing = true;
-        paint();
-      }).catch((error) => toast("播放失败：" + error.message, "error"));
+    }catch{
+      stopAudio(true);paint();toast("声音没有启动，请重新点播放。","error");
     }
   }
-
-  function togglePlay() {
-    if (state.playing) {
-      stopAudio();
-      paint();
-    } else {
-      playTrack();
-    }
+  function togglePlay(){
+    if(!audio.paused){stopAudio();syncPanel();}else playTrack();
   }
-
-  function next(delta = 1) {
-    const list = currentList();
-    if (!list.length) return;
-    state.current = (state.current + delta + list.length) % list.length;
-    if (state.playing) playTrack();
+  function changeTrack(index,play){
+    if(index<0){stopAudio();syncPanel();return;}
+    const track=currentList()[index];
+    if(!track)return;
+    const changed=source!==track;
+    if(changed)stopAudio(true);
+    state.current=index;
+    if(play||track.search)playTrack();
     else paint();
+  }
+  function next(delta=1,ended=false){
+    const i=nextIndex(state.current,currentList().length,state.order,delta,ended);
+    if(i===state.current&&ended)audio.currentTime=0;
+    changeTrack(i,ended||!audio.paused);
+  }
+  audio.onended=()=>next(1,true);
+  audio.onpause=()=>{if(audio.paused)paused();};
+  audio.ontimeupdate=audio.onloadedmetadata=()=>syncPanel();
+  const time=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+  function syncPanel(){
+    const progress=panel.querySelector(".radio-seek input");
+    if(!progress||panel.hidden)return;
+    const ready=Number.isFinite(audio.duration)&&audio.duration>0&&source===currentTrack();
+    progress.disabled=!ready;
+    const t=ready?audio.currentTime:0;
+    progress.value=ready?String(t*1000/audio.duration):0;
+    progress.setAttribute("aria-valuetext",time(t));
+    panel.querySelector("[data-clock]").textContent=time(t);
+    panel.querySelector("[data-length]").textContent=ready?time(audio.duration):"–:––";
+    const play=panel.querySelector(".music-btn--play"),label=state.playing?"暂停":"播放";
+    if(play.getAttribute("aria-label")!==label){
+      play.setAttribute("aria-label",label);play.replaceChildren(icon(state.playing?"pause":"play"));
+    }
+    panel.classList.toggle("on-air",state.playing);panel.dataset.space=state.space;
+    panel.querySelector(".music-cover").style.setProperty("--azimuth",sound.angle+"rad");
+    panel.querySelector(".radio-timer").textContent=deadline?"剩余 "+time(Math.max(0,Math.ceil((deadline-Date.now())/1000))):"定时关闭";
+  }
+  function timer(min){
+    clearTimeout(nap);deadline=min?Date.now()+min*60000:0;state.sleep=min;
+    if(min)nap=setTimeout(()=>{stopAudio();timer(0);paint();toast("定时结束，音乐已暂停。","info");},min*60000);
+    syncPanel();
+  }
+  function effects(){
+    const wrap=h("section",{class:"radio-fx","aria-label":"播放与音场"});
+    const choices=h("div",{class:"radio-spaces","aria-label":"音场"});
+    const rate=h("input",{type:"range",min:"6",max:"36",step:"1",value:state.rate,"aria-label":"每圈秒数"});
+    const seconds=h("output",{text:state.rate+" 秒 / 圈"});
+    rate.oninput=()=>{sound.rate=state.rate=Number(rate.value);seconds.textContent=state.rate+" 秒 / 圈";save();};
+    const direction=h("button",{type:"button",class:"radio-turn",text:state.direction>0?"顺时针":"逆时针"});
+    direction.onclick=()=>{sound.direction=state.direction=-state.direction;direction.textContent=state.direction>0?"顺时针":"逆时针";save();};
+    const orbit=h("div",{class:"radio-orbit"},direction,rate,seconds);
+    const tip=h("p",{class:"radio-tip"});
+    function display(){
+      for(const b of choices.children)b.setAttribute("aria-pressed",String(b.dataset.fx===state.space));
+      orbit.hidden=state.space!=="orbit";
+      tip.textContent={plain:"保留曲目原来的左右声道。",orbit:"戴上耳机，听声音从身前绕到身后。",hall:"原声叠加渐弱的短回声。",warm:"收起一部分高频，适合安静阅读。"}[state.space];
+      syncPanel();
+    }
+    for(const [key,name] of Object.entries(spaces))choices.append(h("button",{type:"button","data-fx":key,text:name,
+      onClick:()=>{
+        if(!sound.open()&&key!=="plain"){toast("这台设备暂不支持空间音效。","info");return;}
+        state.space=key;sound.setMode(key);sound.volume(state.volume);save();display();
+      }}));
+    const select=(pairs,current,title,change)=>{
+      const field=h("select",{"aria-label":title},pairs.map(([v,text])=>h("option",{value:String(v),text})));
+      field.value=String(current);field.onchange=()=>change(field.value);return field;
+    };
+    const order=select(Object.entries(loops),state.order,"循环模式",mode=>{state.order=mode;audio.loop=mode==="one";save();});
+    const sleep=select([[0,"不定时"],[10,"10 分钟"],[25,"25 分钟"],[45,"45 分钟"],[60,"60 分钟"]],state.sleep,"定时关闭",value=>timer(Number(value)));
+    wrap.append(choices,orbit,tip,h("div",{class:"radio-settings"},
+      h("label",null,"播放方式",order),h("label",null,h("span",{class:"radio-timer",text:"定时关闭"}),sleep)));
+    wrap.append(h("a",{class:"radio-lesson",href:"#/library?book=physics&q=双耳定位",text:"为什么能听出声音的方向？  ↗",onClick:toggleOpen}));
+    display();
+    return wrap;
   }
 
   function addLocalFiles(files) {
@@ -421,6 +417,7 @@ export function mountMusicWidget() {
         src: URL.createObjectURL(file),
       });
     }
+    stopAudio(true);
     state.mode = "local";
     state.current = Math.max(0, state.local.length - list.length);
     save();
@@ -438,6 +435,7 @@ export function mountMusicWidget() {
         return;
       }
       state.imported = items;
+      stopAudio(true);
       state.mode = "imported";
       state.current = 0;
       save();
@@ -460,8 +458,8 @@ export function mountMusicWidget() {
       if (!state.library.length && state.mode === "library") state.mode = "ambient";
       if (state.open) paint();
     }).catch(() => {
-      state.libraryLoaded = true;
       state.libraryLoading = false;
+      if(state.mode==="library"){state.mode="ambient";state.current=0;if(state.open)paint();}
     });
   }
 
@@ -491,9 +489,10 @@ export function mountMusicWidget() {
         h("small", { text: track ? track.artist : "本机曲库 / 氛围 / 导入" })
       )
     ));
-    body.appendChild(h("div", { class: "music-progress" },
-      h("span", { class: "music-progress__bar", style: { width: state.playing ? "42%" : "0%" } })
-    ));
+    body.appendChild(h("div",{class:"radio-seek"},h("span",{"data-clock":"",text:"0:00"}),
+      h("input",{type:"range",min:"0",max:"1000",value:"0","aria-label":"播放进度",
+        onInput:e=>{if(source&&Number.isFinite(audio.duration)){audio.currentTime=audio.duration*Number(e.target.value)/1000;syncPanel();}}}),
+      h("span",{"data-length":"",text:"–:––"})));
     body.appendChild(h("div", { class: "music-controls" },
       h("button", { class: "music-btn", type: "button", "aria-label": "上一首", onClick: () => next(-1) }, icon("prev")),
       h("button", { class: "music-btn music-btn--play", type: "button", "aria-label": state.playing ? "暂停" : "播放", onClick: togglePlay }, icon(state.playing ? "pause" : "play")),
@@ -502,20 +501,21 @@ export function mountMusicWidget() {
     body.appendChild(h("div", { class: "music-volume" },
       icon("volume"),
       h("input", {
-        type: "range", min: "0", max: "1", step: "0.01", value: String(state.volume),
+        type: "range", min: "0", max: "1", step: "0.01", value: String(state.volume), "aria-label":"音量",
         onInput: (event) => {
           state.volume = Number(event.target.value);
-          if (state.audio) state.audio.volume = state.volume;
-          engine.setVolume(state.volume);
+          sound.volume(state.volume);
           save();
         },
       })
     ));
+    body.appendChild(effects());
     body.appendChild(h("div", { class: "music-tabs" },
       ["library", "ambient", "local", "index", "imported"].map((mode) => h("button", {
         class: "music-tab" + (state.mode === mode ? " is-on" : ""),
         type: "button",
-        onClick: () => { state.mode = mode; state.current = 0; save(); paint(); },
+        "data-list":mode,
+        onClick: () => {if(mode===state.mode)return;stopAudio(true);state.mode=mode;state.current=0;save();paint();},
         text: mode === "library" ? "本地曲库" : mode === "ambient" ? "氛围" : mode === "local" ? "本地文件" : mode === "index" ? "热歌" : "导入",
       }))
     ));
@@ -538,7 +538,7 @@ export function mountMusicWidget() {
         listEl.appendChild(h("button", {
           class: "music-track" + (index === state.current ? " is-on" : ""),
           type: "button",
-          onClick: () => { state.current = index; if (state.playing) playTrack(); else paint(); },
+          onClick: () => changeTrack(index,true),
         },
           h("span", { class: "music-track__no", text: String(index + 1).padStart(2, "0") }),
           h("span", { class: "music-track__title" },
@@ -567,6 +567,7 @@ export function mountMusicWidget() {
     if(previous)previous.replaceWith(body);else panel.appendChild(body);
     body.scrollTop=scrollTop;
     listEl.scrollTop=listTop;
+    syncPanel();
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -576,6 +577,16 @@ export function mountMusicWidget() {
     }
   });
 
+  document.addEventListener("dsh408:logout",()=>{
+    stopAudio(true);timer(0);
+    if(state.open)toggleOpen();
+    for(const url of clips.values())URL.revokeObjectURL(url);
+    clips.clear();
+    for(const item of state.local)URL.revokeObjectURL(item.src);
+    state.local=[];state.imported=[];state.current=0;state.library=[];state.libraryLoaded=false;
+    if(state.mode!=="ambient")state.mode="library";
+    panel.replaceChildren();
+  });
   if (document.body.classList.contains("is-authed")) loadLibrary();
   paint();
 }

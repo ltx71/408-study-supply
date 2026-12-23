@@ -1,7 +1,7 @@
-import {numberErrors} from "../practice-numbers.js?v=232";
+import {numberErrors} from "../practice-numbers.js?v=233";
 import {h,icon} from "../ui.js?v=20261214a";
-import {readLocal,spaces,groups,labs,match,indexRows,missed,localProgress,labels} from "../catalog.js?v=232";
-import {directory} from "../paths.js?v=232";
+import {readLocal,spaces,groups,labs,match,indexRows,missed,localProgress,labels} from "../catalog.js?v=233";
+import {directory} from "../paths.js?v=233";
 import {href} from "../journey.js";
 import {illustration,stamp} from "../art.js";
 import {ALL_SPACES} from "../spaces.js";
@@ -74,7 +74,7 @@ function catalog(view,ctx,lab){
 
 export async function render(view,ctx){
  const route=ctx.route.name;
- if(route==="library"&&ctx.route.query.book)return (await import("./knowledge.js?v=232")).book(view,ctx);
+ if(route==="library"&&ctx.route.query.book)return (await import("./knowledge.js?v=233")).book(view,ctx);
  if(route==="spaces"||route==="library")return catalog(view,ctx,route==="library");
  const review=route==="review", title=review?"错题本":"学习记录";
  const profile=await ctx.refreshProfile()||ctx.state.profile;

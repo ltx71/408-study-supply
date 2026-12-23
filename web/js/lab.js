@@ -1,6 +1,6 @@
 import {markAnswer} from "./catalog.js";
 import {islands} from './islands.js?v=181';
-import {principleForLab} from './principles-data.js?v=232';
+import {principleForLab} from './principles-data.js?v=233';
 function mix(items){
   const a=[...items];
   for(let i=a.length-1;i>0;i--){

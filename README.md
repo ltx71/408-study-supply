@@ -4,25 +4,39 @@
 
 **把一道题，变成一场能亲手做的实验。**
 
-在海边藏书阁里自由走动，拆开处理器，拖动平抛的小球，或找出与割线平行的那条切线。
+戴上瑞羊绒帽，去留声机前听一段绕着你转的铃声。再把声源拖到右边，看看右耳究竟能早听到多久。
 
 [![CI](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml/badge.svg)](https://github.com/ltx71/408-study-supply/actions/workflows/ci.yml)
-[![版本](https://img.shields.io/badge/Answer_Isles-v1.8.2-137e76)](https://github.com/ltx71/408-study-supply/releases/tag/v2.3.2)
+[![版本](https://img.shields.io/badge/Answer_Isles-v1.8.3-137e76)](https://github.com/ltx71/408-study-supply/releases/tag/v2.3.3)
 
-[走进藏书阁](https://47.96.38.196/)　·　[打开知识库](https://47.96.38.196/#/library?book=all)　·　[下载 Windows 完整包](https://github.com/ltx71/408-study-supply/releases/download/v2.3.2/Answer-Isles-v1.8.2.zip)　·　[新版变化](docs/release-v2.3.2.md)
+[走进藏书阁](https://47.96.38.196/)　·　[打开知识库](https://47.96.38.196/#/library?book=all)　·　[下载 Windows 完整包](https://github.com/ltx71/408-study-supply/releases/download/v2.3.3/Answer-Isles-v1.8.3.zip)　·　[新版变化](docs/release-v2.3.3.md)
 
 </div>
 
-[![藏书阁实景，书架、星球仪、笔记本、航海图和留声机都能点开](docs/screenshots/v182-room.jpg)](https://47.96.38.196/)
+[![藏书阁实景，书架、星球仪、笔记本、航海图和留声机都能点开](docs/screenshots/v183-ram.png)](https://47.96.38.196/)
 
 第一次来，跟着海鸥飞向灯塔。只想抓紧几分钟复习？勾选「以后直接进入」，或者收藏课程链接。打开具体课程时会跳过动画。在线版需要邀请码，本机版首次运行会生成独立的访问码。
+
+## 这次来，先打开左上角的衣橱
+
+![六套可试穿的造型，瑞羊迎春戴着盘金角与梅花绒帽](docs/screenshots/v183-wardrobe.png)
+
+左右拖动就能转身。点「招手」看动作，穿上再出发。勾选「跟随主题」时，羊年限定主题会自动搭配瑞羊迎春。每个昵称在本机各自保存穿搭。
+
+| 试一次 | 再弄明白 |
+| --- | --- |
+| 打开留声机，选「瑞羊 · 檐下铃」，把 3D 环绕调到每圈 14 秒。 | [双耳定位](https://47.96.38.196/#/principles?id=physics&lesson=19)里，拖动声源到左右两侧，比较先后顺序。 |
+| 切到回声厅，留意每一声之后的余音。 | [回声测距](https://47.96.38.196/#/principles?id=physics&lesson=20)里，试着把往返时间调到 0.4 秒。 |
+| 把 440 Hz 和 443 Hz 两个纯音画在同一条时间轴上。 | [拍频实验](https://47.96.38.196/#/principles?id=physics&lesson=21)里，数一数一秒钟能看到几个强弱起伏。 |
+
+[查看 100 条上新内容](https://47.96.38.196/#/library?book=all&level=上新)　·　[打开 60 组计算练习](https://47.96.38.196/#/library?book=all&level=计算)
 
 ## 从房间里的五件东西开始
 
 | 点这里 | 可以做什么 |
 | --- | --- |
 | [书架](https://47.96.38.196/#/spaces) | 逛 23 个学习空间。基础学科、备考、计算机、游戏放在同一个目录，按分类或关键词查找。 |
-| [星球仪](https://47.96.38.196/#/library) | 从 25 个专题中选一个主实验，或在知识库里搜 322 个概念与推导。 |
+| [星球仪](https://47.96.38.196/#/library) | 从 25 个专题中选一个主实验，或在知识库里搜 422 个概念与推导。 |
 | [笔记本](https://47.96.38.196/#/review) | 重做本机练习中答错的题，或打开 408 错题档案，写下自己卡住的那一步。 |
 | [航海图](https://47.96.38.196/#/progress) | 接着学最近打开的内容，查看本机进度和当前昵称的四科学习报告。 |
 | 留声机 | 选一首背景音乐，给自己留一段专注时间。 |
@@ -46,16 +60,18 @@
 | 最先到的任务一定最先完成吗？ | [切换调度策略](https://47.96.38.196/#/principles?id=os&from=library)，记录同一批任务的完成时间。 |
 | 怎样安排一场团战前的支援？ | [看看峡谷沙盘](https://47.96.38.196/#/principles?id=wzry&from=library)，再到[放映厅](https://47.96.38.196/#/space?id=wzry)给复盘视频做标记。 |
 
-<table>
-<tr><td width="33%"><img src="docs/screenshots/v182-mobile.jpg" alt="手机上的海边藏书阁"></td><td width="33%"><img src="docs/screenshots/v182-ms.jpg" alt="手机上的知识库"></td><td width="33%"><img src="docs/screenshots/v182-mc.jpg" alt="手机上的三维实验"></td></tr>
-<tr align="center"><td>摇杆漫游</td><td>从讲义到练习</td><td>双指缩放，看清细节</td></tr>
+<table><tr>
+<td width="33%"><img src="docs/screenshots/v183-hallphone.png" alt="瑞羊迎春在藏书阁漫游"></td>
+<td width="33%"><img src="docs/screenshots/v183-musicphone.png" alt="调节声源环绕方向和速度"></td>
+<td width="33%"><img src="docs/screenshots/v183-hearfixed.png" alt="双耳定位三维实验"></td>
+</tr><tr align="center"><td>摇杆漫游</td><td>耳机听环绕</td><td>动手做实验</td></tr>
 </table>
 
 ### 做完实验，再换一组数
 
-[知识库](https://47.96.38.196/#/library?book=all)把定义、成立条件、四步图解和自测放在一起。以数学为例，先读定积分的含义，再看右端矩形怎么逼近面积，最后[换一组条件自己算](https://47.96.38.196/#/library?book=math&level=计算)。44 组计算题各有 9 个数值变式。算错后，[错题本](https://47.96.38.196/#/review)会保存当时的条件。
+[知识库](https://47.96.38.196/#/library?book=all)把定义、成立条件、四步图解和自测放在一起。以数学为例，先读定积分的含义，再看右端矩形怎么逼近面积，最后[换一组条件自己算](https://47.96.38.196/#/library?book=math&level=计算)。60 组计算题各有 9 个数值变式。算错后，[错题本](https://47.96.38.196/#/review)会保存当时的条件。
 
-322 个条目由 200 个基础与进阶概念、122 个推导例题组成。适合量化的内容可以拖动参数，部分抽象概念采用共用的分步立体图。另有 264 道空间配套题。知识库记录保存在当前浏览器，按昵称区分。
+422 个条目由 200 个基础与进阶概念、222 个推导例题组成。适合量化的内容可以拖动参数，部分抽象概念采用共用的分步立体图。另有 264 道空间配套题。知识库记录保存在当前浏览器，按昵称区分。
 
 ### 计算机 408 分科练习
 
@@ -466,6 +482,8 @@ A：不会。服务首次启动会生成一个 6 位访问码（启动窗口和 
 **© 2026 罗天祥 · MIT License · 本作品版权归罗天祥所有。**
 
 ## 历史版本
+
+- [v1.8.2 从藏书阁到实验台](docs/release-v2.3.2.md)
 
 - [v1.8.1 海边藏书阁](docs/release-v2.3.1.md)
 - [v1.8 原理实验室与分科练习](docs/release-v2.3.0.md)

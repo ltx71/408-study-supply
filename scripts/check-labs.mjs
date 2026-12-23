@@ -25,6 +25,8 @@ const bank=JSON.parse(readFileSync("data/bank/ds.json","utf8")).topics[0].questi
 assert.equal(bank.options[bank.answer],"Θ(log₂n)");
 let lessons=0;
 const computations={
+ "双耳定位":[.75,"右耳先到 529 μs"],"回声测距":[.6,"68.00 m"],"拍频":[.375,"拍频 3 Hz"],
+ "声强与距离":[1,"6.25%"],"距离与方向线索":[.25,"左耳先到 529 μs"],
  "并联电阻":[.5,"1.00 A + 3Ω 支路 2.00 A = 3.00 A"],"串联电路":[.5,"1.00 A"],
  "正午太阳高度":[.5,"正午高度 60.0°"],"气温垂直递减率":[.5,"11.00 ℃"],"酸碱与 pH":[.5,"pH = 7"],
  "反常积分的收敛性":[1,"0.9000"],"反正弦型积分":[.6,"0.5236"],"反正切型积分":[1,"0.3927"],
@@ -40,6 +42,13 @@ const computations={
 };
 let computed=0;
 for(const p of PRINCIPLES){
+  assert.equal(p.concepts.filter(c=>c.from!=null).length,4,p.id);
+  p.concepts.forEach((c,i)=>{
+    if(c.from!=null){
+      assert.ok(c.from>=0&&c.from<p.concepts.length-4&&p.concepts[c.from].more.includes(i),c.term);
+      assert.ok(c.reason&&c.steps.every(step=>step.length>0),c.term);
+    }
+  });
   const host={addEventListener(){}};
   mountCase(host,p.id,"#","#");
   assert.ok(host.innerHTML.includes("data-pick"));
@@ -74,8 +83,8 @@ for(const p of PRINCIPLES){
   }
 }
 assert.equal(computed,Object.keys(computations).length);
-assert.equal(lessons,322);
-assert.equal(Object.keys(calculations).length,44);
+assert.equal(lessons,422);
+assert.equal(Object.keys(calculations).length,60);
 for(const [name,generate] of Object.entries(calculations)){
   assert.ok(PRINCIPLES.some(p=>p.concepts.some(c=>c.term===name)),name);
   const variants=new Set();

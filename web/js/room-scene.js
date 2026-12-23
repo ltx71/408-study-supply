@@ -1,9 +1,10 @@
+import {dress} from "./avatar.js?v=233";
 import * as T from "../vendor/three.module.min.js";
 import {chart,parquet,pages,glow,randomStream,tau} from "./room-art.js";
 
 // All fixed ornamentation (including every book) shares a handful of draws.
 // No runtime shadow maps or postprocessing, even in the quality setting.
-export function makeRoom(scene,low){
+export function makeRoom(scene,low,initial="courier"){
  const rand=randomStream(1409),wood=0x693a2d,walnut=0x422633,oak=0xad6440,brass=0xe3a64e,bright=0xffda83,teal=0x10586a,ink=0x173346,cream=0xffe1a5;
  const shapes={
    box:new T.BoxGeometry(),ball:new T.SphereGeometry(1,12,8),disc:new T.CylinderGeometry(1,1,1,24),
@@ -261,64 +262,20 @@ export function makeRoom(scene,low){
  const particles=new T.BufferGeometry();particles.setAttribute("position",new T.BufferAttribute(dustData,3));
  const dust=new T.Points(particles,new T.PointsMaterial({color:0xffecaa,map:texture,transparent:true,opacity:.84,depthWrite:false,size:.059,blending:T.AdditiveBlending}));scene.add(dust);
 
- // The island courier. Feet swing opposite the arms, head and bag follow torso.
- const actor=group(scene),body=group(actor,0,.68,0);
+ const actor=group(scene);
  actor.scale.setScalar(.84);
- const coat=0x116678,leather=0x703627,boot=0x392534,skin=0xf6ad77,yellow=0xffad2b;
- const arms=[],legs=[];
- const part=(g,k,c,x,y,z,w,h,d,rz=0,rx=0)=>solid(k,c,x,y,z,w,h,d,rx,0,rz,g);
- const ell=(g,...a)=>part(g,"ball",...a);
- for(const s of [-1,1]){
-   const leg=group(actor,s*.144,.665,0);legs.push(leg);
-   ell(leg,ink,0,-.192,0,.118,.255,.123);
-   part(leg,"rod",leather,0,-.45,0,.112,.291,.113);
-   part(leg,"rod",brass,0,-.34,0,.124,.063,.123);
-   ell(leg,boot,0,-.55,-.05,.129,.115,.183);
-   const arm=group(body,s*.268,.433,0);arms.push(arm);
-   ell(arm,coat,s*.07,-.18,0,.119,.255,.132,s*.23);
-   part(arm,"rod",yellow,s*.113,-.329,0,.106,.075,.108,s*.19);
-   ell(arm,skin,s*.125,-.428,0,.092,.111,.096);
- }
- part(body,"pot",coat,0,.204,0,.336,.533,.238,0,Math.PI);
- ell(body,coat,0,.371,0,.32,.181,.22);
- ell(body,yellow,0,.025,0,.323,.08,.227);
- ell(body,skin,0,.802,-.046,.321,.343,.31);
- ell(body,boot,0,.874,.068,.35,.361,.323);
- for(const s of [-1,1]){
-   ell(body,boot,s*.259,.875,-.164,.112,.205,.116);
-   ell(body,ink,s*.137,.799,-.33,.031,.053,.023);
-   ell(body,0xff845c,s*.197,.716,-.288,.055,.023,.018);
-   ell(body,boot,s*.221,.686,.188,.13,.111,.126);
- }
- ell(body,0xff9f25,0,.535,0,.349,.104,.282);
- part(body,"disc",0xe88c28,0,1.031,0,.468,.062,.427);
- ell(body,yellow,0,1.083,0,.345,.219,.336);
- part(body,"disc",teal,0,1.09,0,.349,.088,.338);
- part(body,"diamond",cream,.242,1.243,.212,.057,.16,.039,-.55);
- for(const s of [-1,1])part(body,"box",leather,s*.172,.34,.179,.075,.36,.099);
- part(body,"box",leather,0,.18,.261,.444,.443,.211);
- part(body,"box",0xb56032,0,.283,.376,.459,.194,.041);
- part(body,"box",brass,0,.196,.402,.103,.106,.035);
- const scarf=group(body,-.183,.54,.206);
- part(scarf,"box",0xf9742c,-.065,-.189,.081,.126,.442,.037,-.28,-.39);
+ let avatar=dress(actor,initial,low);
+ function suit(id){avatar.dispose();avatar=dress(actor,id,low);}
  const shadow=new T.Mesh(new T.PlaneGeometry(1.46,1.16),new T.MeshBasicMaterial({map:texture,color:0x120e23,opacity:.87,transparent:true,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.014;actor.add(shadow);
  const destination=new T.Mesh(new T.RingGeometry(.225,.258,36),new T.MeshBasicMaterial({color:0xffeb99,side:T.DoubleSide}));
  destination.rotation.x=-Math.PI/2;scene.add(destination);destination.visible=false;
- return {actor,destination,animate(time,phase,stride,quiet){
+ return {actor,destination,suit,animate(time,phase,stride,quiet){
    if(!quiet){
     orbit.rotation.y=time*.38;globe.rotation.y=time*.12;
     dust.position.y=.21*Math.sin(time*.64);dust.position.x=.31*Math.sin(time*.31);
    }
-   const swing=stride*Math.sin(phase);
-   for(let i=0;i<2;i++){
-    const side=i?1:-1;
-    arms[i].rotation.x=-side*swing*.63;
-    legs[i].rotation.x=side*swing*.78;
-    legs[i].position.y=.666+.046*Math.max(0,Math.cos(phase)*side)*stride;
-   }
-   body.position.y=.68+(quiet?0:Math.sin(time*2.1)*.009)+stride*.038*Math.abs(Math.sin(phase));
-   body.rotation.z=.058*swing;body.rotation.x=-.091*stride;scarf.rotation.x=-.5*stride-(quiet?0:.08*Math.sin(time*3));
+   avatar.animate(time,phase,stride,quiet);
  }};
 }
 

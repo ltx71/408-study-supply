@@ -1,5 +1,5 @@
 import {safeBack} from "../journey.js";
-import {trackNav} from "../paths.js?v=232";
+import {trackNav} from "../paths.js?v=233";
 /**
  * 408 上岸岛 · 今日签到页
  * 版权声明：本项目全部代码、文案、题目与视觉设计版权归 罗天祥 所有。

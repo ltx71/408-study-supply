@@ -6,7 +6,7 @@ import {opening} from "./opening.js";
  */
 
 import api from "./api.js";
-import { mountMusicWidget } from "./music.js?v=232";
+import { mountMusicWidget } from "./music.js?v=233";
 import {
   h, mount, icon, modal, toast, isSoundOn, toggleSound, playTone, scrollTop, copyText, clearConfetti,
 } from "./ui.js?v=20261216a";
@@ -20,7 +20,7 @@ if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
   if (cores <= 4 || memory <= 3) document.body.classList.add("fx-lite");
 }
 
-const V = "?v=232";
+const V = "?v=233";
 const ROUTES = {
   ...Object.fromEntries(sections.slice(1).map(([name,title])=>[name,{title,load:()=>import("./pages/collection.js"+V)}])),
   signin: { title: "计算机 408", load: () => import("./pages/signin.js" + V) },
@@ -166,7 +166,7 @@ function loginCard() {
     isWeChat() ? h("p", { class: "login-wx", text: "你正在微信里打开：微信内置浏览器可能拦截登录或图片下载。请点右上角「…」→「在浏览器打开」，体验会正常很多。" }) : null,
     h("p", { class: "login-hint", text: "邀请码由站点管理员提供。如果在本机运行，可在启动窗口查看。" }),
     h("p", { class: "login-foot", text: "答案群岛　·　海边藏书阁" }),
-    h("p", { class: "login-build", text: "v1.8.2 · BUILD 2.3.2 · 2026-12-22 · Answer Isles" })
+    h("p", { class: "login-build", text: "v1.8.3 · BUILD 2.3.3 · 2026-12-23 · Answer Isles" })
   );
 }
 
@@ -216,6 +216,7 @@ async function enterSpace() {
 }
 
 async function logout() {
+  document.dispatchEvent(new Event("dsh408:logout"));
   try {
     await api.authLeave();
   } catch (error) {
@@ -468,7 +469,7 @@ function openAbout() {
         h("span", { class: "brand-mark" }, h("b", { style: { color: "#fffaf0" }, text: "∞" })),
         h("div", null,
           h("h3", { text: "答案群岛 Answer Isles" }),
-          h("p", { text: "海边藏书阁 · v1.8.2" })
+          h("p", { text: "海边藏书阁 · v1.8.3" })
         )
       ),
       h("p", null, "从书架挑一门课，或转动星球仪，看看一颗芯片里都藏着什么。随时点首页，就能回到海边藏书阁。"),

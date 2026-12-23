@@ -1,6 +1,7 @@
+import {mountWardrobe} from "../wardrobe.js?v=233";
 import {stations} from "../room-plan.js";
 import {h,icon,playTone} from "../ui.js?v=20261214a";
-import {describe,match,indexRows,spaces,labs} from "../catalog.js?v=232";
+import {describe,match,indexRows,spaces,labs} from "../catalog.js?v=233";
 import {recent,href} from "../journey.js";
 import {opening} from "../opening.js";
 
@@ -188,22 +189,23 @@ export function render(view,ctx){
       if(intro)await new Promise(ok=>intro.addEventListener("close",ok,{once:true}));
       if(closed||token!==current)return;
       if(!window.WebGL2RenderingContext)return fail();
-      const {mountWalk}=await import("../room-walk.js");
+      const {mountWalk}=await import("../room-walk.js?v=233");
       if(closed||token!==current)return;
       canvas=h("canvas",{class:"walk-world",tabindex:0,"aria-label":"海边藏书阁。WASD 移动，拖动转向，E 互动。也可以打开导览。"});
       if(!canvas.getContext("webgl2",{antialias:!matchMedia("(pointer:coarse)").matches&&!navigator.maxTouchPoints&&!document.body.classList.contains("fx-lite"),alpha:false}))return fail();
       stage.prepend(canvas);stage.hidden=false;root.classList.add("in-3d");
-      walker=mountWalk({root,canvas,stick,knob,markers,action,notice,viewButton,resetButton,activate:enter,teach,fail,user:user?.nickname||""});
+      walker=mountWalk({root,canvas,stick,knob,markers,action,notice,viewButton,resetButton,activate:enter,teach,fail,outfit:closet.current(),user:user?.nickname||""});
       mode.textContent="轻量版";mode.disabled=false;
       if(manual)rememberMode(true);
       message("");
     }catch(e){console.warn("3D 藏书阁未能启动",e);fail();}
   }
+  const closet=mountWardrobe(root,title,user?.nickname||"",()=>walker);
   let prefer3d=true;
   try{prefer3d=localStorage.getItem("isles:hall")!=="flat";}catch{}
   if(prefer3d)change(true);
   return {title:"海边藏书阁",destroy(){
-    closed=true;token++;clearTimeout(timeout);walker?.destroy();
+    closet.dispose();closed=true;token++;clearTimeout(timeout);walker?.destroy();
     ro.disconnect();document.removeEventListener("keydown",key);
   }};
 }

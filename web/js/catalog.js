@@ -1,7 +1,7 @@
 import {SPACES,ALL_SPACES,getSpace} from "./spaces.js";
 import {islands} from "./islands.js?v=181";
-import {PRINCIPLES,PRINCIPLES_BY_ID} from "./principles-data.js?v=232";
-import {tracks} from "./paths.js?v=232";
+import {PRINCIPLES,PRINCIPLES_BY_ID} from "./principles-data.js?v=233";
+import {tracks} from "./paths.js?v=233";
 import {href} from "./journey.js";
 
 export const labels={

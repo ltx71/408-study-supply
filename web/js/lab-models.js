@@ -1,4 +1,4 @@
-import {cpu,atom} from "./microscope.js?v=232";
+import {cpu,atom} from "./microscope.js?v=233";
 import * as T from "../vendor/three.module.min.js";
 
 const aqua=0x49d9cc, gold=0xffbb61, blue=0x689dff, violet=0xb39aff;

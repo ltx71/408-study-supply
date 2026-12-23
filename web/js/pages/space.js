@@ -11,7 +11,7 @@ import { getSpace, categoryName } from "../spaces.js";
 import { SPACE_MODULES, biliSearch } from "../modules.js";
 import { openTool } from "../space-tools.js";
 import { getPoster, choosePoster } from "../posters.js";
-import { principleForSpace } from "../principles-data.js?v=232";
+import { principleForSpace } from "../principles-data.js?v=233";
 
 const STORE = "dsh408.space.";
 const MODE_LABEL = {
@@ -257,7 +257,7 @@ function renderModules(space) {
 export async function render(view, ctx) {
   const origin=safeBack(ctx.route.query.back,"#/spaces");
   const retry=Number(ctx.route.query.retry);
-  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=232")).lab(view,Number(ctx.route.query.id.slice(4)),origin,retry);
+  if (/^lab-[0-8]$/.test(ctx.route.query.id)) return (await import("../lab.js?v=233")).lab(view,Number(ctx.route.query.id.slice(4)),origin,retry);
   if(ctx.route.query.id==="kaoyan408"){
     location.replace("#/signin");
     return {};

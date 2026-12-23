@@ -1,5 +1,5 @@
 import * as T from "../vendor/three.module.min.js";
-import {halo,trace,surface} from "./microscope.js?v=232";
+import {halo,trace,surface} from "./microscope.js?v=233";
 
 const vector=(x,y,z=0)=>new T.Vector3(x,y,z);
 const gold=0xffbc5e,ice=0x76edff,blue=0x3474b5,red=0xff705c;

@@ -1,5 +1,5 @@
 import * as T from "../vendor/three.module.min.js";
-import {makeRoom,disposeScene} from "./room-scene.js";
+import {makeRoom,disposeScene} from "./room-scene.js?v=233";
 import {allowed,blocks,clamp,closest,distance,hit,start,stations,step,walkPath} from "./room-plan.js";
 
 const turn=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
@@ -12,7 +12,7 @@ const boxFor=s=>{
 const targets=stations.map(boxFor);
 const cameraBlocks=blocks.map(([a,b,c,d])=>[a+.11,b-.11,c+.11,d-.11]);
 const interactive="input,textarea,select,[contenteditable=true]";
-export function mountWalk({root,canvas,stick,knob,action,markers,notice,viewButton,resetButton,activate,teach,fail,user}){
+export function mountWalk({root,canvas,stick,knob,action,markers,notice,viewButton,resetButton,activate,teach,fail,user,outfit}){
  const coarse=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0;
  const constrained=document.body.classList.contains("fx-lite");
  const reduced=matchMedia("(prefers-reduced-motion:reduce)");
@@ -36,7 +36,7 @@ export function mountWalk({root,canvas,stick,knob,action,markers,notice,viewButt
    disposeScene(scene);renderer.dispose();renderer.forceContextLoss();
  }
  try{
- room=makeRoom(scene,coarse||constrained||eco());
+ room=makeRoom(scene,coarse||constrained||eco(),outfit);
  const {actor,destination}=room;
  const screen=new T.Vector3(),mouse=new T.Vector2(),point=new T.Vector3();
  let w=1,h=1,quality=1,lowFrames=0,goodFrames=0,prev=0,lastDraw=0,time=0,phase=0,walk=0;
@@ -277,6 +277,6 @@ export function mountWalk({root,canvas,stick,knob,action,markers,notice,viewButt
  cleanup.signal.addEventListener("abort",()=>settings.disconnect(),{once:true});
  observer=new ResizeObserver(resize);observer.observe(canvas);resize();setView();
  actor.rotation.y=face;draw(performance.now());frameId=requestAnimationFrame(tick);
- return {destroy,reset,guide:s=>{if(closest(p)!==s)walkTo(s.stop,s);},release,position:()=>({...p})};
+ return {destroy,reset,suit(id,show){room.suit(id);if(show&&p.first)switchView();dirty=true;},guide:s=>{if(closest(p)!==s)walkTo(s.stop,s);},release,position:()=>({...p})};
  }catch(error){destroy();throw error;}
 }

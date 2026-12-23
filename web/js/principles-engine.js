@@ -1,6 +1,6 @@
-export {symbols} from "./microscope.js?v=232";
-import {buildLesson} from "./lesson-model.js?v=232";
-import {extraScenes} from "./lab-models.js?v=232";
+export {symbols} from "./microscope.js?v=233";
+import {buildLesson} from "./lesson-model.js?v=233";
+import {extraScenes} from "./lab-models.js?v=233";
 /* 原理实验室 · 3D 引擎
  * Three.js 仅在本页按需加载；自写轻量轨道控制（拖动旋转、滚轮/双指缩放、自动旋转、复位）。
  * © 2026 罗天祥

@@ -106,9 +106,9 @@ if [ "$TLS_OK" -ne 1 ]; then
   cat tls.log || true
   exit 1
 fi
-grep -q '"version":"2.3.2"' tls-health.json
+grep -q '"version":"2.3.3"' tls-health.json
 curl -fsS --cacert .tls/server.pem "$base/" -o tls-index.html
-grep -q 'v1.8.2 · BUILD 2.3.2' tls-index.html
+grep -q 'v1.8.3 · BUILD 2.3.3' tls-index.html
 curl -fsS --cacert .tls/server.pem -d 'nickname=ci_test&code=TEST408' \
   -D tls.headers -o /dev/null "$base/api/auth/enter-form"
 grep -qi '^set-cookie: DSH408USER=.*HttpOnly.*Secure' tls.headers
@@ -117,7 +117,7 @@ curl -fsS --cacert .tls/server.pem "$base/js/principles-data.js" -o principles-d
 grep -q 'PRINCIPLES' principles-data.js
 curl -fsS --cacert .tls/server.pem "$base/vendor/three.module.min.js" -o three.module.min.js
 test -s three.module.min.js
-for asset in js/room-plan.js js/room-art.js js/room-scene.js js/room-walk.js css/room.css js/pages/knowledge.js js/lab-screen.js js/derivations.js js/coursebook.js js/simulations.js js/investigations.js js/workbench.js js/practice-numbers.js css/glass-lab.css; do
+for asset in js/avatar.js js/fitting.js js/wardrobe.js js/sound-stage.js js/extensions.js js/acoustics.js js/outfits.js css/closet-radio.css img/closet-ram.png js/room-plan.js js/room-art.js js/room-scene.js js/room-walk.js css/room.css js/pages/knowledge.js js/lab-screen.js js/derivations.js js/coursebook.js js/simulations.js js/investigations.js js/workbench.js js/practice-numbers.js css/glass-lab.css; do
   curl -fsS --cacert .tls/server.pem "$base/$asset" -o room-asset
   test -s room-asset
 done

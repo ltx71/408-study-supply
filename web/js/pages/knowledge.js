@@ -1,13 +1,13 @@
-import {calculations,mountNumbers} from "../practice-numbers.js?v=232";
+import {calculations,mountNumbers} from "../practice-numbers.js?v=233";
 import {ALL_SPACES} from "../spaces.js";
 import {islands} from "../islands.js?v=181";
-import {LAB_PRINCIPLE,SPACE_PRINCIPLE} from "../principles-data.js?v=232";
-import {tracks} from "../paths.js?v=232";
-import {PRINCIPLES,PRINCIPLES_BY_ID} from "../principles-data.js?v=232";
-import {directory} from "../paths.js?v=232";
-import {lessonFor} from "../experiments.js?v=232";
-import {reading} from "../coursebook.js?v=232";
-import {stepFigure} from "../step-figure.js?v=232";
+import {LAB_PRINCIPLE,SPACE_PRINCIPLE} from "../principles-data.js?v=233";
+import {tracks} from "../paths.js?v=233";
+import {PRINCIPLES,PRINCIPLES_BY_ID} from "../principles-data.js?v=233";
+import {directory} from "../paths.js?v=233";
+import {lessonFor} from "../experiments.js?v=233";
+import {reading} from "../coursebook.js?v=233";
+import {stepFigure} from "../step-figure.js?v=233";
 import {href} from "../journey.js";
 
 const esc=s=>String(s??"").replace(/[&<>"]/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[k]);
@@ -31,7 +31,7 @@ const shuffled=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Ma
 
 export function book(view,ctx){
  const q=ctx.route.query,storage="isles:book:1:"+ctx.state.user.nickname;
- let subject=Object.hasOwn(PRINCIPLES_BY_ID,q.book)?q.book:"all", keyword=q.q||"",filter=["基础","进阶","推导","计算","配套题","复习","掌握"].includes(q.level)?q.level:"全部";
+ let subject=Object.hasOwn(PRINCIPLES_BY_ID,q.book)?q.book:"all", keyword=q.q||"",filter=["上新","基础","进阶","推导","计算","配套题","复习","掌握"].includes(q.level)?q.level:"全部";
  let selected=q.focus, score={}, session=null, visible=[];
  try{const state=JSON.parse(localStorage.getItem(storage));if(state&&typeof state==="object"&&!Array.isArray(state))score=state;}catch{}
  const root=document.createElement("section");
@@ -40,7 +40,7 @@ export function book(view,ctx){
  <button class="book-start" type="button">随堂练习</button></header>
  <div class="book-tools"><select aria-label="选择专题"><option value="all">全部专题</option>${directory.map(([title,ids])=>`<optgroup label="${title}">${ids.map(id=>`<option value="${id}">${esc(PRINCIPLES_BY_ID[id].name)}</option>`).join("")}</optgroup>`).join("")}</select>
  <input type="search" placeholder="搜索概念、公式、例题" aria-label="搜索知识库" maxlength="80"></div>
- <nav class="shelf-tabs">${["全部","基础","进阶","推导","计算","配套题","复习","掌握"].map((x,i)=>`<button data-level="${x}">${["全部","基础","进阶","推导","计算","配套题","待复习","已答对"][i]}</button>`).join("")}</nav>
+ <nav class="shelf-tabs">${["全部","上新","基础","进阶","推导","计算","配套题","复习","掌握"].map((x,i)=>`<button data-level="${x}">${["全部","上新","基础","进阶","推导","计算","配套题","待复习","已答对"][i]}</button>`).join("")}</nav>
  <details class="exam-fold" hidden><summary></summary><div></div></details>
  <div class="book-layout"><aside><p aria-live="polite"></p><div class="book-list"></div></aside><article class="book-paper"></article></div>`;
  view.replaceChildren(root);
@@ -61,7 +61,7 @@ export function book(view,ctx){
  if(!topics.length)ctx.api.meta().then(meta=>{if(root.isConnected){topics=meta.subjects.flatMap(s=>s.topics);exams();}}).catch(()=>{});
  function index(){
    const query=keyword.trim().toLowerCase();
-   visible=(filter==="配套题"?exercises:["复习","掌握"].includes(filter)||query?[...all,...exercises]:all).filter(({p,c,key})=>(subject==="all"||subject===p.id)&&(filter==="全部"||filter===c.level||filter==="计算"&&Object.hasOwn(calculations,c.term)||score[key]===filter)&&[p.name,c.term,c.en,c.definition,c.intuition,c.formula,c.check.q].join(" ").toLowerCase().includes(query));
+   visible=(filter==="配套题"?exercises:["复习","掌握"].includes(filter)||query?[...all,...exercises]:all).filter(({p,c,key})=>(subject==="all"||subject===p.id)&&(filter==="全部"||filter===c.level||filter==="上新"&&c.from!=null||filter==="计算"&&Object.hasOwn(calculations,c.term)||score[key]===filter)&&[p.name,c.term,c.en,c.definition,c.intuition,c.formula,c.check.q,c.reason].join(" ").toLowerCase().includes(query));
    if(!visible.some(t=>t.key===selected))selected=visible[0]?.key;
    get("aside p").textContent=visible.length+" 条 · 已答对 "+visible.filter(t=>score[t.key]==="掌握").length;
    list.innerHTML=visible.map(({key,c,p})=>`<button data-entry="${key}" aria-pressed="${key===selected}"><small>${esc(p.name)} · ${c.level} ${score[key]==="掌握"?"✓":score[key]==="复习"?"· 待复习":""}</small><b>${esc(c.term)}</b></button>`).join("");
@@ -83,7 +83,9 @@ export function book(view,ctx){
       <button data-page="1" ${k===visible.length-1?"disabled":""}>下一题 →</button></footer>`;
      return;
    }
-   const {c,p,i}=item, model=lessonFor(p,i),ref=reading[p.id],k=visible.indexOf(item);
+   const {c,p,i}=item, model=lessonFor(p,i),ref=c.term==="双耳定位"?["双耳信息 · NCBI","https://www.ncbi.nlm.nih.gov/books/NBK10820/"]:reading[p.id],k=visible.indexOf(item);
+   const next=c.more||[],related=c.from!=null?[c.from]:next;
+   const links=related.map(j=>`<a class="book-related" href="${esc(href("library",{book:p.id,focus:p.id+"."+(j+1)}))}">${c.from!=null?"回顾基础":"接着学"} · ${esc(p.concepts[j].term)} →</a>`).join("");
    const extra=c.steps?"":`<p>${esc(model.lead)}</p>`;
    paper.innerHTML=`<div class="book-meta">${esc(p.name)}　/　${c.level}　·　${i+1} / ${p.concepts.length}</div>
     <h2>${esc(c.term)}</h2><p>${esc(c.definition)}</p>
@@ -91,8 +93,9 @@ export function book(view,ctx){
     ${c.steps?"":`<div class="book-rule">${esc(c.formula||c.hook)}</div>`}
     <div class="book-actions"><a href="${esc(href("principles",{id:p.id,lesson:i+1,back:route()}))}">打开 3D 推演 ↗</a>
     ${ref?`<a href="${ref[1]}" target="_blank" rel="noopener">${ref[0]} ↗</a>`:""}</div>
+    ${next.length?`<div class="book-caution"><b>延伸例题 · ${esc(p.concepts[next[0]].term)}</b><p>${esc(p.concepts[next[0]].intuition)}</p><p>${esc(p.concepts[next[0]].reason)}</p></div>`:""}
     <section class="solve"></section>
-    <details><summary>试一试　${esc(c.check.q)}</summary><p>${esc(c.check.a)}</p></details>
+    <details><summary>试一试　${esc(c.check.q)}</summary><p>${esc(c.check.a)}</p>${c.reason?`<p>${esc(c.reason)}</p>`:""}</details><div class="book-relations">${links}</div>
     <footer><button data-page="-1" ${k===0?"disabled":""}>← 上一条</button><button data-single>单题练习</button><button data-page="1" ${k===visible.length-1?"disabled":""}>下一条 →</button></footer>`;
    mountNumbers(paper.querySelector(".solve"),c.term,{key:item.key,nickname:ctx.state.user.nickname,retry:q.focus===item.key?q.retry:null});
  }
@@ -128,7 +131,7 @@ export function book(view,ctx){
      if(session.options[+choice.dataset.answer]===session.answer)choice.className="correct";
      else if(choice===b)choice.className="incorrect";
    }
-   paper.querySelector("[role=status]").innerHTML=`<h3>${ok?"答对了":"再看一下"} · ${esc(session.answer)}</h3><p>${esc(c.definition)}</p><p>${esc(c.check.q)}　${esc(c.check.a)}</p><button data-continue>${session.k+1<session.tasks.length?"下一题":"看结果"}</button>`;
+   paper.querySelector("[role=status]").innerHTML=`<h3>${ok?"答对了":"再看一下"} · ${esc(session.answer)}</h3><p>${esc(c.definition)}</p>${c.reason?`<p>${esc(c.reason)}</p>`:""}<p>${esc(c.check.q)}　${esc(c.check.a)}</p><button data-continue>${session.k+1<session.tasks.length?"下一题":"看结果"}</button>`;
   }else if("continue" in d&&session){session.k++;quiz();go();}
   else if("leave" in d)refresh();
  });

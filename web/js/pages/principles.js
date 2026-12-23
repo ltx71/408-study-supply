@@ -1,14 +1,14 @@
-import {labScreen} from "../lab-screen.js?v=232";
-import {stepFigure} from "../step-figure.js?v=232";
+import {labScreen} from "../lab-screen.js?v=233";
+import {stepFigure} from "../step-figure.js?v=233";
 import {safeBack} from "../journey.js";
 import {mountCase} from "../cases.js";
-import {lessonFor} from "../experiments.js?v=232";
-import {directory,tracks,branchFor} from "../paths.js?v=232";
+import {lessonFor} from "../experiments.js?v=233";
+import {directory,tracks,branchFor} from "../paths.js?v=233";
 import {elements,picker} from "../elements.js";
 /* 原理实验室 · 3D 交互 + 基础/进阶概念 + 图解
  * © 2026 罗天祥
  */
-import { PRINCIPLES, PRINCIPLES_BY_ID } from "../principles-data.js?v=232";
+import { PRINCIPLES, PRINCIPLES_BY_ID } from "../principles-data.js?v=233";
 
 import { getSpace } from "../spaces.js";
 import { islands } from "../islands.js?v=181";
@@ -181,7 +181,7 @@ export async function render(view, ctx) {
             <p>教材与官方资料归各自权利人；本站只做原创可视化与学习导读，不复制教材原文、游戏角色或官方图片。游戏机制与数值以当前版本为准。</p>
           </details>
         </div>
-        <span>答案群岛 · 原理实验室 · v1.8.2</span>
+        <span>答案群岛 · 原理实验室 · v1.8.3</span>
       </footer>
     </div>`;
 
@@ -303,6 +303,10 @@ export async function render(view, ctx) {
   }
 
   const figure=i=>stepFigure(lessonFor(base,i));
+  function companions(c){
+    const related=c.from!=null?[c.from]:c.more||[];
+    return related.map(i=>`<a class="book-related" href="#/library?book=${id}&focus=${id}.${i+1}">${c.from!=null?"回顾基础":"接着学"} · ${esc(concepts[i].term)} →</a>`).join("");
+  }
   function conceptCard(c, i) {
     const read = readSet.has(c.term);
     return `<article class="concept-card${read ? " is-read" : ""}" data-term="${esc(c.term)}">
@@ -313,7 +317,7 @@ export async function render(view, ctx) {
       <p class="concept-intuition"><b>怎么理解</b>${esc(c.intuition)}</p>
       ${c.formula ? `<div class="concept-formula"><small>关键关系</small><code>${esc(c.formula)}</code></div>` : ""}
       <div class="concept-hook">“${esc(c.hook)}”</div>
-      <p class="quiz-prompt">${esc(c.check.q)}</p><details class="concept-check"><summary>想好了，核对答案</summary><b>${esc(c.check.a)}</b></details>
+      <p class="quiz-prompt">${esc(c.check.q)}</p><details class="concept-check"><summary>想好了，核对答案</summary><b>${esc(c.check.a)}</b>${c.reason?`<p>${esc(c.reason)}</p>`:""}</details>${companions(c)}
       <div class="concept-actions">
         <button type="button" class="concept-know" data-term="${esc(c.term)}" aria-pressed="${read}">${read ? "✓ 已读懂" : "○ 我懂了"}</button>
         <button type="button" class="concept-next" data-index="${i}">${i < concepts.length - 1 ? "下一张 →" : "去情境练习 →"}</button>
@@ -373,14 +377,14 @@ export async function render(view, ctx) {
               <li><b>定义</b><span>${esc(lc.definition)}</span></li>
               <li><b>怎么想</b><span>${esc(lc.intuition)}</span></li>
               ${lc.formula ? `<li><b>关键点</b><span><code>${esc(lc.formula)}</code></span></li>` : ""}
-              <li><b>试一试</b><span>${esc(lc.check.q)}<details><summary>核对答案</summary>${esc(lc.check.a)}</details></span></li>
+              <li><b>试一试</b><span>${esc(lc.check.q)}<details><summary>核对答案</summary>${esc(lc.check.a)} ${esc(lc.reason||"")}</details></span></li>
             </ol>
             <div class="lecture-actions">
               <button type="button" data-lecture="${lectureIndex - 1}" ${lectureIndex === 0 ? "disabled" : ""}>← 上一页</button>
               <button type="button" data-lecture="${lectureIndex + 1}" ${lectureIndex === total - 1 ? "disabled" : ""}>下一页 →</button>
               <button type="button" class="lecture-open" data-term="${esc(lc.term)}" data-target="${lc.level === "推导"?"proof":lc.level === "进阶" ? "advanced" : "basic"}">读完整卡片</button>
             </div>
-            <a class="to-model" href="#/library?book=${id}&focus=${id}.${lectureIndex+1}&quiz=1">练这一题 →</a>
+            ${companions(lc)}<a class="to-model" href="#/library?book=${id}&focus=${id}.${lectureIndex+1}&quiz=1">练这一题 →</a>
             <button type="button" class="lecture-know concept-know" data-term="${esc(lc.term)}" aria-pressed="${readSet.has(lc.term)}">${readSet.has(lc.term) ? "✓ 这一页读懂了" : "○ 这一页我懂了"}</button>
           </article>` : `<p class="prism-empty">图解讲义正在整理。</p>`}
           <div class="lecture-thumbs">
@@ -549,7 +553,7 @@ export async function render(view, ctx) {
   const loading = page.querySelector(".lab-loading");
   async function mountModel(){
   try {
-    const mod = await import("../principles-engine.js?v=232");
+    const mod = await import("../principles-engine.js?v=233");
     if(!page.isConnected){
       return {};
     }

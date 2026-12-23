@@ -1,5 +1,6 @@
-import {addChapters} from "./derivations.js?v=232";
-import {addLessons,refine} from "./coursebook.js?v=232";
+import {extendCourses} from "./extensions.js?v=233";
+import {addChapters} from "./derivations.js?v=233";
+import {addLessons,refine} from "./coursebook.js?v=233";
 import {newLabs} from "./lab-topics.js";
 /* 原理实验室 · 20 个学科/岛屿的 3D 原理与概念索引
  * 原创文案、结构与交互设计；© 2026 罗天祥
@@ -426,3 +427,4 @@ export function principleForLab(index) {
 refine(PRINCIPLES_BY_ID);
 
 addChapters(PRINCIPLES_BY_ID);
+extendCourses(PRINCIPLES_BY_ID);
