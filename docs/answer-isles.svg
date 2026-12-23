@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="352" viewBox="0 0 1280 352" role="img" aria-labelledby="title desc">
+  <title id="title">答案群岛 · Answer Isles</title>
+  <desc id="desc">星光下，一只帆船正驶向海上藏书阁。小羊站在灯塔下，远处的金色灯光越过群岛。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#102646"/><stop offset=".46" stop-color="#266585"/><stop offset=".8" stop-color="#ed8778"/><stop offset="1" stop-color="#ffcc7c"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".1" y2="1">
+      <stop stop-color="#4cc7c3"/><stop offset="1" stop-color="#12496b"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#0b233b"/><stop offset=".45" stop-color="#102e4b" stop-opacity=".94"/><stop offset=".76" stop-color="#123552" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ray">
+      <stop stop-color="#ffdf8f" stop-opacity="0"/><stop offset="1" stop-color="#ffefb2" stop-opacity=".89"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#ffffdc"/><stop offset=".3" stop-color="#ffcf59" stop-opacity=".82"/><stop offset="1" stop-color="#ffc178" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-10Q1 0 8 0Q1 0 0 10Q-1 0-8 0Q-1 0 0-10" fill="#ffedb4"/>
+    <path id="tree" d="M0 0l-13 1 8-17h-5l7-15h-4l7-21 7 21H4l7 15H6l8 17Z"/>
+    <path id="gull" d="M-14 0Q-6-2 0 6Q2-4 12-7" stroke="#fff1cb" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <clipPath id="frame"><rect width="1280" height="352" rx="25"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h1280v352H0z"/>
+    <circle cx="893" cy="221" r="92" fill="#fff0a9" opacity=".14"/>
+    <circle cx="893" cy="221" r="76" fill="#fff0a9" opacity=".19"/>
+    <circle cx="893" cy="221" r="65" fill="#ffebac"/>
+    <path fill="#ffd7a0" opacity=".7" d="M654 191q29-6 52-2 5-17 24-13 33-38 68 2 14-7 22 8l62 5ZM1103 170q20-11 47-8 15-32 39-20 18-34 58-7l33-4v39Z"/>
+    <path fill="#956e7a" d="M467 244l180-47 63 9 71-13 99 43 86-41 38 3 54-25 70 37 120-8 52 22v62H467Z"/>
+    <path fill="#47566e" d="M560 251l105-14 85-20 21 4 34 18 41 3 35 14 37-10 44-27 69 8 100-23 113-28 60 30v95H560Z"/>
+    <path fill="url(#sea)" d="M0 252h1280v100H0z"/>
+    <path fill="#ffdb91" d="M819 252h143l-75 6 51 3-71 5 59 4-47 5 34 6-72-4 30-7-48-4 40-6ZM853 291l47 2-12 3-44-1ZM795 307l76-4 28 4-58 2Z"/>
+    <path fill="#1b5064" d="M618 254l94-12 34-7 57 19ZM917 259l76-21 69-14 116-7 109-46v96Z"/>
+    <path fill="#092e49" d="M941 278l24-15 34-8 35-38 64-9 36 7 45-7 52 12 53-36v100l-284-2Z"/>
+    <g fill="#0e4151">
+      <use xlink:href="#tree" transform="translate(1033 233) scale(.83 1.1)"/><use xlink:href="#tree" transform="translate(1011 246) scale(.76)"/>
+      <use xlink:href="#tree" transform="translate(1169 222) scale(1.1)"/><use xlink:href="#tree" transform="translate(1193 222) scale(1.5)"/>
+    </g>
+    <g transform="translate(1080 0)">
+      <path fill="#fff3cd" d="M-16 104h32l13 116h-58Z"/>
+      <path fill="#d85545" d="M-19 133h38l3 24h-44Zm-6 46h50l3 26h-56Z"/>
+      <path fill="#382e4b" opacity=".35" d="M4 105h12l13 115H-3Z"/>
+      <path fill="#172d45" d="M-25 102h50l-6 10h-38Zm6-26h38v26h-38ZM-22 74l22-21 22 21v4h-44Z"/>
+      <path fill="#ff8960" d="M-22 74l22-21 13 21Z"/>
+      <path fill="#ffed8d" d="M-15 80h30v20h-30Z"/>
+      <path stroke="#172d45" stroke-width="3" d="M0 56V38m-6 40v23M6 78v23"/>
+      <path fill="#ffb456" d="M0 40l-26 3 26 6Z"/>
+      <path fill="#172d45" d="M-10 121h6v8h-6Zm0 43h6v10h-6Zm-5 55v-10a6 6 0 0 1 12 0v10Z"/>
+      <path fill="#ffdb9a" d="M20 220v-26h44v26Z"/>
+      <path fill="#c23c33" d="M12 196l17-19h25l17 19Z"/>
+      <path fill="#17364c" d="M29 205h7v15h-7Zm15-4h13v9H44Z"/>
+    </g>
+    <path fill="url(#ray)" d="M510 25l565 59v11L510 172Z"/>
+    <circle fill="url(#lamp)" cx="1080" cy="89" r="55"/>
+    <path fill="#39716e" d="M976 261l70-45 87 2 36-6 38 15-76 6-70-5Z"/>
+    <path fill="#102942" d="M831 356l55-24 89-12 74-18 64-27 104-22 69-24v134Z"/>
+    <path fill="#226264" d="M905 338l115-33 92-34 63-25 52 1 62-28v41l-121 8-151 53Z"/>
+    <g fill="#0c2940">
+      <use xlink:href="#tree" transform="translate(1260 260) scale(2.5)"/><use xlink:href="#tree" transform="translate(1222 264) scale(1.65)"/>
+      <use xlink:href="#tree" transform="translate(1188 272) scale(.8)"/>
+    </g>
+    <g transform="translate(1131 246)">
+      <path stroke="#222946" stroke-width="5" stroke-linecap="round" d="M-11 7v13M9 7v13"/>
+      <g fill="#fff0cf"><circle cx="-3" r="17"/><circle cx="11" cy="1" r="13"/><circle cx="-12" cy="0" r="13"/><circle cx="20" cy="-6" r="6"/></g>
+      <path fill="#e43d3e" d="M-25 1l13 4-6 14-6-5Z"/>
+      <circle cx="-21" cy="-4" r="11" fill="#56364a"/><circle cx="-25" cy="-6" r="2" fill="#fff"/>
+      <path d="M-32-13q8-14 18-4l-2 8-17 1Z" fill="#fff5dd"/>
+      <circle cx="-13" cy="-10" r="6" fill="none" stroke="#ec963e" stroke-width="4"/>
+    </g>
+    <path fill="none" stroke="#b3fff2" stroke-linecap="round" stroke-width="2" opacity=".69" d="M626 289h56m106 0h28m-49 25h61m91-32h27m-36 11h75m-203 34h23m-133-13h64"/>
+    <g transform="translate(756 286)">
+      <path d="M-36-2h70L25 9h-47Z" fill="#492d41"/><path d="M0-63V0" stroke="#52354b" stroke-width="3"/>
+      <path d="M4-53Q23-38 27-8L4-6Z" fill="#ffb451"/><path d="M-4-58L-35-7h31Z" fill="#fff7d7"/>
+      <path d="M-2-63l-20 6 20 4Z" fill="#ff714a"/>
+    </g>
+    <path fill="url(#shade)" d="M0 0h1280v352H0Z"/>
+    <g opacity=".72" fill="none" stroke="#8fcfce" stroke-width="1.2">
+      <path d="M-12 328q225-59 430-12t317-12" stroke-dasharray="6 11"/>
+      <path d="M12 346q230-63 445-12t357-19" opacity=".28"/>
+      <path d="M610 112l55-44 46 12 45-42" opacity=".53"/>
+    </g>
+    <use xlink:href="#star" x="610" y="112"/><use xlink:href="#star" x="665" y="68"/><use xlink:href="#star" x="711" y="80"/>
+    <use xlink:href="#star" x="756" y="38"/><use xlink:href="#star" x="1221" y="84"/><use xlink:href="#star" x="537" y="255"/>
+    <use xlink:href="#gull" x="925" y="137"/><use xlink:href="#gull" x="958" y="121"/><use xlink:href="#gull" x="885" y="177"/>
+    <path d="M66 62l22-8 22 8v24l-22-8-22 8Z" fill="#58dfc1"/><path d="M88 54v24" stroke="#0c344b" stroke-width="3"/>
+    <text x="134" y="82" font-size="26" font-weight="700" letter-spacing="7" font-family="Georgia,serif" fill="#ffe4a1">ANSWER ISLES</text>
+    <text x="58" y="201" font-size="113" font-weight="800" letter-spacing="9" fill="#fff7dc" font-family="'STSong','Songti SC','STZhongsong','SimSun','Noto Serif CJK SC',serif">答案群岛</text>
+    <text x="69" y="266" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="33" font-weight="500" letter-spacing="3.3" fill="#a6f3e0">一座可以走进去的自习室</text>
+  </g>
+</svg>
